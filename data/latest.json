@@ -1,0 +1,135 @@
+{
+  "asOfDate": "2026-11-27",
+  "fg": {
+    "score": 25,
+    "vix": 23.81,
+    "updatedLabel": "2026-11-27 기준 · VIX 23.81",
+    "history": [
+      {
+        "label": "10/19",
+        "value": 29
+      },
+      {
+        "label": "11/12",
+        "value": 40
+      },
+      {
+        "label": "11/13",
+        "value": 37
+      },
+      {
+        "label": "11/18",
+        "value": 25
+      },
+      {
+        "label": "11/19",
+        "value": 19
+      },
+      {
+        "label": "11/20",
+        "value": 14
+      },
+      {
+        "label": "11/23",
+        "value": 9.7
+      },
+      {
+        "label": "11/25",
+        "value": 15
+      },
+      {
+        "label": "11/27",
+        "value": 25
+      }
+    ]
+  },
+  "etfs": {
+    "QQQ": {
+      "regularPrice": 650.99,
+      "afterHoursPrice": 650.15,
+      "prevClose": 633.93,
+      "open": 645.72,
+      "dayLow": 636.72,
+      "dayHigh": 651.34,
+      "ath": 762.86,
+      "low52w": 555.6,
+      "volume": 35503690,
+      "avgVolume": 65500000,
+      "forwardPE": 22.53
+    },
+    "SOXX": {
+      "regularPrice": 134.07,
+      "afterHoursPrice": 133.28,
+      "prevClose": 127.98,
+      "open": 132.02,
+      "dayLow": 128.01,
+      "dayHigh": 134.86,
+      "ath": 218.65,
+      "low52w": 86.83,
+      "volume": 38944258,
+      "avgVolume": 37204310,
+      "forwardPE": 27.76
+    },
+    "SPY": {
+      "regularPrice": 728.32,
+      "afterHoursPrice": 731.29,
+      "prevClose": 716.7,
+      "open": 725.86,
+      "dayLow": 719.61,
+      "dayHigh": 729.15,
+      "ath": 781.62,
+      "low52w": 629.28,
+      "volume": 9678154,
+      "avgVolume": 72270000,
+      "forwardPE": 17.1
+    }
+  },
+  "rsiDivergence": {
+    "daily": {
+      "QQQ": {
+        "rsi": 39.86,
+        "status": "bullish",
+        "statusLabel": "스윙 상승 다이버전스 (반등 진행)",
+        "detail": "스윙저점1 (11/05): $647.05 · RSI 27.93 → 저점2 (11/25): $633.93 · RSI 32.80 (11/27 $650.99 반등)",
+        "summary": "2일 스윙 기준 상승 다이버전스 유효"
+      },
+      "SOXX": {
+        "rsi": 38.42,
+        "status": "bullish",
+        "statusLabel": "스윙 상승 다이버전스 (반등 진행)",
+        "detail": "스윙저점1 (11/05): $131.90 · RSI 28.80 → 저점2 (11/25): $127.98 · RSI 33.70 (11/27 $134.07 반등)",
+        "summary": "2일 스윙 기준 상승 다이버전스 유효"
+      },
+      "SPY": {
+        "rsi": 41.4,
+        "status": "none",
+        "statusLabel": "다이버전스 미포착",
+        "detail": "저점1 (11/19): $715.87 · RSI 32.34 → 저점2 (11/25): $716.70 · RSI 34.30 (11/27 $728.32)",
+        "summary": "가격 신저점 미갱신으로 상승·하락 다이버전스 없음"
+      }
+    },
+    "weekly": {
+      "QQQ": {
+        "rsi": 43.9,
+        "status": "none",
+        "statusLabel": "다이버전스 미포착",
+        "detail": "최근 주봉 저점: 11/06 $656.10(RSI 40.42) → 11/20 $608.45(RSI 34.95)",
+        "summary": "주봉 기준 상승·하락 다이버전스 조건 미충족"
+      },
+      "SOXX": {
+        "rsi": 40.98,
+        "status": "none",
+        "statusLabel": "다이버전스 미포착",
+        "detail": "최근 주봉 저점: 11/06 $136.53(RSI 38.15) → 11/20 $123.40(RSI 36.44)",
+        "summary": "주봉 기준 상승·하락 다이버전스 조건 미충족"
+      },
+      "SPY": {
+        "rsi": 47.27,
+        "status": "none",
+        "statusLabel": "다이버전스 미포착",
+        "detail": "최근 주봉 저점: 11/06 $735.29(RSI 46.67) → 11/20 $689.81(RSI 36.32)",
+        "summary": "주봉 기준 상승·하락 다이버전스 조건 미충족"
+      }
+    }
+  }
+}

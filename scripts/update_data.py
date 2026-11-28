@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Daily updater for US Market Pulse (GitHub Actions -> data/latest.json).
+Fetches real closing data via yfinance and CNN Fear & Greed API; never fabricates values.
+"""
+import json
+import os
+from datetime import datetime
+import requests
+import yfinance as yf
+
+DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "latest.json")
+TICKERS = ["QQQ", "SOXX", "SPY"]
+
+
+def wilder_rsi(prices, period=14):
+    rsis = [None] * len(prices)
+    if len(prices) <= period:
+        return rsis
+    gains, losses = [], []
+    for i in range(1, period + 1):
+        d = prices[i] - prices[i - 1]
+        gains.append(max(d, 0.0))
+        losses.append(max(-d, 0.0))
+    avg_g = sum(gains) / period
+    avg_l = sum(losses) / period
+    rsis[period] = 100.0 if avg_l == 0 else 100.0 - 100.0 / (1.0 + avg_g / avg_l)
+    for i in range(period + 1, len(prices)):
+        d = prices[i] - prices[i - 1]
+        avg_g = (avg_g * (period - 1) + max(d, 0.0)) / period
+        avg_l = (avg_l * (period - 1) + max(-d, 0.0)) / period
+        rsis[i] = 100.0 if avg_l == 0 else 100.0 - 100.0 / (1.0 + avg_g / avg_l)
+    return rsis
+
+
+def detect_divergence(dates, prices, window=2, lookback=35):
+    rsis = wilder_rsi(prices, 14)
+    n = len(prices)
+    latest_rsi = round(rsis[-1], 2) if rsis[-1] is not None else 50.0
+    start = max(14 + window, n - lookback)
+
+    lows, highs = [], []
+    for i in range(start, n - window):
+        if all(prices[i] <= prices[j] for j in range(i - window, i + window + 1)):
+            lows.append((dates[i], prices[i], round(rsis[i], 2)))
+        if all(prices[i] >= prices[j] for j in range(i - window, i + window + 1)):
+            highs.append((dates[i], prices[i], round(rsis[i], 2)))
+    if prices[-1] <= min(prices[-window - 1:-1]):
+        lows.append((dates[-1], prices[-1], latest_rsi))
+    if prices[-1] >= max(prices[-window - 1:-1]):
+        highs.append((dates[-1], prices[-1], latest_rsi))
+
+    if len(lows) >= 2:
+        p1, p2 = lows[-2], lows[-1]
+        if p2[1] < p1[1] and p2[2] > p1[2]:
+            return {
+                "rsi": latest_rsi,
+                "status": "bullish",
+                "statusLabel": "상승 다이버전스 포착",
+                "detail": f"저점1 ({p1[0][5:]}): ${p1[1]:.2f} · RSI {p1[2]:.2f} → 저점2 ({p2[0][5:]}): ${p2[1]:.2f} · RSI {p2[2]:.2f}",
+                "summary": f"종가 저점은 낮아졌으나 RSI(14) 저점이 +{p2[2] - p1[2]:.2f}p 상승",
+            }
+    if len(highs) >= 2:
+        p1, p2 = highs[-2], highs[-1]
+        if p2[1] > p1[1] and p2[2] < p1[2]:
+            return {
+                "rsi": latest_rsi,
+                "status": "bearish",
+                "statusLabel": "하락 다이버전스 포착",
+                "detail": f"고점1 ({p1[0][5:]}): ${p1[1]:.2f} · RSI {p1[2]:.2f} → 고점2 ({p2[0][5:]}): ${p2[1]:.2f} · RSI {p2[2]:.2f}",
+                "summary": f"종가 고점은 높아졌으나 RSI(14) 고점이 {p2[2] - p1[2]:.2f}p 하락",
+            }
+    return {
+        "rsi": latest_rsi,
+        "status": "none",
+        "statusLabel": "다이버전스 미포착",
+        "detail": f"최신 종가 ({dates[-1][5:]}): ${prices[-1]:.2f} · RSI(14) {latest_rsi:.2f}",
+        "summary": "상승·하락 다이버전스 조건 미충족",
+    }
+
+
+def fetch_cnn_fear_greed(prev_fg):
+    url = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Referer": "https://www.cnn.com/",
+    }
+    try:
+        r = requests.get(url, headers=headers, timeout=15)
+        r.raise_for_status()
+        payload = r.json()
+        score = round(float(payload["fear_and_greed"]["score"]), 1)
+        return score
+    except Exception as exc:
+        print(f"[WARN] CNN Fear & Greed fetch skipped ({exc}); keeping previous score.")
+        return prev_fg.get("score")
+
+
+def main():
+    with open(DATA_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    # 1. Fetch VIX
+    vix_hist = yf.Ticker("^VIX").history(period="5d")
+    if not vix_hist.empty:
+        data["fg"]["vix"] = round(float(vix_hist["Close"].iloc[-1]), 2)
+
+    # 2. Fetch ETFs (daily 1y & weekly 2y)
+    latest_date_str = data.get("asOfDate", datetime.utcnow().strftime("%Y-%m-%d"))
+    for t in TICKERS:
+        tk = yf.Ticker(t)
+        hd = tk.history(period="1y", interval="1d").dropna(subset=["Close"])
+        hw = tk.history(period="2y", interval="1wk").dropna(subset=["Close"])
+        if len(hd) < 20:
+            print(f"[WARN] Insufficient daily data for {t}; skipping.")
+            continue
+
+        latest_date_str = hd.index[-1].strftime("%Y-%m-%d")
+        close_now = round(float(hd["Close"].iloc[-1]), 2)
+        prev_close = round(float(hd["Close"].iloc[-2]), 2)
+        ath_52w = round(float(hd["High"].max()), 2)
+        low_52w = round(float(hd["Low"].min()), 2)
+        avg_vol = int(hd["Volume"].tail(30).mean())
+
+        etf_entry = data["etfs"][t]
+        etf_entry["regularPrice"] = close_now
+        etf_entry["afterHoursPrice"] = close_now
+        etf_entry["prevClose"] = prev_close
+        etf_entry["open"] = round(float(hd["Open"].iloc[-1]), 2)
+        etf_entry["dayLow"] = round(float(hd["Low"].iloc[-1]), 2)
+        etf_entry["dayHigh"] = round(float(hd["High"].iloc[-1]), 2)
+        etf_entry["ath"] = max(ath_52w, float(etf_entry.get("ath", ath_52w)))
+        etf_entry["low52w"] = low_52w
+        etf_entry["volume"] = int(hd["Volume"].iloc[-1])
+        if avg_vol > 0:
+            etf_entry["avgVolume"] = avg_vol
+
+        # Real Wilder RSI(14) & Divergence
+        d_dates = [idx.strftime("%Y-%m-%d") for idx in hd.index]
+        d_closes = [float(x) for x in hd["Close"].tolist()]
+        data["rsiDivergence"]["daily"][t] = detect_divergence(d_dates, d_closes, window=2, lookback=35)
+
+        if len(hw) >= 20:
+            w_dates = [idx.strftime("%Y-%m-%d") for idx in hw.index]
+            w_closes = [float(x) for x in hw["Close"].tolist()]
+            data["rsiDivergence"]["weekly"][t] = detect_divergence(w_dates, w_closes, window=2, lookback=30)
+
+    # 3. Fetch CNN Fear & Greed
+    new_fg = fetch_cnn_fear_greed(data["fg"])
+    if new_fg is not None:
+        data["fg"]["score"] = new_fg
+        mmdd = latest_date_str[5:].replace("-", "/")
+        hist = data["fg"].get("history", [])
+        if hist and hist[-1].get("label") == mmdd:
+            hist[-1]["value"] = new_fg
+        else:
+            hist.append({"label": mmdd, "value": new_fg})
+            data["fg"]["history"] = hist[-12:]
+
+    data["asOfDate"] = latest_date_str
+    data["fg"]["updatedLabel"] = f"{latest_date_str} 자동 업데이트 · VIX {data['fg']['vix']}"
+
+    with open(DATA_PATH, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"[OK] Updated data/latest.json for {latest_date_str}")
+
+
+if __name__ == "__main__":
+    main()

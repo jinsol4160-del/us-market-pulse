@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미국 증시 대시보드 · 공포탐욕지수 & QQQ · SOXX · SPY</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
+      background-color: #070b14;
+      color: #f1f5f9;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+    }
+    .live-dot {
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .flash-up {
+      animation: flashUp 0.65s ease;
+    }
+    .flash-down {
+      animation: flashDown 0.65s ease;
+    }
+    @keyframes flashUp {
+      0% { background-color: rgba(16, 185, 129, 0.22); }
+      100% { background-color: transparent; }
+    }
+    @keyframes flashDown {
+      0% { background-color: rgba(239, 68, 68, 0.22); }
+      100% { background-color: transparent; }
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="activity" class="w-5 h-5 text-sky-400"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">US Market Pulse</h1>
+            <span id="feed-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+              <span id="feed-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="feed-status-text">미국 정규장 최신 종가 (11/27 조기마감)</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">공포탐욕지수 · QQQ · SOXX · SPY 실시간 시세 · 전고점 대비 · 선행 PER</p>
+        </div>
+      </div>
+
+      <!-- Toolbar Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Session Toggle -->
+        <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs">
+          <button id="btn-session-regular" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition bg-sky-500/20 text-sky-300">정규장</button>
+          <button id="btn-session-after" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition text-slate-400 hover:text-slate-200">애프터마켓</button>
+        </div>
+
+        <!-- Color Convention Toggle -->
+        <button id="btn-color-mode" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition" title="상승/하락 색상 기준 전환">
+          <i data-lucide="palette" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span id="color-mode-label">미국식 (▲초록)</span>
+        </button>
+
+        <!-- API / Manual Settings -->
+        <button id="btn-open-settings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition shadow-sm">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>API · 수동 입력</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TradingView Live Ticker Tape (API Key Free) -->
+  <div class="border-b border-slate-800/80 bg-[#0a101f]">
+    <div class="max-w-7xl mx-auto px-2 sm:px-4">
+      <div class="tradingview-widget-container" style="height: 46px; overflow: hidden;">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+        {
+          "symbols": [
+            { "proName": "NASDAQ:QQQ", "title": "QQQ (나스닥100)" },
+            { "proName": "NASDAQ:SOXX", "title": "SOXX (반도체)" },
+            { "proName": "AMEX:SPY", "title": "SPY (S&P 500)" },
+            { "proName": "CBOE:VIX", "title": "VIX (변동성)" }
+          ],
+          "showSymbolLogo": true,
+          "isTransparent": true,
+          "displayMode": "adaptive",
+          "colorTheme": "dark",
+          "locale": "kr"
+        }
+        </script>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Technical Signal (Buy/Hold/Sell) Full-Width Section -->
+    <section class="glass-card rounded-2xl p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-white">기술적 종합 판정 (적극매수 · 매수 · 관망 · 매도 · 적극매도)</h2>
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">화~토 오전 7시경 매일 갱신 예약</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">VIX · 공포탐욕지수 · 일봉/주봉 RSI 다이버전스 · 거래량(평균 대비) 4대 지표 정량 합산</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-1.5 flex items-center gap-2">
+            <span class="text-slate-400">CBOE VIX (11/27)</span>
+            <span id="tech-vix-val" class="font-bold text-amber-300">23.81 (0점)</span>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-1.5 flex items-center gap-2">
+            <span class="text-slate-400">CNN 공포탐욕</span>
+            <span id="tech-fg-val" class="font-bold text-red-400">25 (+1점)</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="technical-verdict-list" class="grid grid-cols-1 md:grid-cols-3 gap-3.5 tabular-nums"></div>
+      <p class="text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-800/80">※ 정량 규칙(-6~+6): 공포탐욕 0~9(+2)/10~25(+1)/75~89(-1)/90~100(-2), VIX≥25(+1), 상승(+2)/하락(-2) 다이버전스, 저점 거래량≥1.2x(+1). +5~+6 적극매수 · +3~+4 매수 · -2~+2 관망 · -4~-3 매도 · -6~-5 적극매도 (투자 권유 아님).</p>
+    </section>
+
+    <!-- Top Section: Fear & Greed (Left 5 cols) + 3 ETF Cards (Right 7 cols) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- CNN Fear & Greed Card -->
+      <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-semibold text-slate-200">미국 증시 공포탐욕지수</h2>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-400 border border-slate-700/70">CNN 기준</span>
+              </div>
+              <p id="fg-updated-at" class="text-xs text-slate-400 mt-0.5">기준: 2026-11-27 · VIX 23.81</p>
+            </div>
+            <button id="btn-refresh-fg" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-xs text-slate-300 transition" title="CNN 최신 데이터 연동 시도">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>갱신</span>
+            </button>
+          </div>
+
+          <!-- Semi-Circular SVG Gauge -->
+          <div class="relative flex flex-col items-center my-2">
+            <svg viewBox="0 0 260 148" class="w-full max-w-[260px] h-auto overflow-visible" aria-label="공포탐욕지수 게이지">
+              <!-- Background Segments -->
+              <path d="M 24 130 A 106 106 0 0 1 60.5 50.2" fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="butt" opacity="0.85" />
+              <path d="M 63.3 47.9 A 106 106 0 0 1 114.2 25.2" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="butt" opacity="0.85" />
+              <path d="M 117.8 24.7 A 106 106 0 0 1 142.2 24.7" fill="none" stroke="#eab308" stroke-width="18" stroke-linecap="butt" opacity="0.85" />
+              <path d="M 145.8 25.2 A 106 106 0 0 1 196.7 47.9" fill="none" stroke="#84cc16" stroke-width="18" stroke-linecap="butt" opacity="0.85" />
+              <path d="M 199.5 50.2 A 106 106 0 0 1 236 130" fill="none" stroke="#10b981" stroke-width="18" stroke-linecap="butt" opacity="0.85" />
+              <!-- Scale Labels -->
+              <text x="16" y="146" fill="#94a3b8" font-size="10" text-anchor="middle">0</text>
+              <text x="52" y="38" fill="#94a3b8" font-size="10" text-anchor="middle">25</text>
+              <text x="130" y="12" fill="#94a3b8" font-size="10" text-anchor="middle">50</text>
+              <text x="208" y="38" fill="#94a3b8" font-size="10" text-anchor="middle">75</text>
+              <text x="244" y="146" fill="#94a3b8" font-size="10" text-anchor="middle">100</text>
+              <!-- Needle Group -->
+              <g id="fg-needle" transform="rotate(-66.6 130 130)" style="transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);">
+                <polygon points="126,130 134,130 130,36" fill="#f8fafc" />
+                <circle cx="130" cy="130" r="8" fill="#0f172a" stroke="#f8fafc" stroke-width="3" />
+              </g>
+            </svg>
+            <div class="-mt-4 text-center">
+              <div class="flex items-baseline justify-center gap-2">
+                <span id="fg-score-value" class="text-4xl font-extrabold tracking-tight tabular-nums text-red-400">25</span>
+                <span id="fg-delta-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-500/15 text-red-300 tabular-nums">11/23 대비 +15.3</span>
+              </div>
+              <div id="fg-zone-label" class="text-sm font-bold text-red-400 mt-0.5">극단적 공포 (Extreme Fear)</div>
+            </div>
+          </div>
+
+          <!-- Historical Milestones -->
+          <div class="grid grid-cols-4 gap-2 mt-4">
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2 text-center">
+              <div class="text-[11px] text-slate-400">11/23 저점</div>
+              <div class="text-sm font-bold text-red-400 tabular-nums mt-0.5">9.7</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2 text-center">
+              <div class="text-[11px] text-slate-400">1주일 전</div>
+              <div class="text-sm font-bold text-orange-400 tabular-nums mt-0.5">40</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2 text-center">
+              <div class="text-[11px] text-slate-400">1개월 전</div>
+              <div class="text-sm font-bold text-orange-400 tabular-nums mt-0.5">29</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2 text-center">
+              <div class="text-[11px] text-slate-400">1년 전</div>
+              <div class="text-sm font-bold text-red-400 tabular-nums mt-0.5">8</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fear & Greed Trend Mini Chart -->
+        <div class="mt-4 pt-4 border-t border-slate-800/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-400">최근 공포탐욕지수 추이 (실시간 변화 반영)</span>
+            <span class="text-[11px] text-slate-500">0(극단 공포) ~ 100(극단 탐욕)</span>
+          </div>
+          <div class="relative h-36">
+            <canvas id="fgTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 7 cols: QQQ, SOXX, SPY Real-time Cards -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+        <div id="etf-cards-container" class="grid grid-cols-1 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Live TradingView Real-Time Price & Chart Widget (No API Key Required) -->
+    <section class="glass-card rounded-2xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+            <h2 class="text-base font-bold text-white">실시간 가격 및 등락률(%) 라이브 차트</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">API 키 불필요 · 자동 실시간</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">TradingView 공식 위젯으로 QQQ · SOXX · SPY 실시간 가격과 등락률, 기간별 차트를 별도 설정 없이 바로 확인합니다.</p>
+        </div>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-800 bg-[#0b1120]" style="height: 430px;">
+        <div class="tradingview-widget-container" style="height: 100%; width: 100%;">
+          <div class="tradingview-widget-container__widget" style="height: 100%; width: 100%;"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+          {
+            "symbols": [
+              ["QQQ (나스닥100)", "NASDAQ:QQQ|1D"],
+              ["SOXX (반도체)", "NASDAQ:SOXX|1D"],
+              ["SPY (S&P 500)", "AMEX:SPY|1D"]
+            ],
+            "chartOnly": false,
+            "width": "100%",
+            "height": "100%",
+            "locale": "kr",
+            "colorTheme": "dark",
+            "autosize": true,
+            "showVolume": true,
+            "showMA": false,
+            "hideDateRanges": false,
+            "hideMarketStatus": false,
+            "hideSymbolLogo": false,
+            "scalePosition": "right",
+            "scaleMode": "Normal",
+            "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+            "fontSize": "11",
+            "noTimeScale": false,
+            "valuesTracking": "1",
+            "changeMode": "price-and-percent",
+            "chartType": "area",
+            "backgroundColor": "rgba(11, 17, 32, 1)",
+            "lineWidth": 2,
+            "lineType": 0,
+            "dateRanges": [
+              "1d|5",
+              "1w|15",
+              "1m|60",
+              "3m|1D",
+              "12m|1D",
+              "all|1W"
+            ]
+          }
+          </script>
+        </div>
+      </div>
+    </section>
+
+    <!-- Middle Section: Intraday Real-time Price & % Chart -->
+    <section class="glass-card rounded-2xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white">장중 실시간 가격 및 등락률(%) 변화</h2>
+          <p class="text-xs text-slate-400 mt-0.5">2026-11-25 EST 실제 체결 흐름 (정규장 09:30~16:00 · 애프터마켓 16:00~20:00)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Chart Mode Tabs -->
+          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs" id="chart-mode-tabs">
+            <button data-mode="pct" type="button" class="chart-mode-btn px-2.5 py-1.5 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition">3종목 % 비교</button>
+            <button data-mode="QQQ" type="button" class="chart-mode-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">QQQ ($)</button>
+            <button data-mode="SOXX" type="button" class="chart-mode-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">SOXX ($)</button>
+            <button data-mode="SPY" type="button" class="chart-mode-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">SPY ($)</button>
+          </div>
+          <!-- Session Filter -->
+          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs" id="chart-session-tabs">
+            <button data-filter="all" type="button" class="session-filter-btn px-2.5 py-1.5 rounded-md font-semibold bg-slate-800 text-white transition">전체</button>
+            <button data-filter="regular" type="button" class="session-filter-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">정규장</button>
+            <button data-filter="after" type="button" class="session-filter-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">애프터</button>
+          </div>
+        </div>
+      </div>
+      <div class="relative h-72">
+        <canvas id="intradayChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Bottom Analytics Grid: ATH Drawdown + Simulator (Left) & Closing PER + Table (Right) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- ATH Drawdown & Interactive Price Simulator -->
+      <div class="lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-white">전고점(ATH) 대비 하락률 (%)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">52주·역대 최고가 대비 현재 위치 및 원금(전고점) 회복 필요 수익률</p>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">실시간 연동</span>
+          </div>
+          <div class="relative h-52">
+            <canvas id="drawdownChart"></canvas>
+          </div>
+        </div>
+
+        <!-- What-if ATH & PER Simulator -->
+        <div class="mt-5 pt-4 border-t border-slate-800/80">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="calculator" class="w-4 h-4 text-sky-400"></i>
+              <h3 class="text-xs font-semibold text-slate-200">전고점 대비 목표가 시뮬레이터</h3>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs" id="sim-ticker-tabs">
+              <button data-ticker="QQQ" type="button" class="sim-ticker-btn px-2.5 py-1 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition">QQQ</button>
+              <button data-ticker="SOXX" type="button" class="sim-ticker-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">SOXX</button>
+              <button data-ticker="SPY" type="button" class="sim-ticker-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">SPY</button>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">가정 주가 (<span id="sim-ticker-name" class="text-slate-200 font-semibold">QQQ</span>)</span>
+              <span id="sim-price-readout" class="text-base font-bold text-sky-300 tabular-nums">$633.93</span>
+            </div>
+            <input id="sim-price-slider" type="range" min="400" max="850" step="0.5" value="633.93" class="w-full cursor-pointer" />
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80">
+                <div class="text-[11px] text-slate-400">전고점 대비</div>
+                <div id="sim-drawdown-out" class="text-sm font-bold text-red-400 tabular-nums mt-0.5">-16.90%</div>
+              </div>
+              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80">
+                <div class="text-[11px] text-slate-400">전고점 회복 필요</div>
+                <div id="sim-recovery-out" class="text-sm font-bold text-emerald-400 tabular-nums mt-0.5">+20.34%</div>
+              </div>
+              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80">
+                <div class="text-[11px] text-slate-400">예상 선행 PER</div>
+                <div id="sim-pe-out" class="text-sm font-bold text-amber-300 tabular-nums mt-0.5">23.18x</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Closing PER Comparison & Master Table -->
+      <div class="lg:col-span-6 glass-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-white">선행 PER 비교 (12M Forward)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">12개월 선행 기준 PER vs 현재가 연동 추정 선행 PER</p>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/20">밸류에이션</span>
+          </div>
+          <div class="relative h-52">
+            <canvas id="perChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Master Comparison Table -->
+        <div class="mt-5 pt-4 border-t border-slate-800/80">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold text-slate-200">핵심 지표 요약표 (열 제목 클릭으로 정렬)</h3>
+            <span id="table-session-note" class="text-[11px] text-slate-400">정규장 종가 기준</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2 pr-2 font-medium cursor-pointer hover:text-white select-none" data-sort="ticker">티커</th>
+                  <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-white select-none" data-sort="price">현재가</th>
+                  <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-white select-none" data-sort="dailyPct">등락률</th>
+                  <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-white select-none" data-sort="ath">전고점</th>
+                  <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-white select-none" data-sort="drawdownPct">전고점 대비</th>
+                  <th class="py-2 pl-2 font-medium text-right cursor-pointer hover:text-white select-none" data-sort="forwardPE">선행 PER</th>
+                </tr>
+              </thead>
+              <tbody id="summary-table-body" class="divide-y divide-slate-800/70 tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily & Weekly Closing-Based RSI(14) Divergence Diagnostic Section -->
+    <section class="glass-card rounded-2xl p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-white">종가 기준 RSI(14) 상승 · 하락 다이버전스 진단</h2>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">2026-11-25 미국 종가 실측</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">화~토 오전 7시경 자동 체크 예약됨</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Google Finance 실제 종가 시계열로 Wilder RSI(14)와 피벗 고점·저점을 직접 계산한 결과입니다. (일봉 6개월 / 주봉 2년 · 4시간봉 미지원)</p>
+        </div>
+        <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs" id="rsi-tf-tabs">
+          <button data-rsi-tf="daily" type="button" class="rsi-tf-btn px-2.5 py-1.5 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition">일봉 (Daily)</button>
+          <button data-rsi-tf="weekly" type="button" class="rsi-tf-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">주봉 (Weekly)</button>
+        </div>
+      </div>
+
+      <div id="rsi-divergence-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 tabular-nums"></div>
+      <p class="text-[11px] text-slate-500 mt-3">※ 판정 기준: 일반 상승 다이버전스(최근 2개 피벗 저점에서 주가 하락 + RSI 상승), 일반 하락 다이버전스(최근 2개 피벗 고점에서 주가 상승 + RSI 하락). 이 카드의 수치는 2026-11-25 종가 실측값이며, 매일 최신 판정은 예약된 오전 7시경 자동 리포트로 전달됩니다.</p>
+    </section>
+
+    <!-- EPS vs Stock Price Correlation Section -->
+    <section class="glass-card rounded-2xl p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-white">EPS vs 주가 상관관계 그래프 (2016~2026)</h2>
+            <span id="eps-corr-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 tabular-nums">상관계수 r = 0.94</span>
+            <span id="eps-r2-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 tabular-nums">설명력 R² = 88%</span>
+          </div>
+          <p id="eps-subtitle" class="text-xs text-slate-400 mt-0.5">S&amp;P 500 연간 확정 EPS(Shiller)와 SPY 연평균 주가(Macrotrends)의 실증 동행성 및 회귀 분석</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Forward vs Trailing EPS Toggle -->
+          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs" id="eps-type-tabs">
+            <button data-eps-type="forward" type="button" class="eps-type-btn px-2.5 py-1.5 rounded-md font-semibold bg-violet-500/20 text-violet-300 transition">선행 EPS (Forward)</button>
+            <button data-eps-type="trailing" type="button" class="eps-type-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">후행 EPS (확정)</button>
+          </div>
+          <!-- Chart View Mode Toggle -->
+          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs" id="eps-view-tabs">
+            <button data-eps-view="dual" type="button" class="eps-view-btn px-2.5 py-1.5 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition">시계열 동행 (이중축)</button>
+            <button data-eps-view="scatter" type="button" class="eps-view-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">상관 산점도 · 추세선</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative h-72">
+        <canvas id="epsCorrChart"></canvas>
+      </div>
+
+      <!-- Implied EPS Cards for QQQ, SOXX, SPY -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-800/80 tabular-nums" id="implied-eps-cards"></div>
+
+    </section>
+
+    <!-- Footer with Verified Sources -->
+    <footer class="border-t border-slate-800/80 pt-4 pb-8 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        기준 데이터: 2026-11-25 미국 정규장·애프터마켓 종가 및 최신 공시 지표. 실시간 시세 자동 연동은 우측 상단 <strong class="text-slate-300">API · 수동 입력</strong>에서 Finnhub 무료 API 키를 등록해 사용할 수 있습니다.
+      </div>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 shrink-0">
+        <a href="https://www.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">CNN Fear &amp; Greed</a>
+        <a href="https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">Invesco QQQ</a>
+        <a href="https://www.ishares.com/us/products/239705/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">iShares SOXX</a>
+        <a href="https://robinhood.com/us/en/stocks/SPY/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">SPY Quote</a>
+        <a href="https://www.macrotrends.net/stocks/charts/SPY/spdr-s-p-500-etf/stock-price-history" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">Macrotrends ATH</a>
+        <a href="https://www.in2013dollars.com/us-economy/s-p-500-earnings" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">S&amp;P 500 EPS</a>
+        <a href="https://www.factset.com/earningsinsight" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">FactSet Forward EPS</a>
+        <a href="https://ycharts.com/indicators/10_year_treasury_rate" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">US 10Y Treasury</a>
+        <a href="https://www.cboe.com/tradable-products/vix/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">CBOE VIX</a>
+        <a href="https://marketchameleon.com/Overview/SOXX/ETF-Financial-Ratios/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">SOXX 3Y Multiples</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Settings & Manual Input Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 border border-slate-700">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-sky-400"></i>
+          <h3 class="text-base font-bold text-white">실시간 API 연동 및 수동 데이터 입력</h3>
+        </div>
+        <button id="btn-close-settings" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-5 mt-4">
+        <!-- Finnhub Live API Section -->
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-sky-300 uppercase tracking-wider">Finnhub 실시간 시세 연동 (무료 키 지원)</h4>
+            <a href="https://finnhub.io/" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-400 hover:underline">무료 키 발급 ↗</a>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Finnhub API 키를 입력하면 브라우저에서 15초마다 QQQ, SOXX, SPY 실시간 가격과 전일대비 등락률을 자동으로 불러옵니다.
+          </p>
+          <div class="flex gap-2">
+            <input id="input-finnhub-key" type="password" placeholder="Finnhub API Key 입력" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+            <button id="btn-save-finnhub" type="button" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition shrink-0">연동 시작</button>
+          </div>
+          <div id="finnhub-status-row" class="hidden items-center justify-between text-xs pt-1">
+            <span id="finnhub-status-text" class="text-emerald-400">연동 대기 중</span>
+            <button id="btn-stop-finnhub" type="button" class="text-red-400 hover:underline">연동 중지</button>
+          </div>
+        </div>
+
+        <!-- Manual Override Form -->
+        <form id="manual-override-form" class="space-y-3">
+          <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">수동 값 즉시 반영 (장중 시세 / PER / 공포탐욕)</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="in-fg" class="block text-[11px] text-slate-400 mb-1">공포탐욕지수 (0~100)</label>
+              <input id="in-fg" type="number" step="0.1" min="0" max="100" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white tabular-nums focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label for="in-vix" class="block text-[11px] text-slate-400 mb-1">참고 VIX 지수</label>
+              <input id="in-vix" type="number" step="0.01" min="0" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white tabular-nums focus:outline-none focus:border-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <div class="rounded-lg bg-slate-900/70 p-2.5 border border-slate-800 space-y-2">
+              <div class="text-xs font-bold text-sky-300">QQQ</div>
+              <div>
+                <label for="in-qqq-price" class="block text-[10px] text-slate-400">현재가 ($)</label>
+                <input id="in-qqq-price" type="number" step="0.01" min="1" class="w-full mt-0.5 rounded bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white tabular-nums" />
+              </div>
+              <div>
+                <label for="in-qqq-pe" class="block text-[10px] text-slate-400">선행 PER</label>
+                <input id="in-qqq-pe" type="number" step="0.01" min="1" class="w-full mt-0.5 rounded bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white tabular-nums" />
+              </div>
+            </div>
+            <div class="rounded-lg bg-slate-900/70 p-2.5 border border-slate-800 space-y-2">
+              <div class="text-xs font-bold text-violet-300">SOXX</div>
+              <div>
+                <label for="in-soxx-price" class="block text-[10px] text-slate-400">현재가 ($)</label>
+                <input id="in-soxx-price" type="number" step="0.01" min="1" class="w-full mt-0.5 rounded bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white tabular-nums" />
+              </div>
+              <div>
+                <label for="in-soxx-pe" class="block text-[10px] text-slate-400">선행 PER</label>
+                <input id="in-soxx-pe" type="number" step="0.01" min="1" class="w-full mt-0.5 rounded bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white tabular-nums" />
+              </div>
+            </div>
+            <div class="rounded-lg bg-slate-900/70 p-2.5 border border-slate-800 space-y-2">
+              <div class="text-xs font-bold text-emerald-300">SPY</div>
+              <div>
+                <label for="in-spy-price" class="block text-[10px] text-slate-400">현재가 ($)</label>
+                <input id="in-spy-price" type="number" step="0.01" min="1" class="w-full mt-0.5 rounded bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white tabular-nums" />
+              </div>
+              <div>
+                <label for="in-spy-pe" class="block text-[10px] text-slate-400">선행 PER</label>
+                <input id="in-spy-pe" type="number" step="0.01" min="1" class="w-full mt-0.5 rounded bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white tabular-nums" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2">
+            <button id="btn-reset-baseline" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 transition">2026-11-25 기본값 복원</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">대시보드 적용</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Tool-Verified Baseline Data (as of 2026-11-25 EST / 2026-11-26 KST)
+    // =========================================================================
+    const BASELINE_FG = {
+      score: 25,
+      vix: 23.81,
+      prevLow: 9.7,
+      updatedLabel: '2026-11-27 12:09 EST 기준 · VIX 23.81',
+      history: [
+        { label: '10/19', value: 29 },
+        { label: '11/12', value: 40 },
+        { label: '11/13', value: 37 },
+        { label: '11/18', value: 25 },
+        { label: '11/19', value: 19 },
+        { label: '11/20', value: 14 },
+        { label: '11/23', value: 9.7 },
+        { label: '11/25', value: 15 },
+        { label: '11/27', value: 25 }
+      ]
+    };
+
+    const BASELINE_ETFS = {
+      QQQ: {
+        ticker: 'QQQ',
+        name: 'Invesco QQQ Trust (Nasdaq-100)',
+        exchange: 'NASDAQ',
+        accent: '#38bdf8',
+        regularPrice: 650.99,
+        afterHoursPrice: 650.15,
+        prevClose: 633.93,
+        open: 645.72,
+        dayLow: 636.72,
+        dayHigh: 651.34,
+        ath: 762.86,
+        low52w: 555.60,
+        volume: 35503690,
+        avgVolume: 65500000,
+        histAvgPE: 25.30,
+        histAvgPeLabel: '24개월 평균 25.30x',
+        closingPE: 28.57,
+        forwardPE: 22.53,
+        forwardPeSource: 'MacroMicro 11월 선행',
+        peSource: 'Robinhood (Invesco 10/30: 27.03x)'
+      },
+      SOXX: {
+        ticker: 'SOXX',
+        name: 'iShares Semiconductor ETF',
+        exchange: 'NASDAQ',
+        accent: '#a78bfa',
+        regularPrice: 134.07,
+        afterHoursPrice: 133.28,
+        prevClose: 127.98,
+        open: 132.02,
+        dayLow: 128.01,
+        dayHigh: 134.86,
+        ath: 218.65,
+        low52w: 86.83,
+        volume: 38944258,
+        avgVolume: 37204310,
+        histAvgPE: 45.34,
+        histAvgPeLabel: '3년 평균 45.34x (공식 선행 미공개)',
+        closingPE: 30.23,
+        forwardPE: 27.76,
+        forwardPeSource: 'Robinhood 11/25 기준',
+        peSource: 'iShares 공식 11/23 기준'
+      },
+      SPY: {
+        ticker: 'SPY',
+        name: 'SPDR S&P 500 ETF Trust',
+        exchange: 'NYSEARCA',
+        accent: '#34d399',
+        regularPrice: 728.32,
+        afterHoursPrice: 731.29,
+        prevClose: 716.70,
+        open: 725.86,
+        dayLow: 719.61,
+        dayHigh: 729.15,
+        ath: 781.62,
+        low52w: 629.28,
+        volume: 9678154,
+        avgVolume: 72270000,
+        histAvgPE: 19.10,
+        histAvgPeLabel: '10년 평균 19.10x (5년 19.8x)',
+        closingPE: 22.05,
+        forwardPE: 17.10,
+        forwardPeSource: 'FactSet 12M 선행 (10년평균 19.1x)',
+        peSource: 'Robinhood 11월 기준'
+      }
+    };
+
+    // Verified 2026-11-25 Google Finance intraday timestamps (EST)
+    const INTRADAY_SERIES = [
+      { time: '09:30', session: 'regular', QQQ: 617.02, SOXX: 121.20, SPY: 703.17 },
+      { time: '09:45', session: 'regular', QQQ: 608.45, SOXX: 118.91, SPY: 696.20 },
+      { time: '10:00', session: 'regular', QQQ: 618.05, SOXX: 122.36, SPY: 703.39 },
+      { time: '10:30', session: 'regular', QQQ: 610.21, SOXX: 119.39, SPY: 698.36 },
+      { time: '11:00', session: 'regular', QQQ: 610.39, SOXX: 119.46, SPY: 699.08 },
+      { time: '11:45', session: 'regular', QQQ: 609.09, SOXX: 118.22, SPY: 697.88 },
+      { time: '12:20', session: 'regular', QQQ: 622.06, SOXX: 122.59, SPY: 709.15 },
+      { time: '12:55', session: 'regular', QQQ: 625.25, SOXX: 123.75, SPY: 711.67 },
+      { time: '13:30', session: 'regular', QQQ: 629.16, SOXX: 125.01, SPY: 715.07 },
+      { time: '13:50', session: 'regular', QQQ: 632.78, SOXX: 126.33, SPY: 717.77 },
+      { time: '14:25', session: 'regular', QQQ: 633.01, SOXX: 126.87, SPY: 716.83 },
+      { time: '14:55', session: 'regular', QQQ: 634.17, SOXX: 127.26, SPY: 717.59 },
+      { time: '15:40', session: 'regular', QQQ: 629.55, SOXX: 125.53, SPY: 713.93 },
+      { time: '16:00', session: 'regular', QQQ: 633.93, SOXX: 127.98, SPY: 716.70 },
+      { time: '16:30', session: 'after',   QQQ: 633.71, SOXX: 128.25, SPY: 716.99 },
+      { time: '17:05', session: 'after',   QQQ: 631.65, SOXX: 127.28, SPY: 716.13 },
+      { time: '17:50', session: 'after',   QQQ: 633.19, SOXX: 128.37, SPY: 716.62 },
+      { time: '18:30', session: 'after',   QQQ: 632.40, SOXX: 127.50, SPY: 716.82 },
+      { time: '19:15', session: 'after',   QQQ: 635.71, SOXX: 129.12, SPY: 719.28 },
+      { time: '19:40', session: 'after',   QQQ: 637.47, SOXX: 129.80, SPY: 720.50 },
+      { time: '20:00', session: 'after',   QQQ: 636.57, SOXX: 129.64, SPY: 720.44 }
+    ];
+
+    // =========================================================================
+    // 2. Application State
+    // =========================================================================
+    const state = {
+      sessionMode: 'regular', // 'regular' | 'after'
+      colorMode: 'us',        // 'us' (green up / red down) | 'kr' (red up / blue down)
+      chartMode: 'pct',       // 'pct' | 'QQQ' | 'SOXX' | 'SPY'
+      chartSession: 'all',    // 'all' | 'regular' | 'after'
+      simTicker: 'QQQ',
+      sortKey: 'ticker',
+      sortDir: 'asc',
+      finnhubKey: '',
+      finnhubTimer: null,
+      fg: {
+        score: BASELINE_FG.score,
+        vix: BASELINE_FG.vix,
+        updatedLabel: BASELINE_FG.updatedLabel,
+        history: BASELINE_FG.history.map(p => ({ ...p }))
+      },
+      etfs: {}
+    };
+
+    function resetEtfState() {
+      ['QQQ', 'SOXX', 'SPY'].forEach(t => {
+        const b = BASELINE_ETFS[t];
+        state.etfs[t] = {
+          ...b,
+          currentPrice: state.sessionMode === 'after' ? b.afterHoursPrice : b.regularPrice,
+          lastTickDir: null
+        };
+      });
+    }
+    resetEtfState();
+
+    // Load saved Finnhub key safely
+    try {
+      const savedKey = localStorage.getItem('us_market_finnhub_key');
+      if (savedKey) state.finnhubKey = savedKey;
+    } catch (_) {}
+
+    // =========================================================================
+    // 3. Financial Math & Formatting Helpers
+    // =========================================================================
+    function calcMetrics(etf) {
+      const price = Number(etf.currentPrice) || 0;
+      const prevClose = Number(etf.prevClose) || 1;
+      const ath = Number(etf.ath) || 1;
+      const closePrice = Number(etf.regularPrice) || 1;
+      const dailyDiff = price - prevClose;
+      const dailyPct = (dailyDiff / prevClose) * 100;
+      const drawdownPct = ((price - ath) / ath) * 100;
+      const recoveryPct = price > 0 ? ((ath - price) / price) * 100 : 0;
+      const impliedPE = closePrice > 0 ? etf.forwardPE * (price / closePrice) : etf.forwardPE;
+      return { price, dailyDiff, dailyPct, drawdownPct, recoveryPct, impliedPE };
+    }
+
+    function getDirectionClasses(val) {
+      if (val > 0.0001) {
+        return state.colorMode === 'us'
+          ? { text: 'text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-500/30', hex: '#34d399', arrow: '▲' }
+          : { text: 'text-rose-400', bg: 'bg-rose-500/15', border: 'border-rose-500/30', hex: '#fb7185', arrow: '▲' };
+      }
+      if (val < -0.0001) {
+        return state.colorMode === 'us'
+          ? { text: 'text-red-400', bg: 'bg-red-500/15', border: 'border-red-500/30', hex: '#f87171', arrow: '▼' }
+          : { text: 'text-sky-400', bg: 'bg-sky-500/15', border: 'border-sky-500/30', hex: '#38bdf8', arrow: '▼' };
+      }
+      return { text: 'text-slate-300', bg: 'bg-slate-700/40', border: 'border-slate-700', hex: '#cbd5e1', arrow: '•' };
+    }
+
+    function getFgZone(score) {
+      if (score <= 25) return { label: '극단적 공포 (Extreme Fear)', colorClass: 'text-red-400', hex: '#f87171' };
+      if (score <= 45) return { label: '공포 (Fear)', colorClass: 'text-orange-400', hex: '#fb923c' };
+      if (score <= 55) return { label: '중립 (Neutral)', colorClass: 'text-yellow-400', hex: '#facc15' };
+      if (score <= 75) return { label: '탐욕 (Greed)', colorClass: 'text-lime-400', hex: '#a3e635' };
+      return { label: '극단적 탐욕 (Extreme Greed)', colorClass: 'text-emerald-400', hex: '#34d399' };
+    }
+
+    function fmtUsd(v) {
+      return '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtSignedPct(v) {
+      const sign = v > 0 ? '+' : '';
+      return `${sign}${v.toFixed(2)}%`;
+    }
+
+    function fmtSignedUsd(v) {
+      const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+      return `${sign}$${Math.abs(v).toFixed(2)}`;
+    }
+
+    function fmtVolume(v) {
+      if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+      if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+      return String(v);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const palette = type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'
+        : type === 'error'
+          ? 'bg-red-950/95 border-red-500/40 text-red-200'
+          : 'bg-slate-900/95 border-sky-500/40 text-slate-200';
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-lg backdrop-blur-md transition-opacity duration-300 ${palette}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 320);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 4. Chart Instances
+    // =========================================================================
+    let fgTrendChart = null;
+    let intradayChart = null;
+    let drawdownChart = null;
+    let perChart = null;
+    let epsCorrChart = null;
+    let epsViewMode = 'dual'; // 'dual' | 'scatter'
+    let epsTypeMode = 'forward'; // 'forward' | 'trailing'
+    let rsiTimeframe = 'daily'; // 'daily' | 'weekly'
+
+    // Verified Wilder RSI(14) & Pivot Divergence computed from Google Finance closing series (as of 2026-11-25)
+    const RSI_DIVERGENCE_DATA = {
+      daily: {
+        QQQ: {
+          rsi: 39.86,
+          status: 'bullish',
+          statusLabel: '스윙 상승 다이버전스 (반등 진행)',
+          detail: '스윙저점1 (11/05): $647.05 · RSI 27.93 → 저점2 (11/25): $633.93 · RSI 32.80 (11/27 $650.99 반등)',
+          summary: '2일 스윙 기준 상승 다이버전스 유효 (단기 11/19 대비는 미충족)'
+        },
+        SOXX: {
+          rsi: 38.42,
+          status: 'bullish',
+          statusLabel: '스윙 상승 다이버전스 (반등 진행)',
+          detail: '스윙저점1 (11/05): $131.90 · RSI 28.80 → 저점2 (11/25): $127.98 · RSI 33.70 (11/27 $134.07 반등)',
+          summary: '2일 스윙 기준 상승 다이버전스 유효 (단기 11/19 대비는 미충족)'
+        },
+        SPY: {
+          rsi: 41.40,
+          status: 'none',
+          statusLabel: '다이버전스 미포착',
+          detail: '저점1 (11/19): $715.87 · RSI 32.34 → 저점2 (11/25): $716.70 · RSI 34.30 (11/27 $728.32)',
+          summary: '가격 신저점 미갱신으로 상승·하락 다이버전스 없음'
+        }
+      },
+      weekly: {
+        QQQ: {
+          rsi: 43.90,
+          status: 'none',
+          statusLabel: '다이버전스 미포착',
+          detail: '최근 주봉 저점: 11/06 $656.10(RSI 40.42) → 11/20 $608.45(RSI 34.95)',
+          summary: '주봉 기준 상승·하락 다이버전스 조건 미충족'
+        },
+        SOXX: {
+          rsi: 40.98,
+          status: 'none',
+          statusLabel: '다이버전스 미포착',
+          detail: '최근 주봉 저점: 11/06 $136.53(RSI 38.15) → 11/20 $123.40(RSI 36.44)',
+          summary: '주봉 기준 상승·하락 다이버전스 조건 미충족'
+        },
+        SPY: {
+          rsi: 47.27,
+          status: 'none',
+          statusLabel: '다이버전스 미포착',
+          detail: '최근 주봉 저점: 11/06 $735.29(RSI 46.67) → 11/20 $689.81(RSI 36.32)',
+          summary: '주봉 기준 상승·하락 다이버전스 조건 미충족'
+        }
+      }
+    };
+
+    function renderRsiDivergence() {
+      const container = document.getElementById('rsi-divergence-cards');
+      if (!container) return;
+      const tfData = RSI_DIVERGENCE_DATA[rsiTimeframe];
+      container.innerHTML = ['QQQ', 'SOXX', 'SPY'].map(ticker => {
+        const d = tfData[ticker];
+        const etf = state.etfs[ticker];
+        const badgeStyle = d.status === 'bullish'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : d.status === 'bearish'
+            ? 'bg-red-500/15 text-red-300 border-red-500/30'
+            : 'bg-slate-800 text-slate-400 border-slate-700';
+        const rsiBarColor = d.rsi <= 35 ? '#38bdf8' : d.rsi >= 70 ? '#f87171' : '#94a3b8';
+        return `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${etf.accent}"></span>
+                  <span class="text-sm font-extrabold text-white">${ticker}</span>
+                </div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${badgeStyle}">${d.statusLabel}</span>
+              </div>
+              <div class="mt-3 flex items-baseline justify-between">
+                <span class="text-xs text-slate-400">Wilder RSI(14)</span>
+                <span class="text-xl font-extrabold text-white">${d.rsi.toFixed(2)}</span>
+              </div>
+              <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full" style="width:${Math.min(100, Math.max(0, d.rsi)).toFixed(1)}%; background:${rsiBarColor}"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                <span>과매도 30</span>
+                <span>중립 50</span>
+                <span>과매수 70</span>
+              </div>
+            </div>
+            <div class="pt-2.5 border-t border-slate-800/80 space-y-1">
+              <div class="text-[11px] font-medium text-slate-200">${d.summary}</div>
+              <div class="text-[10px] text-slate-400 leading-relaxed">${d.detail}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Verified S&P 500 Operating & 12M Forward EPS (NYU Stern 2018-23, YCharts 2024, First Trust 2025, FactSet 2026F, Yardeni 2027F)
+    const FORWARD_EPS_PRICE_HISTORY = [
+      { year: '2018', eps: 148.34, spy: 241.94, note: '영업 확정' },
+      { year: '2019', eps: 162.35, spy: 261.70, note: '영업 확정' },
+      { year: '2020', eps: 139.76, spy: 294.59, note: '영업 확정' },
+      { year: '2021', eps: 206.38, spy: 397.13, note: '영업 확정' },
+      { year: '2022', eps: 219.49, spy: 386.07, note: '영업 확정' },
+      { year: '2023', eps: 221.36, spy: 410.27, note: '영업 확정' },
+      { year: '2024', eps: 233.36, spy: 527.09, note: '영업 확정' },
+      { year: '2025', eps: 273.00, spy: 611.10, note: '영업 확정' },
+      { year: '2026F', eps: 419.39, spy: 716.70, note: 'FactSet 12M 선행 (PER 17.1x)' },
+      { year: '2027F', eps: 425.00, spy: 750.00, note: 'Yardeni 2027 선행 / 26년말 목표 7,500' }
+    ];
+
+    // Verified 11-Year S&P 500 Annual EPS (in2013dollars / Shiller) & SPY Annual Average Price (Macrotrends)
+    const EPS_PRICE_HISTORY = [
+      { year: '2016', eps: 86.50,  spy: 177.70 },
+      { year: '2017', eps: 96.46,  spy: 211.89 },
+      { year: '2018', eps: 111.73, spy: 241.94 },
+      { year: '2019', eps: 133.06, spy: 261.70 },
+      { year: '2020', eps: 131.76, spy: 294.59 },
+      { year: '2021', eps: 105.49, spy: 397.13 },
+      { year: '2022', eps: 197.88, spy: 386.07 },
+      { year: '2023', eps: 173.56, spy: 410.27 },
+      { year: '2024', eps: 192.08, spy: 527.09 },
+      { year: '2025', eps: 212.34, spy: 611.10 },
+      { year: '2026', eps: 247.66, spy: 725.38 }
+    ];
+
+    function computeLinearRegression(points) {
+      const n = points.length;
+      if (n < 2) return { r: 0, r2: 0, slope: 0, intercept: 0 };
+      let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+      points.forEach(p => {
+        sumX += p.x; sumY += p.y;
+        sumXY += p.x * p.y;
+        sumX2 += p.x * p.x;
+        sumY2 += p.y * p.y;
+      });
+      const num = n * sumXY - sumX * sumY;
+      const denX = n * sumX2 - sumX * sumX;
+      const denY = n * sumY2 - sumY * sumY;
+      const den = Math.sqrt(Math.max(1e-9, denX * denY));
+      const r = num / den;
+      const slope = denX > 0 ? num / denX : 0;
+      const intercept = (sumY - slope * sumX) / n;
+      return { r, r2: r * r, slope, intercept };
+    }
+
+    function initCharts() {
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.animation = false;
+      Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+      Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+
+      // 1) Fear & Greed Trend Chart
+      fgTrendChart = new Chart(document.getElementById('fgTrendChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: '공포탐욕지수',
+            data: [],
+            borderColor: '#f87171',
+            backgroundColor: 'rgba(248, 113, 113, 0.14)',
+            borderWidth: 2,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            fill: true,
+            tension: 0.32
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => `지수: ${ctx.parsed.y.toFixed(1)} (${getFgZone(ctx.parsed.y).label.split(' ')[0]})`
+              }
+            }
+          },
+          scales: {
+            y: { min: 0, max: 60, ticks: { stepSize: 20, font: { size: 10 } } },
+            x: { ticks: { font: { size: 10 }, maxRotation: 0 } }
+          }
+        }
+      });
+
+      // 2) Intraday Price & % Chart
+      intradayChart = new Chart(document.getElementById('intradayChart').getContext('2d'), {
+        type: 'line',
+        data: { labels: [], datasets: [] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed.y;
+                  if (state.chartMode === 'pct') {
+                    return `${ctx.dataset.label}: ${fmtSignedPct(val)}`;
+                  }
+                  return `${ctx.dataset.label}: ${fmtUsd(val)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { font: { size: 11 }, maxTicksLimit: 11 } },
+            y: {
+              ticks: {
+                font: { size: 11 },
+                callback: (v) => state.chartMode === 'pct' ? `${v > 0 ? '+' : ''}${v.toFixed(1)}%` : `$${v}`
+              }
+            }
+          }
+        }
+      });
+
+      // 3) ATH Drawdown Horizontal Bar Chart
+      drawdownChart = new Chart(document.getElementById('drawdownChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['SPY', 'QQQ', 'SOXX'],
+          datasets: [{
+            label: '전고점 대비 (%)',
+            data: [0, 0, 0],
+            backgroundColor: ['rgba(52, 211, 153, 0.78)', 'rgba(56, 189, 248, 0.78)', 'rgba(167, 139, 250, 0.82)'],
+            borderColor: ['#34d399', '#38bdf8', '#a78bfa'],
+            borderWidth: 1.5,
+            borderRadius: 6,
+            barThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => {
+                  const ticker = ctx.label;
+                  const m = calcMetrics(state.etfs[ticker]);
+                  return `전고점 대비: ${m.drawdownPct.toFixed(2)}% (회복 필요 +${m.recoveryPct.toFixed(2)}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              max: 0,
+              suggestedMin: -50,
+              ticks: { font: { size: 11 }, callback: (v) => `${v}%` }
+            },
+            y: { ticks: { font: { size: 12, weight: 'bold' }, color: '#e2e8f0' } }
+          }
+        }
+      });
+
+      // 4) Closing PER vs Live Implied PER Chart
+      perChart = new Chart(document.getElementById('perChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['SPY', 'QQQ', 'SOXX'],
+          datasets: [
+            {
+              label: '선행 기준 PER',
+              data: [0, 0, 0],
+              backgroundColor: 'rgba(251, 191, 36, 0.82)',
+              borderColor: '#fbbf24',
+              borderWidth: 1.5,
+              borderRadius: 6,
+              barPercentage: 0.7
+            },
+            {
+              label: '현재가 연동 추정 선행 PER',
+              data: [0, 0, 0],
+              backgroundColor: 'rgba(56, 189, 248, 0.55)',
+              borderColor: '#38bdf8',
+              borderWidth: 1.5,
+              borderRadius: 6,
+              barPercentage: 0.7
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { boxWidth: 10, font: { size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}x`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax: 36,
+              ticks: { font: { size: 11 }, callback: (v) => `${v}x` }
+            },
+            x: { ticks: { font: { size: 12, weight: 'bold' }, color: '#e2e8f0' } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. Render Functions
+    // =========================================================================
+    function renderFearGreed() {
+      const score = Math.max(0, Math.min(100, Number(state.fg.score) || 0));
+      const zone = getFgZone(score);
+      const angle = -90 + (score / 100) * 180;
+
+      document.getElementById('fg-needle').setAttribute('transform', `rotate(${angle.toFixed(1)} 130 130)`);
+      const scoreEl = document.getElementById('fg-score-value');
+      scoreEl.textContent = Number.isInteger(score) ? String(score) : score.toFixed(1);
+      scoreEl.className = `text-4xl font-extrabold tracking-tight tabular-nums ${zone.colorClass}`;
+
+      const zoneEl = document.getElementById('fg-zone-label');
+      zoneEl.textContent = zone.label;
+      zoneEl.className = `text-sm font-bold mt-0.5 ${zone.colorClass}`;
+
+      const diffFromLow = score - BASELINE_FG.prevLow;
+      const diffEl = document.getElementById('fg-delta-badge');
+      diffEl.textContent = `11/23 저점 대비 ${diffFromLow >= 0 ? '+' : ''}${diffFromLow.toFixed(1)}`;
+      document.getElementById('fg-updated-at').textContent = `${state.fg.updatedLabel}`;
+
+      // Update trend chart
+      const maxVal = Math.max(55, ...state.fg.history.map(p => p.value) ) + 5;
+      fgTrendChart.data.labels = state.fg.history.map(p => p.label);
+      fgTrendChart.data.datasets[0].data = state.fg.history.map(p => p.value);
+      fgTrendChart.data.datasets[0].borderColor = zone.hex;
+      fgTrendChart.data.datasets[0].backgroundColor = zone.hex + '24';
+      fgTrendChart.options.scales.y.max = Math.min(100, Math.ceil(maxVal / 10) * 10);
+      fgTrendChart.update('none');
+    }
+
+    function renderEtfCards() {
+      const container = document.getElementById('etf-cards-container');
+      const order = ['QQQ', 'SOXX', 'SPY'];
+      container.innerHTML = order.map(ticker => {
+        const etf = state.etfs[ticker];
+        const m = calcMetrics(etf);
+        const dir = getDirectionClasses(m.dailyPct);
+        const rangeSpan = Math.max(0.01, etf.dayHigh - etf.dayLow);
+        const rangePct = Math.max(0, Math.min(100, ((m.price - etf.dayLow) / rangeSpan) * 100));
+        const flashClass = etf.lastTickDir === 'up' ? 'flash-up' : etf.lastTickDir === 'down' ? 'flash-down' : '';
+        const sessionLabel = state.sessionMode === 'after' ? '애프터마켓' : '정규장';
+
+        return `
+          <article class="glass-card rounded-2xl p-4 sm:p-5 transition ${flashClass}">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${etf.accent}"></span>
+                  <h3 class="text-lg font-extrabold tracking-tight text-white">${etf.ticker}</h3>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">${etf.exchange}</span>
+                  <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20">${sessionLabel}</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5 truncate">${etf.name}</p>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="text-2xl font-extrabold text-white leading-tight">${fmtUsd(m.price)}</div>
+                <div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md text-xs font-bold border ${dir.bg} ${dir.text} ${dir.border}">
+                  <span>${dir.arrow} ${fmtSignedUsd(m.dailyDiff)}</span>
+                  <span>(${fmtSignedPct(m.dailyPct)})</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3.5 border-t border-slate-800/80 tabular-nums">
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800/90 px-3 py-2">
+                <div class="text-[11px] text-slate-400">전고점 대비</div>
+                <div class="text-sm font-extrabold text-red-400 mt-0.5">${m.drawdownPct.toFixed(2)}%</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">전고점 ${fmtUsd(etf.ath)}</div>
+              </div>
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800/90 px-3 py-2">
+                <div class="text-[11px] text-slate-400">${etf.ticker === 'SOXX' ? '시장 PER (선행 미공개)' : '선행 PER (12M)'}</div>
+                <div class="text-sm font-extrabold text-amber-300 mt-0.5">${etf.forwardPE.toFixed(2)}x</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">추정 ${m.impliedPE.toFixed(2)}x</div>
+              </div>
+              <div class="rounded-xl bg-slate-900/90 border border-slate-800/90 px-3 py-2">
+                <div class="text-[11px] text-slate-400">고점 회복 필요</div>
+                <div class="text-sm font-extrabold text-sky-300 mt-0.5">+${m.recoveryPct.toFixed(2)}%</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">거래량 ${fmtVolume(etf.volume)}</div>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <div class="flex items-center justify-between text-[11px] text-slate-400 tabular-nums mb-1">
+                <span>일중 저가 ${fmtUsd(etf.dayLow)}</span>
+                <span>전일 종가 ${fmtUsd(etf.prevClose)}</span>
+                <span>일중 고가 ${fmtUsd(etf.dayHigh)}</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${rangePct.toFixed(1)}%; background:${etf.accent}"></div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderIntradayChart() {
+      const filtered = INTRADAY_SERIES.filter(pt => state.chartSession === 'all' || pt.session === state.chartSession);
+      const labels = filtered.map(pt => pt.time);
+
+      if (state.chartMode === 'pct') {
+        intradayChart.data.labels = labels;
+        intradayChart.data.datasets = ['QQQ', 'SOXX', 'SPY'].map(ticker => {
+          const prev = BASELINE_ETFS[ticker].prevClose;
+          return {
+            label: `${ticker} (%)`,
+            data: filtered.map(pt => ((pt[ticker] - prev) / prev) * 100),
+            borderColor: BASELINE_ETFS[ticker].accent,
+            backgroundColor: BASELINE_ETFS[ticker].accent + '18',
+            borderWidth: 2,
+            pointRadius: 2.5,
+            pointHoverRadius: 5,
+            tension: 0.25,
+            fill: false
+          };
+        });
+      } else {
+        const ticker = state.chartMode;
+        intradayChart.data.labels = labels;
+        intradayChart.data.datasets = [{
+          label: `${ticker} 가격 (USD)`,
+          data: filtered.map(pt => pt[ticker]),
+          borderColor: BASELINE_ETFS[ticker].accent,
+          backgroundColor: BASELINE_ETFS[ticker].accent + '22',
+          borderWidth: 2.5,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          tension: 0.25,
+          fill: true
+        }];
+      }
+      intradayChart.update('none');
+    }
+
+    function renderAnalyticsCharts() {
+      const order = ['SPY', 'QQQ', 'SOXX'];
+      const drawdowns = order.map(t => Number(calcMetrics(state.etfs[t]).drawdownPct.toFixed(2)));
+      drawdownChart.data.datasets[0].data = drawdowns;
+      const minDd = Math.min(-45, ...drawdowns) - 5;
+      drawdownChart.options.scales.x.suggestedMin = Math.floor(minDd / 10) * 10;
+      drawdownChart.update();
+
+      perChart.data.datasets[0].data = order.map(t => Number(state.etfs[t].forwardPE.toFixed(2)));
+      perChart.data.datasets[1].data = order.map(t => Number(calcMetrics(state.etfs[t]).impliedPE.toFixed(2)));
+      perChart.update();
+    }
+
+    function renderSummaryTable() {
+      const rows = ['QQQ', 'SOXX', 'SPY'].map(t => {
+        const etf = state.etfs[t];
+        const m = calcMetrics(etf);
+        return {
+          ticker: etf.ticker,
+          accent: etf.accent,
+          price: m.price,
+          dailyPct: m.dailyPct,
+          ath: etf.ath,
+          drawdownPct: m.drawdownPct,
+          forwardPE: etf.forwardPE
+        };
+      });
+
+      rows.sort((a, b) => {
+        const av = a[state.sortKey];
+        const bv = b[state.sortKey];
+        if (typeof av === 'string') {
+          return state.sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+        }
+        return state.sortDir === 'asc' ? av - bv : bv - av;
+      });
+
+      document.getElementById('table-session-note').textContent = state.sessionMode === 'after' ? '애프터마켓 기준' : '정규장 종가 기준';
+      document.getElementById('summary-table-body').innerHTML = rows.map(r => {
+        const dir = getDirectionClasses(r.dailyPct);
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 pr-2 font-bold text-white">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full" style="background:${r.accent}"></span>
+                ${r.ticker}
+              </span>
+            </td>
+            <td class="py-2.5 px-2 text-right font-semibold text-slate-100">${fmtUsd(r.price)}</td>
+            <td class="py-2.5 px-2 text-right font-semibold ${dir.text}">${fmtSignedPct(r.dailyPct)}</td>
+            <td class="py-2.5 px-2 text-right text-slate-300">${fmtUsd(r.ath)}</td>
+            <td class="py-2.5 px-2 text-right font-bold text-red-400">${r.drawdownPct.toFixed(2)}%</td>
+            <td class="py-2.5 pl-2 text-right font-bold text-amber-300">${r.forwardPE.toFixed(2)}x</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function syncSimulatorBounds() {
+      const etf = state.etfs[state.simTicker];
+      const slider = document.getElementById('sim-price-slider');
+      const minVal = Math.max(10, Math.floor(etf.low52w * 0.75));
+      const maxVal = Math.ceil(etf.ath * 1.15);
+      slider.min = String(minVal);
+      slider.max = String(maxVal);
+      slider.step = etf.ath < 250 ? '0.25' : '0.5';
+      slider.value = String(etf.currentPrice.toFixed(2));
+      document.getElementById('sim-ticker-name').textContent = etf.ticker;
+      updateSimulatorReadout();
+    }
+
+    function updateSimulatorReadout() {
+      const etf = state.etfs[state.simTicker];
+      const val = Number(document.getElementById('sim-price-slider').value) || etf.currentPrice;
+      const dd = ((val - etf.ath) / etf.ath) * 100;
+      const rec = val > 0 ? ((etf.ath - val) / val) * 100 : 0;
+      const implied = etf.regularPrice > 0 ? etf.forwardPE * (val / etf.regularPrice) : etf.forwardPE;
+
+      document.getElementById('sim-price-readout').textContent = fmtUsd(val);
+      const ddEl = document.getElementById('sim-drawdown-out');
+      ddEl.textContent = fmtSignedPct(dd);
+      ddEl.className = `text-sm font-bold tabular-nums mt-0.5 ${dd >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      const recEl = document.getElementById('sim-recovery-out');
+      recEl.textContent = rec <= 0 ? '신고가 돌파' : `+${rec.toFixed(2)}%`;
+      document.getElementById('sim-pe-out').textContent = `${implied.toFixed(2)}x`;
+    }
+
+    function renderEpsCorrelation() {
+      const isFwd = epsTypeMode === 'forward';
+      const activeSeries = isFwd ? FORWARD_EPS_PRICE_HISTORY : EPS_PRICE_HISTORY;
+      const pts = activeSeries.map(d => ({ x: d.eps, y: d.spy, year: d.year, note: d.note || '' }));
+      const reg = computeLinearRegression(pts);
+
+      document.getElementById('eps-corr-badge').textContent = `상관계수 r = ${reg.r.toFixed(3)}`;
+      document.getElementById('eps-r2-badge').textContent = `설명력 R² = ${(reg.r2 * 100).toFixed(1)}%`;
+      document.getElementById('eps-subtitle').textContent = isFwd
+        ? 'S&P 500 영업·12개월 선행 EPS(FactSet 17.1x · Yardeni 2027F $425)와 SPY 주가의 상관 및 회귀 분석'
+        : 'S&P 500 연간 확정(후행) EPS(Shiller/Official)와 SPY 연평균 주가(Macrotrends)의 11년 실증 동행성 및 회귀 분석';
+
+      if (epsCorrChart) {
+        epsCorrChart.destroy();
+        epsCorrChart = null;
+      }
+
+      const ctx = document.getElementById('epsCorrChart').getContext('2d');
+      const epsSeriesLabel = isFwd ? 'S&P 500 영업·선행 EPS ($)' : 'S&P 500 후행 확정 EPS ($)';
+      const epsColor = isFwd ? '#a78bfa' : '#fbbf24';
+      const epsBg = isFwd ? 'rgba(167, 139, 250, 0.15)' : 'rgba(251, 191, 36, 0.14)';
+
+      if (epsViewMode === 'dual') {
+        epsCorrChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: activeSeries.map(d => d.year),
+            datasets: [
+              {
+                label: epsSeriesLabel,
+                data: activeSeries.map(d => d.eps),
+                yAxisID: 'yEps',
+                borderColor: epsColor,
+                backgroundColor: epsBg,
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.25,
+                fill: true
+              },
+              {
+                label: isFwd ? 'SPY 주가 / 목표 ($)' : 'SPY 연평균 주가 ($)',
+                data: activeSeries.map(d => d.spy),
+                yAxisID: 'yPrice',
+                borderColor: '#38bdf8',
+                backgroundColor: 'rgba(56, 189, 248, 0.10)',
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.25,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                align: 'end',
+                labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } }
+              },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                borderColor: '#334155',
+                borderWidth: 1,
+                callbacks: {
+                  label: (c) => `${c.dataset.label}: $${c.parsed.y.toFixed(2)}`
+                }
+              }
+            },
+            scales: {
+              yEps: {
+                type: 'linear',
+                position: 'left',
+                title: { display: true, text: 'S&P 500 EPS ($)', color: '#fbbf24', font: { size: 11 } },
+                ticks: { color: '#fbbf24', font: { size: 11 }, callback: (v) => `$${v}` }
+              },
+              yPrice: {
+                type: 'linear',
+                position: 'right',
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: 'SPY 주가 ($)', color: '#38bdf8', font: { size: 11 } },
+                ticks: { color: '#38bdf8', font: { size: 11 }, callback: (v) => `$${v}` }
+              },
+              x: { ticks: { font: { size: 11 } } }
+            }
+          }
+        });
+      } else {
+        const minX = Math.min(...pts.map(p => p.x));
+        const maxX = Math.max(...pts.map(p => p.x));
+        const trendLine = [
+          { x: minX, y: reg.slope * minX + reg.intercept },
+          { x: maxX, y: reg.slope * maxX + reg.intercept }
+        ];
+        epsCorrChart = new Chart(ctx, {
+          type: 'scatter',
+          data: {
+            datasets: [
+              {
+                label: '연도별 EPS vs SPY 주가 (2016~2026)',
+                data: pts,
+                backgroundColor: '#38bdf8',
+                borderColor: '#e0f2fe',
+                borderWidth: 1.5,
+                pointRadius: 6,
+                pointHoverRadius: 8
+              },
+              {
+                label: `선형 회귀 추세선 (y = ${reg.slope.toFixed(2)}x ${reg.intercept >= 0 ? '+' : '-'} ${Math.abs(reg.intercept).toFixed(1)})`,
+                data: trendLine,
+                type: 'line',
+                borderColor: '#fbbf24',
+                borderWidth: 2,
+                borderDash: [6, 4],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'top',
+                align: 'end',
+                labels: { boxWidth: 10, font: { size: 11 } }
+              },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                borderColor: '#334155',
+                borderWidth: 1,
+                callbacks: {
+                  label: (c) => {
+                    const raw = c.raw;
+                    if (raw && raw.year) {
+                      return `${raw.year}년 · EPS $${raw.x.toFixed(2)} → SPY $${raw.y.toFixed(2)}`;
+                    }
+                    return `추세선: EPS $${c.parsed.x.toFixed(1)} → SPY $${c.parsed.y.toFixed(1)}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                title: { display: true, text: 'S&P 500 연간 EPS ($)', color: '#fbbf24', font: { size: 11 } },
+                ticks: { font: { size: 11 }, callback: (v) => `$${v}` }
+              },
+              y: {
+                title: { display: true, text: 'SPY 연평균 주가 ($)', color: '#38bdf8', font: { size: 11 } },
+                ticks: { font: { size: 11 }, callback: (v) => `$${v}` }
+              }
+            }
+          }
+        });
+      }
+
+      // Render Implied EPS cards for QQQ, SOXX, SPY (switches between Trailing & Forward)
+      const cardsEl = document.getElementById('implied-eps-cards');
+      cardsEl.innerHTML = ['QQQ', 'SOXX', 'SPY'].map(t => {
+        const etf = state.etfs[t];
+        const peUsed = isFwd ? etf.forwardPE : etf.closingPE;
+        const eps = peUsed > 0 ? etf.regularPrice / peUsed : 0;
+        const yieldPct = peUsed > 0 ? (100 / peUsed) : 0;
+        const modeTag = isFwd ? '선행 내재 EPS' : '후행 내재 EPS';
+        const peLabel = isFwd ? `선행 PER ${peUsed.toFixed(2)}x` : `종가 PER ${peUsed.toFixed(2)}x`;
+        const valColor = isFwd ? 'text-violet-300' : 'text-amber-300';
+        return `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full" style="background:${etf.accent}"></span>
+                <span class="text-xs font-bold text-white">${etf.ticker} ${modeTag}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">종가 ${fmtUsd(etf.regularPrice)} ÷ ${peLabel}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-base font-extrabold ${valColor}">${fmtUsd(eps)}</div>
+              <div class="text-[10px] text-slate-400">이익수익률 ${yieldPct.toFixed(2)}%</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTechnicalAndValuation() {
+      const fgScore = Number(state.fg.score) || 15;
+      const vixVal = Number(state.fg.vix) || 28.29;
+      const fgPts = fgScore < 10 ? 2 : (fgScore <= 25 ? 1 : (fgScore >= 90 ? -2 : (fgScore >= 75 ? -1 : 0)));
+      const vixPts = vixVal >= 25 ? 1 : (vixVal < 14 ? -1 : 0);
+
+      const techVixEl = document.getElementById('tech-vix-val');
+      const techFgEl = document.getElementById('tech-fg-val');
+      if (techVixEl) techVixEl.textContent = `${vixVal.toFixed(2)} (${vixPts >= 0 ? '+' : ''}${vixPts}점)`;
+      if (techFgEl) techFgEl.textContent = `${fgScore} (${fgPts >= 0 ? '+' : ''}${fgPts}점)`;
+
+      // 1) Technical Composite List
+      const techContainer = document.getElementById('technical-verdict-list');
+      if (techContainer) {
+        techContainer.innerHTML = ['QQQ', 'SOXX', 'SPY'].map(ticker => {
+          const etf = state.etfs[ticker];
+          const dailyDiv = RSI_DIVERGENCE_DATA.daily[ticker];
+          const divPts = dailyDiv.status === 'bullish' ? 2 : (dailyDiv.status === 'bearish' ? -2 : 0);
+          const volRatio = etf.avgVolume > 0 ? etf.volume / etf.avgVolume : 1;
+          const volPts = (dailyDiv.rsi < 40 && volRatio >= 1.2) ? 1 : (dailyDiv.rsi > 65 && volRatio >= 1.3 ? -1 : 0);
+          const total = fgPts + vixPts + divPts + volPts;
+
+          let signal = '관망';
+          let badgeCls = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+          let scoreColor = 'text-amber-300';
+          if (total >= 5) {
+            signal = '적극매수';
+            badgeCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
+            scoreColor = 'text-emerald-400';
+          } else if (total >= 3) {
+            signal = '매수';
+            badgeCls = 'bg-lime-500/15 text-lime-300 border-lime-500/30';
+            scoreColor = 'text-lime-400';
+          } else if (total <= -5) {
+            signal = '적극매도';
+            badgeCls = 'bg-red-500/20 text-red-300 border-red-400/40';
+            scoreColor = 'text-red-400';
+          } else if (total <= -3) {
+            signal = '매도';
+            badgeCls = 'bg-orange-500/15 text-orange-300 border-orange-500/30';
+            scoreColor = 'text-orange-400';
+          }
+
+          // Map score (-6 .. +6) to 5-zone dial angle (-80deg .. +80deg)
+          const clamped = Math.max(-6, Math.min(6, total));
+          const needleAngle = (clamped / 6) * 80;
+
+          return `
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${etf.accent}"></span>
+                  <span class="text-sm font-extrabold text-white">${ticker}</span>
+                </div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${badgeCls}">${signal}</span>
+              </div>
+
+              <!-- 5-Segment Semi-Circular Strong Sell / Sell / Hold / Buy / Strong Buy Gauge -->
+              <div class="relative flex flex-col items-center my-1.5">
+                <svg viewBox="0 0 240 128" class="w-full max-w-[228px] h-auto overflow-visible" aria-label="${ticker} 5단계 기술적 매수 관망 매도 게이지">
+                  <!-- 1. Strong Sell (-90 to -56 deg) -->
+                  <path d="M 34 110 A 86 86 0 0 1 48.7 61.9" fill="none" stroke="#ef4444" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
+                  <!-- 2. Sell (-54 to -20 deg) -->
+                  <path d="M 50.4 59.5 A 86 86 0 0 1 90.6 29.2" fill="none" stroke="#f97316" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
+                  <!-- 3. Hold (-18 to +18 deg) -->
+                  <path d="M 93.4 28.2 A 86 86 0 0 1 146.6 28.2" fill="none" stroke="#eab308" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
+                  <!-- 4. Buy (+20 to +54 deg) -->
+                  <path d="M 149.4 29.2 A 86 86 0 0 1 189.6 59.5" fill="none" stroke="#84cc16" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
+                  <!-- 5. Strong Buy (+56 to +90 deg) -->
+                  <path d="M 191.3 61.9 A 86 86 0 0 1 206 110" fill="none" stroke="#10b981" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
+                  <!-- 5-Zone Arc Labels -->
+                  <text x="20" y="123" fill="#f87171" font-size="9" font-weight="700" text-anchor="middle">적극매도</text>
+                  <text x="58" y="34" fill="#fb923c" font-size="9" font-weight="700" text-anchor="middle">매도</text>
+                  <text x="120" y="15" fill="#facc15" font-size="9.5" font-weight="700" text-anchor="middle">관망</text>
+                  <text x="182" y="34" fill="#a3e635" font-size="9" font-weight="700" text-anchor="middle">매수</text>
+                  <text x="220" y="123" fill="#34d399" font-size="9" font-weight="700" text-anchor="middle">적극매수</text>
+                  <!-- Needle -->
+                  <g transform="rotate(${needleAngle.toFixed(1)} 120 110)" style="transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);">
+                    <polygon points="116.5,110 123.5,110 120,34" fill="#f8fafc" />
+                    <circle cx="120" cy="110" r="6.5" fill="#0f172a" stroke="#f8fafc" stroke-width="2.5" />
+                  </g>
+                </svg>
+                <div class="-mt-2 text-center">
+                  <span class="text-lg font-extrabold tabular-nums ${scoreColor}">${total >= 0 ? '+' : ''}${total}점</span>
+                  <span class="text-[10px] text-slate-400 ml-1">(-6 ~ +6)</span>
+                </div>
+              </div>
+
+              <div class="mt-1.5 pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
+                <div>다이버전스: <strong class="${dailyDiv.status === 'bullish' ? 'text-emerald-300' : 'text-slate-400'}">${dailyDiv.status === 'bullish' ? '상승 포착' : '미포착'}</strong></div>
+                <div class="text-right">거래량: <strong class="text-sky-300">${volRatio.toFixed(2)}x</strong></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+    }
+
+    function renderAll() {
+      renderFearGreed();
+      renderEtfCards();
+      renderIntradayChart();
+      renderAnalyticsCharts();
+      renderSummaryTable();
+      renderEpsCorrelation();
+      renderRsiDivergence();
+      renderTechnicalAndValuation();
+    }
+
+    // =========================================================================
+    // 6. Live Simulation & Optional Public API Fetching
+    // =========================================================================
+    async function tryFetchCnnFearGreed() {
+      const btn = document.getElementById('btn-refresh-fg');
+      btn.disabled = true;
+      try {
+        const res = await fetch('https://production.dataviz.cnn.io/index/fearandgreed/graphdata', { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const liveScore = Number(data?.fear_and_greed?.score);
+        if (!Number.isFinite(liveScore)) throw new Error('Invalid payload');
+        state.fg.score = Number(liveScore.toFixed(1));
+        state.fg.updatedLabel = `CNN 실시간 연동 완료 · VIX ${state.fg.vix}`;
+        const nowLabel = new Date().toTimeString().slice(0, 5);
+        state.fg.history.push({ label: nowLabel, value: state.fg.score });
+        renderFearGreed();
+        showToast(`CNN 공포탐욕지수 최신값(${state.fg.score})을 불러왔습니다.`, 'success');
+      } catch (_) {
+        showToast('CNN 직접 호출이 제한되어 2026-11-25 최신 검증 데이터(15)를 유지합니다. 우측 상단 수동 입력으로 바로 반영할 수 있습니다.', 'info');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function pollFinnhubOnce(apiKey) {
+      const tickers = ['QQQ', 'SOXX', 'SPY'];
+      const results = await Promise.all(
+        tickers.map(async t => {
+          const url = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(t)}&token=${encodeURIComponent(apiKey)}`;
+          const r = await fetch(url);
+          if (!r.ok) throw new Error(`Finnhub HTTP ${r.status}`);
+          const d = await r.json();
+          if (!d || !Number.isFinite(d.c) || d.c <= 0) throw new Error(`유효하지 않은 ${t} 시세`);
+          return { ticker: t, c: d.c, pc: d.pc, h: d.h, l: d.l };
+        })
+      );
+      results.forEach(item => {
+        const etf = state.etfs[item.ticker];
+        etf.lastTickDir = item.c > etf.currentPrice ? 'up' : item.c < etf.currentPrice ? 'down' : null;
+        etf.currentPrice = Number(item.c.toFixed(2));
+        if (item.pc > 0) etf.prevClose = Number(item.pc.toFixed(2));
+        if (item.h > 0) etf.dayHigh = Number(item.h.toFixed(2));
+        if (item.l > 0) etf.dayLow = Number(item.l.toFixed(2));
+      });
+      renderAll();
+      syncSimulatorBounds();
+      const tStr = new Date().toTimeString().slice(0, 8);
+      document.getElementById('feed-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot';
+      document.getElementById('feed-status-text').textContent = `Finnhub 실시간 (${tStr})`;
+      document.getElementById('finnhub-status-row').classList.remove('hidden');
+      document.getElementById('finnhub-status-row').classList.add('flex');
+      document.getElementById('finnhub-status-text').textContent = `연동 중 · 마지막 갱신 ${tStr}`;
+    }
+
+    function stopFinnhub() {
+      if (state.finnhubTimer) {
+        clearInterval(state.finnhubTimer);
+        state.finnhubTimer = null;
+      }
+      document.getElementById('finnhub-status-row').classList.add('hidden');
+      document.getElementById('finnhub-status-row').classList.remove('flex');
+      document.getElementById('feed-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (11/27 조기마감)';
+      showToast('Finnhub 실시간 연동을 중지했습니다.');
+    }
+
+    // =========================================================================
+    // 7. Event Wiring
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById('input-finnhub-key').value = state.finnhubKey;
+      document.getElementById('in-fg').value = state.fg.score;
+      document.getElementById('in-vix').value = state.fg.vix;
+      document.getElementById('in-qqq-price').value = state.etfs.QQQ.currentPrice.toFixed(2);
+      document.getElementById('in-qqq-pe').value = state.etfs.QQQ.forwardPE.toFixed(2);
+      document.getElementById('in-soxx-price').value = state.etfs.SOXX.currentPrice.toFixed(2);
+      document.getElementById('in-soxx-pe').value = state.etfs.SOXX.forwardPE.toFixed(2);
+      document.getElementById('in-spy-price').value = state.etfs.SPY.currentPrice.toFixed(2);
+      document.getElementById('in-spy-pe').value = state.etfs.SPY.forwardPE.toFixed(2);
+
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function bindEvents() {
+      // Session mode (Regular vs After-hours)
+      document.getElementById('btn-session-regular').addEventListener('click', () => {
+        state.sessionMode = 'regular';
+        document.getElementById('btn-session-regular').className = 'px-2.5 py-1.5 rounded-md font-medium transition bg-sky-500/20 text-sky-300';
+        document.getElementById('btn-session-after').className = 'px-2.5 py-1.5 rounded-md font-medium transition text-slate-400 hover:text-slate-200';
+        ['QQQ', 'SOXX', 'SPY'].forEach(t => {
+          state.etfs[t].currentPrice = state.etfs[t].regularPrice;
+          state.etfs[t].lastTickDir = null;
+        });
+        renderAll();
+        syncSimulatorBounds();
+      });
+
+      document.getElementById('btn-session-after').addEventListener('click', () => {
+        state.sessionMode = 'after';
+        document.getElementById('btn-session-after').className = 'px-2.5 py-1.5 rounded-md font-medium transition bg-sky-500/20 text-sky-300';
+        document.getElementById('btn-session-regular').className = 'px-2.5 py-1.5 rounded-md font-medium transition text-slate-400 hover:text-slate-200';
+        ['QQQ', 'SOXX', 'SPY'].forEach(t => {
+          state.etfs[t].currentPrice = state.etfs[t].afterHoursPrice;
+          state.etfs[t].lastTickDir = null;
+        });
+        renderAll();
+        syncSimulatorBounds();
+      });
+
+      // Color convention toggle (US vs KR)
+      document.getElementById('btn-color-mode').addEventListener('click', () => {
+        state.colorMode = state.colorMode === 'us' ? 'kr' : 'us';
+        document.getElementById('color-mode-label').textContent = state.colorMode === 'us' ? '미국식 (▲초록)' : '한국식 (▲빨강)';
+        renderEtfCards();
+        renderSummaryTable();
+      });
+
+      // CNN Refresh Button
+      document.getElementById('btn-refresh-fg').addEventListener('click', tryFetchCnnFearGreed);
+
+      // Intraday Chart Mode Tabs
+      document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartMode = btn.dataset.mode;
+          document.querySelectorAll('.chart-mode-btn').forEach(b => {
+            b.className = b === btn
+              ? 'chart-mode-btn px-2.5 py-1.5 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition'
+              : 'chart-mode-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+          });
+          renderIntradayChart();
+        });
+      });
+
+      // Intraday Session Filter Tabs
+      document.querySelectorAll('.session-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartSession = btn.dataset.filter;
+          document.querySelectorAll('.session-filter-btn').forEach(b => {
+            b.className = b === btn
+              ? 'session-filter-btn px-2.5 py-1.5 rounded-md font-semibold bg-slate-800 text-white transition'
+              : 'session-filter-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+          });
+          renderIntradayChart();
+        });
+      });
+
+      // Simulator Ticker Tabs & Slider
+      document.querySelectorAll('.sim-ticker-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.simTicker = btn.dataset.ticker;
+          document.querySelectorAll('.sim-ticker-btn').forEach(b => {
+            b.className = b === btn
+              ? 'sim-ticker-btn px-2.5 py-1 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition'
+              : 'sim-ticker-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+          });
+          syncSimulatorBounds();
+        });
+      });
+      document.getElementById('sim-price-slider').addEventListener('input', updateSimulatorReadout);
+
+      // RSI Timeframe Tabs (Daily / Weekly)
+      document.querySelectorAll('.rsi-tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rsiTimeframe = btn.dataset.rsiTf;
+          document.querySelectorAll('.rsi-tf-btn').forEach(b => {
+            b.className = b === btn
+              ? 'rsi-tf-btn px-2.5 py-1.5 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition'
+              : 'rsi-tf-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+          });
+          renderRsiDivergence();
+        });
+      });
+
+      // EPS Trailing vs Forward Type Tabs
+      document.querySelectorAll('.eps-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          epsTypeMode = btn.dataset.epsType;
+          document.querySelectorAll('.eps-type-btn').forEach(b => {
+            b.className = b === btn
+              ? (epsTypeMode === 'forward'
+                ? 'eps-type-btn px-2.5 py-1.5 rounded-md font-semibold bg-violet-500/20 text-violet-300 transition'
+                : 'eps-type-btn px-2.5 py-1.5 rounded-md font-semibold bg-amber-500/20 text-amber-300 transition')
+              : 'eps-type-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+          });
+          renderEpsCorrelation();
+        });
+      });
+
+      // EPS Correlation View Tabs
+      document.querySelectorAll('.eps-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          epsViewMode = btn.dataset.epsView;
+          document.querySelectorAll('.eps-view-btn').forEach(b => {
+            b.className = b === btn
+              ? 'eps-view-btn px-2.5 py-1.5 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition'
+              : 'eps-view-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+          });
+          renderEpsCorrelation();
+        });
+      });
+
+      // Sortable Table Headers
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortKey = key;
+            state.sortDir = key === 'ticker' ? 'asc' : 'desc';
+          }
+          renderSummaryTable();
+        });
+      });
+
+      // Settings Modal
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+      document.getElementById('settings-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'settings-modal') closeSettingsModal();
+      });
+
+      // Save & Start Finnhub API Polling
+      document.getElementById('btn-save-finnhub').addEventListener('click', async () => {
+        const key = document.getElementById('input-finnhub-key').value.trim();
+        if (!key) {
+          showToast('Finnhub API 키를 입력해 주세요.', 'error');
+          return;
+        }
+        state.finnhubKey = key;
+        try { localStorage.setItem('us_market_finnhub_key', key); } catch (_) {}
+        if (state.finnhubTimer) clearInterval(state.finnhubTimer);
+
+        try {
+          await pollFinnhubOnce(key);
+          state.finnhubTimer = setInterval(() => {
+            pollFinnhubOnce(key).catch(() => {});
+          }, 15000);
+          showToast('Finnhub 실시간 시세 연동을 시작했습니다 (15초 주기).', 'success');
+          closeSettingsModal();
+        } catch (err) {
+          showToast(`Finnhub 연동 실패: API 키를 확인해 주세요.`, 'error');
+        }
+      });
+
+      document.getElementById('btn-stop-finnhub').addEventListener('click', stopFinnhub);
+
+      // Manual Override Submit
+      document.getElementById('manual-override-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fgVal = Number(document.getElementById('in-fg').value);
+        const vixVal = Number(document.getElementById('in-vix').value);
+        if (Number.isFinite(fgVal)) {
+          state.fg.score = Math.max(0, Math.min(100, fgVal));
+          state.fg.history.push({ label: '수동', value: state.fg.score });
+        }
+        if (Number.isFinite(vixVal) && vixVal > 0) {
+          state.fg.vix = vixVal;
+        }
+        state.fg.updatedLabel = `수동 입력 반영 · VIX ${state.fg.vix}`;
+
+        const updates = [
+          { t: 'QQQ', p: Number(document.getElementById('in-qqq-price').value), pe: Number(document.getElementById('in-qqq-pe').value) },
+          { t: 'SOXX', p: Number(document.getElementById('in-soxx-price').value), pe: Number(document.getElementById('in-soxx-pe').value) },
+          { t: 'SPY', p: Number(document.getElementById('in-spy-price').value), pe: Number(document.getElementById('in-spy-pe').value) }
+        ];
+        updates.forEach(u => {
+          if (Number.isFinite(u.p) && u.p > 0) state.etfs[u.t].currentPrice = u.p;
+          if (Number.isFinite(u.pe) && u.pe > 0) state.etfs[u.t].forwardPE = u.pe;
+          state.etfs[u.t].lastTickDir = null;
+        });
+
+        document.getElementById('feed-status-text').textContent = '사용자 수동 입력 반영';
+        renderAll();
+        syncSimulatorBounds();
+        closeSettingsModal();
+        showToast('입력한 시세·PER·공포탐욕지수를 대시보드에 반영했습니다.', 'success');
+      });
+
+      // Reset to Verified Baseline
+      document.getElementById('btn-reset-baseline').addEventListener('click', () => {
+        if (state.finnhubTimer) stopFinnhub();
+        state.fg = {
+          score: BASELINE_FG.score,
+          vix: BASELINE_FG.vix,
+          updatedLabel: BASELINE_FG.updatedLabel,
+          history: BASELINE_FG.history.map(p => ({ ...p }))
+        };
+        resetEtfState();
+        document.getElementById('feed-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (11/27 조기마감)';
+        renderAll();
+        syncSimulatorBounds();
+        closeSettingsModal();
+        showToast('2026-11-25 최신 검증 기본값으로 복원했습니다.', 'success');
+      });
+    }
+
+    // =========================================================================
+    // 8. Init on Load
+    // =========================================================================
+    async function loadDailySnapshotJson() {
+      try {
+        const res = await fetch('./data/latest.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (!d || !d.etfs) return;
+
+        if (d.asOfDate) {
+          document.getElementById('feed-status-text').textContent = `자동 업데이트 (${d.asOfDate} 종가)`;
+        }
+        if (d.fg && Number.isFinite(Number(d.fg.score))) {
+          state.fg.score = Number(d.fg.score);
+          if (Number.isFinite(Number(d.fg.vix))) state.fg.vix = Number(d.fg.vix);
+          if (d.fg.updatedLabel) state.fg.updatedLabel = d.fg.updatedLabel;
+          if (Array.isArray(d.fg.history) && d.fg.history.length > 0) state.fg.history = d.fg.history;
+        }
+        ['QQQ', 'SOXX', 'SPY'].forEach(t => {
+          const src = d.etfs[t];
+          if (!src) return;
+          const etf = state.etfs[t];
+          if (Number.isFinite(Number(src.regularPrice))) {
+            etf.regularPrice = Number(src.regularPrice);
+            if (state.sessionMode === 'regular') etf.currentPrice = etf.regularPrice;
+          }
+          if (Number.isFinite(Number(src.afterHoursPrice))) {
+            etf.afterHoursPrice = Number(src.afterHoursPrice);
+            if (state.sessionMode === 'after') etf.currentPrice = etf.afterHoursPrice;
+          }
+          if (Number.isFinite(Number(src.prevClose))) etf.prevClose = Number(src.prevClose);
+          if (Number.isFinite(Number(src.open))) etf.open = Number(src.open);
+          if (Number.isFinite(Number(src.dayLow))) etf.dayLow = Number(src.dayLow);
+          if (Number.isFinite(Number(src.dayHigh))) etf.dayHigh = Number(src.dayHigh);
+          if (Number.isFinite(Number(src.ath))) etf.ath = Number(src.ath);
+          if (Number.isFinite(Number(src.low52w))) etf.low52w = Number(src.low52w);
+          if (Number.isFinite(Number(src.volume))) etf.volume = Number(src.volume);
+          if (Number.isFinite(Number(src.avgVolume))) etf.avgVolume = Number(src.avgVolume);
+          if (Number.isFinite(Number(src.forwardPE))) etf.forwardPE = Number(src.forwardPE);
+        });
+        if (d.rsiDivergence && d.rsiDivergence.daily && d.rsiDivergence.weekly) {
+          ['QQQ', 'SOXX', 'SPY'].forEach(t => {
+            if (d.rsiDivergence.daily[t]) RSI_DIVERGENCE_DATA.daily[t] = d.rsiDivergence.daily[t];
+            if (d.rsiDivergence.weekly[t]) RSI_DIVERGENCE_DATA.weekly[t] = d.rsiDivergence.weekly[t];
+          });
+        }
+        renderAll();
+        syncSimulatorBounds();
+      } catch (_) {
+        // Standalone file open without server uses embedded verified snapshot
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      initCharts();
+      bindEvents();
+      renderAll();
+      syncSimulatorBounds();
+      loadDailySnapshotJson();
+    });
+  </script>
+</body>
+</html>
