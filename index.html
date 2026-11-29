@@ -144,7 +144,7 @@
       </div>
 
       <div id="technical-verdict-list" class="grid grid-cols-1 md:grid-cols-3 gap-3.5 tabular-nums"></div>
-      <p class="text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-800/80">※ 정량 규칙(-6~+6): 공포탐욕 0~9(+2)/10~25(+1)/75~89(-1)/90~100(-2), VIX≥25(+1), 상승(+2)/하락(-2) 다이버전스, 저점 거래량≥1.2x(+1). +5~+6 적극매수 · +3~+4 매수 · -2~+2 관망 · -4~-3 매도 · -6~-5 적극매도 (투자 권유 아님).</p>
+      <p class="text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-800/80">※ 정량 규칙(-8~+8): 공포탐욕 0~9(+2)/10~25(+1)/75~89(-1)/90~100(-2), VIX≥25(+1)/&lt;14(-1), 일봉 다이버전스 상승(+2)/하락(-2), 주봉 다이버전스 상승(+2)/하락(-2), 저점 거래량≥1.2x(+1)/고점≥1.3x(-1). +6~+8 적극매수 · +3~+5 매수 · -2~+2 관망 · -5~-3 매도 · -8~-6 적극매도 (투자 권유 아님).</p>
     </section>
 
     <!-- Top Section: Fear & Greed (Left 5 cols) + 3 ETF Cards (Right 7 cols) -->
@@ -853,25 +853,25 @@
       },
       weekly: {
         QQQ: {
-          rsi: 43.90,
-          status: 'none',
-          statusLabel: '다이버전스 미포착',
-          detail: '최근 주봉 저점: 11/06 $656.10(RSI 40.42) → 11/20 $608.45(RSI 34.95)',
-          summary: '주봉 기준 상승·하락 다이버전스 조건 미충족'
+          rsi: 43.36,
+          status: 'bearish',
+          statusLabel: '주봉 하락 다이버전스 포착',
+          detail: '고점1 (05/29): $738.31 · RSI 77.11 → 고점2 (10/09): $751.27 · RSI 64.89',
+          summary: '주봉 종가 고점은 높아졌으나 RSI(14) 고점이 -12.22p 하락'
         },
         SOXX: {
-          rsi: 40.98,
+          rsi: 40.32,
           status: 'none',
           statusLabel: '다이버전스 미포착',
-          detail: '최근 주봉 저점: 11/06 $136.53(RSI 38.15) → 11/20 $123.40(RSI 36.44)',
-          summary: '주봉 기준 상승·하락 다이버전스 조건 미충족'
+          detail: '고점1 (06/18): $213.15 · RSI 83.21 → 고점2 (10/02): $196.30 · RSI 64.23',
+          summary: '주봉 종가·RSI 모두 동반 하락하여 다이버전스 조건 미충족'
         },
         SPY: {
-          rsi: 47.27,
-          status: 'none',
-          statusLabel: '다이버전스 미포착',
-          detail: '최근 주봉 저점: 11/06 $735.29(RSI 46.67) → 11/20 $689.81(RSI 36.32)',
-          summary: '주봉 기준 상승·하락 다이버전스 조건 미충족'
+          rsi: 46.49,
+          status: 'bearish',
+          statusLabel: '주봉 하락 다이버전스 포착',
+          detail: '고점1 (05/29): $756.48 · RSI 72.87 → 고점2 (10/09): $778.57 · RSI 65.04',
+          summary: '주봉 종가 고점은 높아졌으나 RSI(14) 고점이 -7.83p 하락 (8/14 $776.34·RSI 67.77 경유)'
         }
       }
     };
@@ -1586,15 +1586,17 @@
         techContainer.innerHTML = ['QQQ', 'SOXX', 'SPY'].map(ticker => {
           const etf = state.etfs[ticker];
           const dailyDiv = RSI_DIVERGENCE_DATA.daily[ticker];
-          const divPts = dailyDiv.status === 'bullish' ? 2 : (dailyDiv.status === 'bearish' ? -2 : 0);
+          const weeklyDiv = RSI_DIVERGENCE_DATA.weekly[ticker];
+          const dailyDivPts = dailyDiv.status === 'bullish' ? 2 : (dailyDiv.status === 'bearish' ? -2 : 0);
+          const weeklyDivPts = weeklyDiv.status === 'bullish' ? 2 : (weeklyDiv.status === 'bearish' ? -2 : 0);
           const volRatio = etf.avgVolume > 0 ? etf.volume / etf.avgVolume : 1;
           const volPts = (dailyDiv.rsi < 40 && volRatio >= 1.2) ? 1 : (dailyDiv.rsi > 65 && volRatio >= 1.3 ? -1 : 0);
-          const total = fgPts + vixPts + divPts + volPts;
+          const total = fgPts + vixPts + dailyDivPts + weeklyDivPts + volPts;
 
           let signal = '관망';
           let badgeCls = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
           let scoreColor = 'text-amber-300';
-          if (total >= 5) {
+          if (total >= 6) {
             signal = '적극매수';
             badgeCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
             scoreColor = 'text-emerald-400';
@@ -1602,7 +1604,7 @@
             signal = '매수';
             badgeCls = 'bg-lime-500/15 text-lime-300 border-lime-500/30';
             scoreColor = 'text-lime-400';
-          } else if (total <= -5) {
+          } else if (total <= -6) {
             signal = '적극매도';
             badgeCls = 'bg-red-500/20 text-red-300 border-red-400/40';
             scoreColor = 'text-red-400';
@@ -1612,9 +1614,17 @@
             scoreColor = 'text-orange-400';
           }
 
-          // Map score (-6 .. +6) to 5-zone dial angle (-80deg .. +80deg)
-          const clamped = Math.max(-6, Math.min(6, total));
-          const needleAngle = (clamped / 6) * 80;
+          // Map score (-8 .. +8) to 5-zone dial angle (-80deg .. +80deg)
+          const clamped = Math.max(-8, Math.min(8, total));
+          const needleAngle = (clamped / 8) * 80;
+
+          const fmtDiv = (st) => st === 'bullish'
+            ? { cls: 'text-emerald-300', lbl: '상승(+2)' }
+            : st === 'bearish'
+              ? { cls: 'text-red-400', lbl: '하락(-2)' }
+              : { cls: 'text-slate-400', lbl: '없음(0)' };
+          const dFmt = fmtDiv(dailyDiv.status);
+          const wFmt = fmtDiv(weeklyDiv.status);
 
           return `
             <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3.5 flex flex-col justify-between">
@@ -1653,12 +1663,13 @@
                 </svg>
                 <div class="-mt-2 text-center">
                   <span class="text-lg font-extrabold tabular-nums ${scoreColor}">${total >= 0 ? '+' : ''}${total}점</span>
-                  <span class="text-[10px] text-slate-400 ml-1">(-6 ~ +6)</span>
+                  <span class="text-[10px] text-slate-400 ml-1">(-8 ~ +8)</span>
                 </div>
               </div>
 
-              <div class="mt-1.5 pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
-                <div>다이버전스: <strong class="${dailyDiv.status === 'bullish' ? 'text-emerald-300' : 'text-slate-400'}">${dailyDiv.status === 'bullish' ? '상승 포착' : '미포착'}</strong></div>
+              <div class="mt-1.5 pt-2 border-t border-slate-800/80 grid grid-cols-3 gap-1 text-[11px] text-slate-300">
+                <div>일봉: <strong class="${dFmt.cls}">${dFmt.lbl}</strong></div>
+                <div class="text-center">주봉: <strong class="${wFmt.cls}">${wFmt.lbl}</strong></div>
                 <div class="text-right">거래량: <strong class="text-sky-300">${volRatio.toFixed(2)}x</strong></div>
               </div>
             </div>
