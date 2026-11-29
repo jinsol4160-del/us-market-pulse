@@ -33,6 +33,10 @@ def wilder_rsi(prices, period=14):
 
 
 def detect_divergence(dates, prices, window=2, lookback=35):
+    """Detect regular bullish/bearish RSI(14) divergence across major swing pivots.
+    Compares the latest swing pivot against all prior swing pivots in `lookback`
+    so intermediate minor ripples do not mask major multi-week/multi-month divergences.
+    """
     rsis = wilder_rsi(prices, 14)
     n = len(prices)
     latest_rsi = round(rsis[-1], 2) if rsis[-1] is not None else 50.0
@@ -41,34 +45,58 @@ def detect_divergence(dates, prices, window=2, lookback=35):
     lows, highs = [], []
     for i in range(start, n - window):
         if all(prices[i] <= prices[j] for j in range(i - window, i + window + 1)):
-            lows.append((dates[i], prices[i], round(rsis[i], 2)))
+            lows.append((i, dates[i], prices[i], round(rsis[i], 2)))
         if all(prices[i] >= prices[j] for j in range(i - window, i + window + 1)):
-            highs.append((dates[i], prices[i], round(rsis[i], 2)))
+            highs.append((i, dates[i], prices[i], round(rsis[i], 2)))
     if prices[-1] <= min(prices[-window - 1:-1]):
-        lows.append((dates[-1], prices[-1], latest_rsi))
+        lows.append((n - 1, dates[-1], prices[-1], latest_rsi))
     if prices[-1] >= max(prices[-window - 1:-1]):
-        highs.append((dates[-1], prices[-1], latest_rsi))
+        highs.append((n - 1, dates[-1], prices[-1], latest_rsi))
 
+    bull_match = None
     if len(lows) >= 2:
-        p1, p2 = lows[-2], lows[-1]
-        if p2[1] < p1[1] and p2[2] > p1[2]:
-            return {
-                "rsi": latest_rsi,
-                "status": "bullish",
-                "statusLabel": "상승 다이버전스 포착",
-                "detail": f"저점1 ({p1[0][5:]}): ${p1[1]:.2f} · RSI {p1[2]:.2f} → 저점2 ({p2[0][5:]}): ${p2[1]:.2f} · RSI {p2[2]:.2f}",
-                "summary": f"종가 저점은 낮아졌으나 RSI(14) 저점이 +{p2[2] - p1[2]:.2f}p 상승",
-            }
+        p2 = lows[-1]
+        candidates = [p1 for p1 in lows[:-1] if p2[2] < p1[2] and p2[3] > p1[3]]
+        if candidates:
+            p1 = min(candidates, key=lambda x: x[3])
+            bull_match = (p1, p2)
+
+    bear_match = None
     if len(highs) >= 2:
-        p1, p2 = highs[-2], highs[-1]
-        if p2[1] > p1[1] and p2[2] < p1[2]:
-            return {
-                "rsi": latest_rsi,
-                "status": "bearish",
-                "statusLabel": "하락 다이버전스 포착",
-                "detail": f"고점1 ({p1[0][5:]}): ${p1[1]:.2f} · RSI {p1[2]:.2f} → 고점2 ({p2[0][5:]}): ${p2[1]:.2f} · RSI {p2[2]:.2f}",
-                "summary": f"종가 고점은 높아졌으나 RSI(14) 고점이 {p2[2] - p1[2]:.2f}p 하락",
-            }
+        p2 = highs[-1]
+        candidates = [p1 for p1 in highs[:-1] if p2[2] > p1[2] and p2[3] < p1[3]]
+        if candidates:
+            p1 = max(candidates, key=lambda x: x[3])
+            bear_match = (p1, p2)
+
+    # If both exist within the lookback window, prioritize the more recent second pivot
+    chosen = None
+    if bull_match and bear_match:
+        chosen = "bullish" if bull_match[1][0] >= bear_match[1][0] else "bearish"
+    elif bull_match:
+        chosen = "bullish"
+    elif bear_match:
+        chosen = "bearish"
+
+    if chosen == "bullish":
+        p1, p2 = bull_match
+        return {
+            "rsi": latest_rsi,
+            "status": "bullish",
+            "statusLabel": "상승 다이버전스 포착",
+            "detail": f"저점1 ({p1[1][5:]}): ${p1[2]:.2f} · RSI {p1[3]:.2f} → 저점2 ({p2[1][5:]}): ${p2[2]:.2f} · RSI {p2[3]:.2f}",
+            "summary": f"종가 저점은 낮아졌으나 RSI(14) 저점이 +{p2[3] - p1[3]:.2f}p 상승",
+        }
+    if chosen == "bearish":
+        p1, p2 = bear_match
+        return {
+            "rsi": latest_rsi,
+            "status": "bearish",
+            "statusLabel": "하락 다이버전스 포착",
+            "detail": f"고점1 ({p1[1][5:]}): ${p1[2]:.2f} · RSI {p1[3]:.2f} → 고점2 ({p2[1][5:]}): ${p2[2]:.2f} · RSI {p2[3]:.2f}",
+            "summary": f"종가 고점은 높아졌으나 RSI(14) 고점이 {p2[3] - p1[3]:.2f}p 하락",
+        }
+
     return {
         "rsi": latest_rsi,
         "status": "none",
@@ -134,7 +162,7 @@ def main():
         if avg_vol > 0:
             etf_entry["avgVolume"] = avg_vol
 
-        # Real Wilder RSI(14) & Divergence
+        # Real Wilder RSI(14) & Divergence (major pivot scan)
         d_dates = [idx.strftime("%Y-%m-%d") for idx in hd.index]
         d_closes = [float(x) for x in hd["Close"].tolist()]
         data["rsiDivergence"]["daily"][t] = detect_divergence(d_dates, d_closes, window=2, lookback=35)
