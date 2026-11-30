@@ -9,7 +9,8 @@ import requests
 import yfinance as yf
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "latest.json")
-TICKERS = ["QQQ", "SOXX", "SPY"]
+CORE_TICKERS = ["QQQ", "SOXX", "SPY"]
+PORTFOLIO_TICKERS = ["QQQ", "QLD", "TQQQ", "SOXX", "SOXL", "USD"]
 
 
 def wilder_rsi(prices, period=14):
@@ -33,10 +34,7 @@ def wilder_rsi(prices, period=14):
 
 
 def detect_divergence(dates, prices, window=2, lookback=35):
-    """Detect regular bullish/bearish RSI(14) divergence across major swing pivots.
-    Compares the latest swing pivot against all prior swing pivots in `lookback`
-    so intermediate minor ripples do not mask major multi-week/multi-month divergences.
-    """
+    """Detect regular bullish/bearish RSI(14) divergence across major swing pivots."""
     rsis = wilder_rsi(prices, 14)
     n = len(prices)
     latest_rsi = round(rsis[-1], 2) if rsis[-1] is not None else 50.0
@@ -69,7 +67,6 @@ def detect_divergence(dates, prices, window=2, lookback=35):
             p1 = max(candidates, key=lambda x: x[3])
             bear_match = (p1, p2)
 
-    # If both exist within the lookback window, prioritize the more recent second pivot
     chosen = None
     if bull_match and bear_match:
         chosen = "bullish" if bull_match[1][0] >= bear_match[1][0] else "bearish"
@@ -127,50 +124,67 @@ def main():
     with open(DATA_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    # 1. Fetch VIX
+    # 1. Fetch VIX & USD/KRW
     vix_hist = yf.Ticker("^VIX").history(period="5d")
     if not vix_hist.empty:
         data["fg"]["vix"] = round(float(vix_hist["Close"].iloc[-1]), 2)
 
-    # 2. Fetch ETFs (daily 1y & weekly 2y)
+    fx_hist = yf.Ticker("KRW=X").history(period="5d")
+    if not fx_hist.empty:
+        data.setdefault("fx", {})
+        data["fx"]["usdkrw"] = round(float(fx_hist["Close"].iloc[-1]), 2)
+        data["fx"]["updatedAt"] = fx_hist.index[-1].strftime("%Y-%m-%d")
+
+    # 2. Fetch Core ETFs + Portfolio ETFs
     latest_date_str = data.get("asOfDate", datetime.utcnow().strftime("%Y-%m-%d"))
-    for t in TICKERS:
+    data.setdefault("portfolioQuotes", {})
+
+    all_tickers = list(dict.fromkeys(CORE_TICKERS + PORTFOLIO_TICKERS))
+    for t in all_tickers:
         tk = yf.Ticker(t)
-        hd = tk.history(period="1y", interval="1d").dropna(subset=["Close"])
-        hw = tk.history(period="2y", interval="1wk").dropna(subset=["Close"])
-        if len(hd) < 20:
+        is_core = t in CORE_TICKERS
+        hd = tk.history(period="1y" if is_core else "5d", interval="1d").dropna(subset=["Close"])
+        if len(hd) < 2:
             print(f"[WARN] Insufficient daily data for {t}; skipping.")
             continue
 
         latest_date_str = hd.index[-1].strftime("%Y-%m-%d")
         close_now = round(float(hd["Close"].iloc[-1]), 2)
         prev_close = round(float(hd["Close"].iloc[-2]), 2)
-        ath_52w = round(float(hd["High"].max()), 2)
-        low_52w = round(float(hd["Low"].min()), 2)
-        avg_vol = int(hd["Volume"].tail(30).mean())
 
-        etf_entry = data["etfs"][t]
-        etf_entry["regularPrice"] = close_now
-        etf_entry["afterHoursPrice"] = close_now
-        etf_entry["prevClose"] = prev_close
-        etf_entry["open"] = round(float(hd["Open"].iloc[-1]), 2)
-        etf_entry["dayLow"] = round(float(hd["Low"].iloc[-1]), 2)
-        etf_entry["dayHigh"] = round(float(hd["High"].iloc[-1]), 2)
-        etf_entry["ath"] = max(ath_52w, float(etf_entry.get("ath", ath_52w)))
-        etf_entry["low52w"] = low_52w
-        etf_entry["volume"] = int(hd["Volume"].iloc[-1])
-        if avg_vol > 0:
-            etf_entry["avgVolume"] = avg_vol
+        if t in PORTFOLIO_TICKERS:
+            pq = data["portfolioQuotes"].get(t, {})
+            pq["price"] = close_now
+            pq["prevClose"] = prev_close
+            data["portfolioQuotes"][t] = pq
 
-        # Real Wilder RSI(14) & Divergence (major pivot scan)
-        d_dates = [idx.strftime("%Y-%m-%d") for idx in hd.index]
-        d_closes = [float(x) for x in hd["Close"].tolist()]
-        data["rsiDivergence"]["daily"][t] = detect_divergence(d_dates, d_closes, window=2, lookback=35)
+        if is_core and len(hd) >= 20:
+            hw = tk.history(period="2y", interval="1wk").dropna(subset=["Close"])
+            ath_52w = round(float(hd["High"].max()), 2)
+            low_52w = round(float(hd["Low"].min()), 2)
+            avg_vol = int(hd["Volume"].tail(30).mean())
 
-        if len(hw) >= 20:
-            w_dates = [idx.strftime("%Y-%m-%d") for idx in hw.index]
-            w_closes = [float(x) for x in hw["Close"].tolist()]
-            data["rsiDivergence"]["weekly"][t] = detect_divergence(w_dates, w_closes, window=2, lookback=30)
+            etf_entry = data["etfs"][t]
+            etf_entry["regularPrice"] = close_now
+            etf_entry["afterHoursPrice"] = close_now
+            etf_entry["prevClose"] = prev_close
+            etf_entry["open"] = round(float(hd["Open"].iloc[-1]), 2)
+            etf_entry["dayLow"] = round(float(hd["Low"].iloc[-1]), 2)
+            etf_entry["dayHigh"] = round(float(hd["High"].iloc[-1]), 2)
+            etf_entry["ath"] = max(ath_52w, float(etf_entry.get("ath", ath_52w)))
+            etf_entry["low52w"] = low_52w
+            etf_entry["volume"] = int(hd["Volume"].iloc[-1])
+            if avg_vol > 0:
+                etf_entry["avgVolume"] = avg_vol
+
+            d_dates = [idx.strftime("%Y-%m-%d") for idx in hd.index]
+            d_closes = [float(x) for x in hd["Close"].tolist()]
+            data["rsiDivergence"]["daily"][t] = detect_divergence(d_dates, d_closes, window=2, lookback=35)
+
+            if len(hw) >= 20:
+                w_dates = [idx.strftime("%Y-%m-%d") for idx in hw.index]
+                w_closes = [float(x) for x in hw["Close"].tolist()]
+                data["rsiDivergence"]["weekly"][t] = detect_divergence(w_dates, w_closes, window=2, lookback=30)
 
     # 3. Fetch CNN Fear & Greed
     new_fg = fetch_cnn_fear_greed(data["fg"])

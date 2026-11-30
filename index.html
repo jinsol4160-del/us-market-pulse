@@ -58,47 +58,41 @@
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+<body class="min-h-screen pb-20 md:pb-6 antialiased selection:bg-sky-500/30 selection:text-sky-200">
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
-          <i data-lucide="activity" class="w-5 h-5 text-sky-400"></i>
+  <!-- Slim Mobile-First Sticky Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">US Market Pulse</h1>
-            <span id="feed-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">US Market Pulse</h1>
+            <span id="feed-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80 shrink-0">
               <span id="feed-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span id="feed-status-text">미국 정규장 최신 종가 (11/27 조기마감)</span>
+              <span id="feed-status-text">11/30 종가</span>
             </span>
           </div>
-          <p class="text-xs text-slate-400 truncate">공포탐욕지수 · QQQ · SOXX · SPY 실시간 시세 · 전고점 대비 · 선행 PER</p>
         </div>
       </div>
 
-      <!-- Toolbar Controls -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <!-- Session Toggle -->
-        <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs">
-          <button id="btn-session-regular" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition bg-sky-500/20 text-sky-300">정규장</button>
-          <button id="btn-session-after" type="button" class="px-2.5 py-1.5 rounded-md font-medium transition text-slate-400 hover:text-slate-200">애프터마켓</button>
+      <!-- Compact Toolbar Controls -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="hidden sm:inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-[11px]">
+          <button id="btn-session-regular" type="button" class="px-2 py-1 rounded-md font-medium transition bg-sky-500/20 text-sky-300">정규장</button>
+          <button id="btn-session-after" type="button" class="px-2 py-1 rounded-md font-medium transition text-slate-400 hover:text-slate-200">애프터</button>
         </div>
-
-        <!-- Color Convention Toggle -->
-        <button id="btn-color-mode" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition" title="상승/하락 색상 기준 전환">
+        <button id="btn-color-mode" type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-medium text-slate-300 transition" title="상승/하락 색상 전환">
           <i data-lucide="palette" class="w-3.5 h-3.5 text-sky-400"></i>
-          <span id="color-mode-label">미국식 (▲초록)</span>
+          <span id="color-mode-label" class="hidden sm:inline">미국식 (▲초록)</span>
         </button>
-
-        <!-- API / Manual Settings -->
-        <button id="btn-open-settings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition shadow-sm">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-          <span>API · 수동 입력</span>
+        <button id="btn-open-settings" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold transition" title="시세·API 수동 설정">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span class="hidden sm:inline">설정</span>
         </button>
       </div>
     </div>
@@ -128,7 +122,26 @@
     </div>
   </div>
 
+  <!-- Primary App View Switcher (Market Dashboard vs My Portfolio) -->
+  <div class="hidden md:block border-b border-slate-800/70 bg-[#0b1120]/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2 flex-wrap">
+      <div class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-slate-800 text-xs sm:text-sm">
+        <button id="btn-view-market" type="button" class="px-3.5 py-1.5 rounded-lg font-semibold transition bg-sky-500/20 text-sky-300 border border-sky-500/30">시장 분석</button>
+        <button id="btn-view-portfolio" type="button" class="px-3.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent flex items-center gap-1.5">
+          <span>내 포트폴리오</span>
+          <span id="nav-portfolio-badge" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 tabular-nums">0종목</span>
+        </button>
+      </div>
+      <div class="text-[11px] text-slate-400 tabular-nums flex items-center gap-2">
+        <span>환율: <strong id="nav-fx-rate" class="text-slate-200">1,324.55원</strong></span>
+        <span class="hidden sm:inline text-slate-600">|</span>
+        <span class="hidden sm:inline text-slate-500">보유 수량은 내 기기 브라우저에만 저장됨</span>
+      </div>
+    </div>
+  </div>
+
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div id="view-market" class="space-y-6">
     <!-- Technical Signal (Buy/Hold/Sell) Full-Width Section -->
     <section class="glass-card rounded-2xl p-5">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
@@ -141,8 +154,8 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-1.5 flex items-center gap-2">
-            <span class="text-slate-400">CBOE VIX (11/27)</span>
-            <span id="tech-vix-val" class="font-bold text-amber-300">23.81 (0점)</span>
+            <span class="text-slate-400">CBOE VIX (11/30)</span>
+            <span id="tech-vix-val" class="font-bold text-amber-300">21.96 (0점)</span>
           </div>
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-1.5 flex items-center gap-2">
             <span class="text-slate-400">CNN 공포탐욕</span>
@@ -166,7 +179,7 @@
                 <h2 class="text-sm font-semibold text-slate-200">미국 증시 공포탐욕지수</h2>
                 <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-400 border border-slate-700/70">CNN 기준</span>
               </div>
-              <p id="fg-updated-at" class="text-xs text-slate-400 mt-0.5">기준: 2026-11-27 · VIX 23.81</p>
+              <p id="fg-updated-at" class="text-xs text-slate-400 mt-0.5">기준: 2026-11-30 · VIX 21.96</p>
             </div>
             <button id="btn-refresh-fg" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-xs text-slate-300 transition" title="CNN 최신 데이터 연동 시도">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -243,6 +256,17 @@
       </div>
     </section>
 
+    <!-- Collapsible Detailed Charts Drawer (keeps main screen clean & scannable) -->
+    <details id="market-details-drawer" class="group rounded-2xl border border-slate-800/90 bg-slate-900/40">
+      <summary class="list-none cursor-pointer px-5 py-3.5 flex items-center justify-between gap-2 text-sm font-bold text-slate-200 hover:text-white select-none">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          <span>상세 차트 · 전고점 시뮬레이터 · 선행 PER 비교 보기</span>
+        </div>
+        <span class="text-xs font-medium text-sky-400 group-open:hidden">펼치기 ▾</span>
+        <span class="text-xs font-medium text-slate-400 hidden group-open:inline">접기 ▴</span>
+      </summary>
+      <div class="px-3 sm:px-5 pb-5 pt-2 space-y-6">
     <!-- Live TradingView Real-Time Price & Chart Widget (No API Key Required) -->
     <section class="glass-card rounded-2xl p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -424,6 +448,9 @@
       </div>
     </section>
 
+      </div>
+    </details>
+
     <!-- Daily & Weekly Closing-Based RSI(14) Divergence Diagnostic Section -->
     <section class="glass-card rounded-2xl p-5">
       <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
@@ -497,6 +524,217 @@
         <a href="https://marketchameleon.com/Overview/SOXX/ETF-Financial-Ratios/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">SOXX 3Y Multiples</a>
       </div>
     </footer>
+    </div><!-- /#view-market -->
+
+    <!-- Portfolio View (Domino-style Manual Ticker & Qty Tracker) -->
+    <section id="view-portfolio" class="hidden space-y-5">
+      <!-- Top Header & FX / Backup Bar -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">내 포트폴리오 (QQQ · QLD · TQQQ · SOXX · SOXL · USD)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">입력한 종목·수량·평단가는 내 스마트폰/PC 브라우저에만 저장되며 외부로 전송되지 않습니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+              <button id="btn-pf-disp-krw" type="button" class="px-2.5 py-1 rounded-md font-semibold transition bg-sky-500/20 text-sky-300">원화 (₩)</button>
+              <button id="btn-pf-disp-usd" type="button" class="px-2.5 py-1 rounded-md font-semibold transition text-slate-400 hover:text-slate-200">달러 ($)</button>
+            </div>
+            <div class="flex items-center gap-1.5 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5">
+              <span class="text-slate-400">USD/KRW</span>
+              <input id="pf-fx-input" type="number" step="0.01" class="w-20 bg-transparent text-right font-bold text-sky-300 focus:outline-none tabular-nums" value="1324.55" aria-label="원달러 환율" />
+              <span class="text-slate-400">원</span>
+            </div>
+            <button id="btn-pf-export" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">백업</button>
+            <button id="btn-pf-import" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">복원</button>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+            <div class="text-[11px] text-slate-400">총 평가금액</div>
+            <div id="pf-total-usd" class="text-lg sm:text-xl font-extrabold text-white mt-1">$0.00</div>
+            <div id="pf-total-krw" class="text-xs text-sky-300 mt-0.5">₩0</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+            <div class="text-[11px] text-slate-400">일일 손익 (전일 종가 대비)</div>
+            <div id="pf-day-pnl" class="text-lg sm:text-xl font-extrabold text-slate-300 mt-1">$0.00</div>
+            <div id="pf-day-pct" class="text-xs text-slate-400 mt-0.5">0.00%</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+            <div class="text-[11px] text-slate-400">총 평가손익 (평단가 입력 기준)</div>
+            <div id="pf-total-pnl" class="text-lg sm:text-xl font-extrabold text-slate-300 mt-1">-</div>
+            <div id="pf-total-pct" class="text-xs text-slate-400 mt-0.5">평단가 입력 시 계산</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+            <div class="text-[11px] text-slate-400">레버리지 구성</div>
+            <div id="pf-lev-summary" class="text-sm sm:text-base font-bold text-slate-200 mt-1.5">보유 없음</div>
+            <div id="pf-theme-summary" class="text-[11px] text-slate-400 mt-0.5">나스닥 0% · 반도체 0%</div>
+      </div>
+      </div>
+
+        <!-- Inline Backup / Restore Box (hidden by default) -->
+        <div id="pf-backup-panel" class="hidden mt-3 pt-3 border-t border-slate-800/80 space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-300">
+            <span>백업 코드 (복사해서 보관하거나 붙여넣기 후 복원 적용)</span>
+            <button id="btn-pf-backup-close" type="button" class="text-slate-400 hover:text-white">닫기</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="pf-backup-text" type="text" placeholder="백업 코드를 붙여넣으세요" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-sky-500" />
+            <button id="btn-pf-apply-import" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">복원 적용</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Add / Update Holding & Cash Drawer -->
+      <details id="pf-input-drawer" class="group glass-card rounded-2xl">
+        <summary class="list-none cursor-pointer px-5 py-3.5 flex items-center justify-between gap-2 select-none">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center font-bold text-sm">+</span>
+            <span class="text-sm font-bold text-white">종목 수량 · 보유 현금 입력 / 수정</span>
+          </div>
+          <span class="text-xs font-semibold text-sky-400 group-open:hidden">열기 ▾</span>
+          <span class="text-xs font-semibold text-slate-400 hidden group-open:inline">닫기 ▴</span>
+        </summary>
+        <div class="px-5 pb-5 pt-1 border-t border-slate-800/70">
+        <form id="pf-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-4">
+            <label for="pf-ticker" class="block text-[11px] text-slate-400 mb-1">종목 선택 (6개 지원)</label>
+            <select id="pf-ticker" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="QQQ">QQQ · 나스닥100 (1배)</option>
+              <option value="QLD">QLD · 나스닥100 (2배)</option>
+              <option value="TQQQ">TQQQ · 나스닥100 (3배)</option>
+              <option value="SOXX">SOXX · 반도체 (1배)</option>
+              <option value="USD">USD · 반도체 (2배)</option>
+              <option value="SOXL">SOXL · 반도체 (3배)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label for="pf-qty" class="block text-[11px] text-slate-400 mb-1">보유 수량 (주)</label>
+            <input id="pf-qty" type="number" step="any" min="0.0001" required placeholder="예: 25" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 tabular-nums" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="pf-avg" class="block text-[11px] text-slate-400 mb-1">평균 매수가 ($, 선택)</label>
+            <input id="pf-avg" type="number" step="any" min="0" placeholder="비워도 계산됨" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 tabular-nums" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm py-2 px-4 transition">저장</button>
+          </div>
+        </form>
+        <p class="text-[11px] text-slate-500 mt-2.5">※ 같은 종목을 다시 저장하면 기존 수량·평단가가 새 입력값으로 업데이트됩니다. <strong>USD</strong>는 미국 달러 현금이 아니라 ProShares 반도체 2배 ETF 티커입니다.</p>
+
+        <!-- Cash Input Bar -->
+        <div class="mt-4 pt-4 border-t border-slate-800/80">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h4 class="text-xs font-bold text-slate-200">보유 현금 입력 (현금 비중 계산용)</h4>
+            <span id="pf-cash-total-label" class="text-[11px] text-slate-400 tabular-nums">현금 합계: ₩0 ($0.00)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-5">
+              <label for="pf-cash-krw" class="block text-[11px] text-slate-400 mb-1">원화 현금 (₩)</label>
+              <input id="pf-cash-krw" type="number" step="1000" min="0" placeholder="예: 5000000" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 tabular-nums" />
+            </div>
+            <div class="sm:col-span-5">
+              <label for="pf-cash-usd" class="block text-[11px] text-slate-400 mb-1">달러 예수금 ($)</label>
+              <input id="pf-cash-usd" type="number" step="any" min="0" placeholder="예: 1500" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 tabular-nums" />
+            </div>
+            <div class="sm:col-span-2">
+              <button id="btn-pf-save-cash" type="button" class="w-full rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm py-2 px-4 transition">현금 저장</button>
+            </div>
+          </div>
+        </div>
+        </div>
+      </details>
+
+      <!-- Holdings List + Weight Doughnut Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-white">보유 종목 현황</h3>
+            <span id="pf-quote-date" class="text-[11px] text-slate-400">기준: 2026-11-27 종가</span>
+          </div>
+          <div id="pf-holdings-list" class="space-y-2.5 tabular-nums"></div>
+        </div>
+
+        <div class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white mb-1">종목별 자산 비중</h3>
+            <p class="text-xs text-slate-400 mb-3">평가금액($) 기준 포트폴리오 비율</p>
+          </div>
+          <div style="position: relative; width: 100%; height: 220px;">
+            <canvas id="portfolioWeightChart"></canvas>
+          </div>
+          <div id="pf-weight-legend" class="mt-3 space-y-1.5 text-xs tabular-nums"></div>
+        </div>
+      </div>
+
+      <!-- Real Account Snapshot History Card (Daily / Weekly / Monthly / 1Y / 10Y) -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">내 계좌 자산 기록 추이 (일 · 주 · 월 · 1년 · 10년)</h3>
+            <p id="pf-trend-subtitle" class="text-xs text-slate-400 mt-0.5">앱을 열거나 수량·현금을 저장할 때마다 오늘 총자산이 날짜별로 누적 기록됩니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800" id="pf-tf-group">
+              <button type="button" data-tf="daily" class="pf-tf-btn px-2.5 py-1 rounded-md font-semibold bg-sky-500/20 text-sky-300">일별</button>
+              <button type="button" data-tf="weekly" class="pf-tf-btn px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-slate-200">주별</button>
+              <button type="button" data-tf="monthly" class="pf-tf-btn px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-slate-200">월별</button>
+              <button type="button" data-tf="1y" class="pf-tf-btn px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-slate-200">1년</button>
+              <button type="button" data-tf="10y" class="pf-tf-btn px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-slate-200">10년</button>
+            </div>
+            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+              <button id="btn-pf-cur-krw" type="button" class="px-2 py-1 rounded-md font-semibold bg-sky-500/20 text-sky-300">KRW (₩)</button>
+              <button id="btn-pf-cur-usd" type="button" class="px-2 py-1 rounded-md font-semibold text-slate-400 hover:text-slate-200">USD ($)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs tabular-nums">
+          <span id="pf-trend-range" class="text-slate-400">기록 없음</span>
+          <div class="flex items-center gap-2">
+            <span id="pf-trend-badge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">-</span>
+            <button id="btn-pf-snap-now" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/80 hover:bg-sky-500 text-white font-semibold transition">오늘 기록</button>
+            <button id="btn-pf-snap-toggle" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">+ 과거 기록</button>
+          </div>
+        </div>
+
+        <!-- Optional Past Snapshot Manual Entry -->
+        <div id="pf-snap-form-box" class="hidden mb-4 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between text-xs text-slate-300">
+            <span class="font-semibold">과거 날짜 총자산 직접 추가 (예: 지난 달·작년 계좌 잔고)</span>
+            <button id="btn-pf-snap-close" type="button" class="text-slate-400 hover:text-white">닫기</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-4">
+              <label for="pf-snap-date" class="block text-[11px] text-slate-400 mb-1">날짜</label>
+              <input id="pf-snap-date" type="date" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" />
+            </div>
+            <div class="sm:col-span-5">
+              <label for="pf-snap-amount" class="block text-[11px] text-slate-400 mb-1">해당 날짜 총자산 (현재 표시 통화 기준)</label>
+              <input id="pf-snap-amount" type="number" step="any" min="0" placeholder="원화면 예: 35000000 / 달러면 예: 26000" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500 tabular-nums" />
+            </div>
+            <div class="sm:col-span-3">
+              <button id="btn-pf-snap-add" type="button" class="w-full rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-1.5 px-3 transition">기록 추가</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="position: relative; width: 100%; height: 240px;">
+          <canvas id="portfolioTrendChart"></canvas>
+        </div>
+
+        <!-- Recent Snapshots List -->
+        <div class="mt-4 pt-3 border-t border-slate-800/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-300">누적 기록 내역 (<span id="pf-snap-count">0</span>건)</span>
+            <span class="text-[11px] text-slate-500">백업/복원 시 기록도 함께 저장됩니다</span>
+          </div>
+          <div id="pf-snap-list" class="max-h-36 overflow-y-auto space-y-1.5 text-xs tabular-nums"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Settings & Manual Input Modal -->
@@ -592,14 +830,23 @@
   </div>
 
   <script>
+    const __memStore = {};
+    function safeGetStorage(key) {
+      try { return window.localStorage ? window.localStorage.getItem(key) : (__memStore[key] ?? null); }
+      catch (_) { return __memStore[key] ?? null; }
+    }
+    function safeSetStorage(key, val) {
+      __memStore[key] = String(val);
+      try { if (window.localStorage) window.localStorage.setItem(key, String(val)); } catch (_) {}
+    }
     // =========================================================================
     // 1. Tool-Verified Baseline Data (as of 2026-11-25 EST / 2026-11-26 KST)
     // =========================================================================
     const BASELINE_FG = {
       score: 25,
-      vix: 23.81,
+      vix: 21.96,
       prevLow: 9.7,
-      updatedLabel: '2026-11-27 12:09 EST 기준 · VIX 23.81',
+      updatedLabel: '2026-11-30 16:00 EST 기준 · VIX 21.96',
       history: [
         { label: '10/19', value: 29 },
         { label: '11/12', value: 40 },
@@ -743,7 +990,7 @@
 
     // Load saved Finnhub key safely
     try {
-      const savedKey = localStorage.getItem('us_market_finnhub_key');
+      const savedKey = safeGetStorage('us_market_finnhub_key');
       if (savedKey) state.finnhubKey = savedKey;
     } catch (_) {}
 
@@ -1688,14 +1935,14 @@
     }
 
     function renderAll() {
-      renderFearGreed();
-      renderEtfCards();
-      renderIntradayChart();
-      renderAnalyticsCharts();
-      renderSummaryTable();
-      renderEpsCorrelation();
-      renderRsiDivergence();
-      renderTechnicalAndValuation();
+      try { renderFearGreed(); } catch (e) { console.error(e); }
+      try { renderEtfCards(); } catch (e) { console.error(e); }
+      try { renderIntradayChart(); } catch (e) { console.error(e); }
+      try { renderAnalyticsCharts(); } catch (e) { console.error(e); }
+      try { renderSummaryTable(); } catch (e) { console.error(e); }
+      try { renderEpsCorrelation(); } catch (e) { console.error(e); }
+      try { renderRsiDivergence(); } catch (e) { console.error(e); }
+      try { renderTechnicalAndValuation(); } catch (e) { console.error(e); }
     }
 
     // =========================================================================
@@ -1761,7 +2008,7 @@
       document.getElementById('finnhub-status-row').classList.add('hidden');
       document.getElementById('finnhub-status-row').classList.remove('flex');
       document.getElementById('feed-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-      document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (11/27 조기마감)';
+      document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (11/30 마감)';
       showToast('Finnhub 실시간 연동을 중지했습니다.');
     }
 
@@ -1937,7 +2184,7 @@
           return;
         }
         state.finnhubKey = key;
-        try { localStorage.setItem('us_market_finnhub_key', key); } catch (_) {}
+        safeSetStorage('us_market_finnhub_key', key);
         if (state.finnhubTimer) clearInterval(state.finnhubTimer);
 
         try {
@@ -1997,12 +2244,740 @@
         };
         resetEtfState();
         document.getElementById('feed-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-        document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (11/27 조기마감)';
+        document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (11/30 마감)';
         renderAll();
         syncSimulatorBounds();
         closeSettingsModal();
         showToast('2026-11-25 최신 검증 기본값으로 복원했습니다.', 'success');
       });
+    }
+
+
+    // =========================================================================
+    // 7B. Domino-style Portfolio Tracker (Cash + KRW/USD + Real Account History)
+    // =========================================================================
+    const PF_STORAGE_KEY = 'us_market_pulse_portfolio_v1';
+    const PF_FX_KEY = 'us_market_pulse_fx_v1';
+    const PF_CASH_KEY = 'us_market_pulse_cash_v1';
+    const PF_DISP_KEY = 'us_market_pulse_disp_cur_v1';
+    const PF_SNAP_KEY = 'us_market_pulse_snapshots_v1';
+    const PORTFOLIO_QUOTES = {
+      QQQ:  { price: 658.15, prevClose: 650.99, name: 'Invesco QQQ Trust', leverage: 1, theme: '나스닥', color: '#38bdf8' },
+      QLD:  { price: 73.35,  prevClose: 71.75,  name: 'ProShares Ultra QQQ', leverage: 2, theme: '나스닥', color: '#818cf8' },
+      TQQQ: { price: 50.37,  prevClose: 48.85,  name: 'ProShares UltraPro QQQ', leverage: 3, theme: '나스닥', color: '#c084fc' },
+      SOXX: { price: 137.91, prevClose: 134.07, name: 'iShares Semiconductor', leverage: 1, theme: '반도체', color: '#34d399' },
+      USD:  { price: 43.68,  prevClose: 41.88,  name: 'ProShares Ultra Semi', leverage: 2, theme: '반도체', color: '#fbbf24' },
+      SOXL: { price: 39.60,  prevClose: 36.57,  name: 'Direxion Semi Bull 3X', leverage: 3, theme: '반도체', color: '#fb7185' }
+    };
+    let pfFxRate = Number(safeGetStorage(PF_FX_KEY)) || 1324.55;
+    let pfDispCurrency = safeGetStorage(PF_DISP_KEY) || 'KRW';
+    let pfTrendCurrency = pfDispCurrency;
+    let pfTrendTf = 'daily';
+    let pfWeightChart = null;
+    let pfTrendChart = null;
+
+    function getLocalTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadPortfolioItems() {
+      try {
+        const raw = safeGetStorage(PF_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+    function savePortfolioItems(items) {
+      safeSetStorage(PF_STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function loadCash() {
+      try {
+        const raw = safeGetStorage(PF_CASH_KEY);
+        const parsed = raw ? JSON.parse(raw) : { krw: 0, usd: 0 };
+        return {
+          krw: Number.isFinite(Number(parsed.krw)) && Number(parsed.krw) > 0 ? Number(parsed.krw) : 0,
+          usd: Number.isFinite(Number(parsed.usd)) && Number(parsed.usd) > 0 ? Number(parsed.usd) : 0
+        };
+      } catch { return { krw: 0, usd: 0 }; }
+    }
+    function saveCash(cashObj) {
+      safeSetStorage(PF_CASH_KEY, JSON.stringify(cashObj));
+    }
+
+    function loadSnapshots() {
+      try {
+        const raw = safeGetStorage(PF_SNAP_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .filter(s => s && typeof s.date === 'string' && Number.isFinite(Number(s.totalUsd)))
+          .sort((a, b) => a.date.localeCompare(b.date));
+      } catch { return []; }
+    }
+    function saveSnapshots(snaps) {
+      const sorted = snaps.slice().sort((a, b) => a.date.localeCompare(b.date));
+      safeSetStorage(PF_SNAP_KEY, JSON.stringify(sorted));
+    }
+    function upsertSnapshot(dateStr, totalUsd, totalKrw, manual = false) {
+      if (!dateStr || !Number.isFinite(totalUsd) || totalUsd <= 0) return;
+      const snaps = loadSnapshots().filter(s => s.date !== dateStr);
+      snaps.push({
+        date: dateStr,
+        totalUsd: Number(totalUsd.toFixed(2)),
+        totalKrw: Math.round(totalKrw),
+        fx: pfFxRate,
+        manual
+      });
+      saveSnapshots(snaps);
+    }
+    function deleteSnapshot(dateStr) {
+      const snaps = loadSnapshots().filter(s => s.date !== dateStr);
+      saveSnapshots(snaps);
+      renderPortfolio();
+      showToast(`${dateStr} 기록을 삭제했습니다.`, 'info');
+    }
+
+    function fmtKrw(val) {
+      const sign = val < 0 ? '-' : '';
+      return sign + '₩' + Math.round(Math.abs(val)).toLocaleString('ko-KR');
+    }
+    function fmtSignedKrw(val) {
+      const sign = val >= 0 ? '+' : '-';
+      return sign + '₩' + Math.round(Math.abs(val)).toLocaleString('ko-KR');
+    }
+    function fmtUsd(val) {
+      const sign = val < 0 ? '-' : '';
+      return sign + '$' + Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtSignedUsd(val) {
+      const sign = val >= 0 ? '+' : '-';
+      return sign + '$' + Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function syncCurrencyButtons() {
+      const activeCls = 'px-2.5 py-1 rounded-md font-semibold transition bg-sky-500/20 text-sky-300';
+      const idleCls = 'px-2.5 py-1 rounded-md font-semibold transition text-slate-400 hover:text-slate-200';
+      const dk = document.getElementById('btn-pf-disp-krw');
+      const du = document.getElementById('btn-pf-disp-usd');
+      if (dk && du) {
+        dk.className = pfDispCurrency === 'KRW' ? activeCls : idleCls;
+        du.className = pfDispCurrency === 'USD' ? activeCls : idleCls;
+      }
+      const tActive = 'px-2 py-1 rounded-md font-semibold bg-sky-500/20 text-sky-300';
+      const tIdle = 'px-2 py-1 rounded-md font-semibold text-slate-400 hover:text-slate-200';
+      const tk = document.getElementById('btn-pf-cur-krw');
+      const tu = document.getElementById('btn-pf-cur-usd');
+      if (tk && tu) {
+        tk.className = pfTrendCurrency === 'KRW' ? tActive : tIdle;
+        tu.className = pfTrendCurrency === 'USD' ? tActive : tIdle;
+      }
+    }
+
+    function switchAppView(view) {
+      const mEl = document.getElementById('view-market');
+      const pEl = document.getElementById('view-portfolio');
+      const bm = document.getElementById('btn-view-market');
+      const bp = document.getElementById('btn-view-portfolio');
+      if (!mEl || !pEl) return;
+      if (view === 'portfolio') {
+        mEl.classList.add('hidden');
+        pEl.classList.remove('hidden');
+        bp.className = 'px-3.5 py-1.5 rounded-lg font-semibold transition bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center gap-1.5';
+        bm.className = 'px-3.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent';
+        requestAnimationFrame(() => {
+          renderPortfolio();
+          if (pfWeightChart) pfWeightChart.resize();
+          if (pfTrendChart) pfTrendChart.resize();
+        });
+      } else {
+        pEl.classList.add('hidden');
+        mEl.classList.remove('hidden');
+        bm.className = 'px-3.5 py-1.5 rounded-lg font-semibold transition bg-sky-500/20 text-sky-300 border border-sky-500/30';
+        bp.className = 'px-3.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-slate-200 border border-transparent flex items-center gap-1.5';
+      }
+      const mm = document.getElementById('mob-nav-market');
+      const mp = document.getElementById('mob-nav-portfolio');
+      if (mm && mp) {
+        mm.className = view === 'market' ? 'flex flex-col items-center justify-center gap-0.5 text-sky-400' : 'flex flex-col items-center justify-center gap-0.5 text-slate-400';
+        mp.className = view === 'portfolio' ? 'flex flex-col items-center justify-center gap-0.5 text-sky-400' : 'flex flex-col items-center justify-center gap-0.5 text-slate-400';
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function editPortfolioItem(ticker) {
+      const items = loadPortfolioItems();
+      const found = items.find(x => x.ticker === ticker);
+      if (!found) return;
+      const drawer = document.getElementById('pf-input-drawer');
+      if (drawer) drawer.open = true;
+      document.getElementById('pf-ticker').value = found.ticker;
+      document.getElementById('pf-qty').value = found.qty;
+      document.getElementById('pf-avg').value = found.avgPrice > 0 ? found.avgPrice : '';
+      document.getElementById('pf-qty').focus();
+    }
+
+    function deletePortfolioItem(ticker) {
+      const items = loadPortfolioItems().filter(x => x.ticker !== ticker);
+      savePortfolioItems(items);
+      renderPortfolio(true);
+      showToast(`${ticker} 종목을 포트폴리오에서 삭제했습니다.`, 'info');
+    }
+
+    function computeCurrentTotals() {
+      const items = loadPortfolioItems();
+      const cash = loadCash();
+      const cashUsd = cash.usd + (pfFxRate > 0 ? cash.krw / pfFxRate : 0);
+      let stockUsd = 0;
+      items.forEach(item => {
+        const q = PORTFOLIO_QUOTES[item.ticker];
+        if (q) stockUsd += item.qty * q.price;
+      });
+      const grandUsd = stockUsd + cashUsd;
+      return { grandUsd, grandKrw: grandUsd * pfFxRate, stockUsd, cashUsd };
+    }
+
+    function aggregateSnapshotsByTf(snaps, tf) {
+      if (!snaps.length) return [];
+      const now = new Date();
+      const cutoff = (days) => {
+        const d = new Date(now.getTime() - days * 86400000);
+        return d.toISOString().slice(0, 10);
+      };
+      if (tf === 'daily') {
+        return snaps.slice(-30);
+      }
+      if (tf === 'weekly') {
+        const map = new Map();
+        snaps.forEach(s => {
+          const dt = new Date(s.date + 'T00:00:00');
+          const day = dt.getDay();
+          const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
+          const mon = new Date(dt.setDate(diff)).toISOString().slice(0, 10);
+          map.set(mon, s);
+        });
+        return Array.from(map.values()).slice(-26);
+      }
+      if (tf === 'monthly') {
+        const map = new Map();
+        snaps.forEach(s => map.set(s.date.slice(0, 7), s));
+        return Array.from(map.values()).slice(-24);
+      }
+      if (tf === '1y') {
+        const minDate = cutoff(366);
+        return snaps.filter(s => s.date >= minDate);
+      }
+      // 10y: all records within 10 years
+      const minDate10 = cutoff(3653);
+      return snaps.filter(s => s.date >= minDate10);
+    }
+
+    function renderPortfolio(autoRecordToday = false) {
+      syncCurrencyButtons();
+      const items = loadPortfolioItems();
+      const cash = loadCash();
+      const cashUsd = cash.usd + (pfFxRate > 0 ? cash.krw / pfFxRate : 0);
+      const cashKrw = cashUsd * pfFxRate;
+
+      const badgeEl = document.getElementById('nav-portfolio-badge');
+      if (badgeEl) badgeEl.textContent = cashUsd > 0 ? `${items.length}종목+현금` : `${items.length}종목`;
+      const navFx = document.getElementById('nav-fx-rate');
+      if (navFx) navFx.textContent = `${pfFxRate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원`;
+      const fxInput = document.getElementById('pf-fx-input');
+      if (fxInput && document.activeElement !== fxInput) fxInput.value = pfFxRate;
+      const ckIn = document.getElementById('pf-cash-krw');
+      const cuIn = document.getElementById('pf-cash-usd');
+      if (ckIn && document.activeElement !== ckIn) ckIn.value = cash.krw > 0 ? cash.krw : '';
+      if (cuIn && document.activeElement !== cuIn) cuIn.value = cash.usd > 0 ? cash.usd : '';
+      const cashLbl = document.getElementById('pf-cash-total-label');
+      if (cashLbl) cashLbl.textContent = `현금 합계: ${fmtKrw(cashKrw)} (${fmtUsd(cashUsd)})`;
+
+      let stockTotalUsd = 0, prevStockTotalUsd = 0, costBasisUsd = 0, pricedValUsd = 0;
+      let levSums = { 1: 0, 2: 0, 3: 0 };
+
+      const enriched = items.map(item => {
+        const q = PORTFOLIO_QUOTES[item.ticker];
+        if (!q) return null;
+        const valUsd = item.qty * q.price;
+        const prevValUsd = item.qty * q.prevClose;
+        const dayDiffUsd = valUsd - prevValUsd;
+        const dayPct = q.prevClose > 0 ? ((q.price - q.prevClose) / q.prevClose) * 100 : 0;
+        stockTotalUsd += valUsd;
+        prevStockTotalUsd += prevValUsd;
+        levSums[q.leverage] = (levSums[q.leverage] || 0) + valUsd;
+        const hasAvg = Number.isFinite(item.avgPrice) && item.avgPrice > 0;
+        let pnlUsd = 0, pnlPct = 0;
+        if (hasAvg) {
+          const cost = item.qty * item.avgPrice;
+          costBasisUsd += cost;
+          pricedValUsd += valUsd;
+          pnlUsd = valUsd - cost;
+          pnlPct = cost > 0 ? (pnlUsd / cost) * 100 : 0;
+        }
+        return { ...item, q, valUsd, dayDiffUsd, dayPct, hasAvg, pnlUsd, pnlPct };
+      }).filter(Boolean).sort((a, b) => b.valUsd - a.valUsd);
+
+      const grandTotalUsd = stockTotalUsd + cashUsd;
+      const grandTotalKrw = grandTotalUsd * pfFxRate;
+      const dayTotalDiff = stockTotalUsd - prevStockTotalUsd;
+      const dayTotalPct = prevStockTotalUsd > 0 ? (dayTotalDiff / prevStockTotalUsd) * 100 : 0;
+      const isKrw = pfDispCurrency === 'KRW';
+
+      if (autoRecordToday && grandTotalUsd > 0) {
+        upsertSnapshot(getLocalTodayStr(), grandTotalUsd, grandTotalKrw, false);
+      }
+
+      document.getElementById('pf-total-usd').textContent = isKrw ? fmtKrw(grandTotalKrw) : fmtUsd(grandTotalUsd);
+      document.getElementById('pf-total-krw').textContent = isKrw
+        ? `${fmtUsd(grandTotalUsd)}${cashUsd > 0 ? ` · 현금 ${((cashUsd / grandTotalUsd) * 100).toFixed(1)}%` : ''}`
+        : `${fmtKrw(grandTotalKrw)}${cashUsd > 0 ? ` · 현금 ${((cashUsd / grandTotalUsd) * 100).toFixed(1)}%` : ''}`;
+
+      const dayPnlEl = document.getElementById('pf-day-pnl');
+      const dayPctEl = document.getElementById('pf-day-pct');
+      const dayTone = dayTotalDiff >= 0 ? getDirectionClasses(1).text : getDirectionClasses(-1).text;
+      dayPnlEl.className = `text-lg sm:text-xl font-extrabold mt-1 ${stockTotalUsd > 0 ? dayTone : 'text-slate-300'}`;
+      dayPnlEl.textContent = isKrw ? fmtSignedKrw(dayTotalDiff * pfFxRate) : fmtSignedUsd(dayTotalDiff);
+      dayPctEl.className = `text-xs mt-0.5 ${stockTotalUsd > 0 ? dayTone : 'text-slate-400'}`;
+      dayPctEl.textContent = isKrw
+        ? `${dayTotalPct >= 0 ? '+' : ''}${dayTotalPct.toFixed(2)}% (${fmtSignedUsd(dayTotalDiff)})`
+        : `${dayTotalPct >= 0 ? '+' : ''}${dayTotalPct.toFixed(2)}% (${fmtSignedKrw(dayTotalDiff * pfFxRate)})`;
+
+      const totPnlEl = document.getElementById('pf-total-pnl');
+      const totPctEl = document.getElementById('pf-total-pct');
+      if (costBasisUsd > 0) {
+        const totPnl = pricedValUsd - costBasisUsd;
+        const totPct = (totPnl / costBasisUsd) * 100;
+        const tTone = totPnl >= 0 ? getDirectionClasses(1).text : getDirectionClasses(-1).text;
+        totPnlEl.className = `text-lg sm:text-xl font-extrabold mt-1 ${tTone}`;
+        totPnlEl.textContent = isKrw ? fmtSignedKrw(totPnl * pfFxRate) : fmtSignedUsd(totPnl);
+        totPctEl.className = `text-xs mt-0.5 ${tTone}`;
+        totPctEl.textContent = isKrw
+          ? `${totPct >= 0 ? '+' : ''}${totPct.toFixed(2)}% (${fmtSignedUsd(totPnl)})`
+          : `${totPct >= 0 ? '+' : ''}${totPct.toFixed(2)}% (${fmtSignedKrw(totPnl * pfFxRate)})`;
+      } else {
+        totPnlEl.className = 'text-lg sm:text-xl font-extrabold text-slate-300 mt-1';
+        totPnlEl.textContent = '-';
+        totPctEl.className = 'text-xs text-slate-400 mt-0.5';
+        totPctEl.textContent = '평단가 입력 시 계산';
+      }
+
+      if (grandTotalUsd > 0) {
+        const cashPct = (cashUsd / grandTotalUsd) * 100;
+        const stockPct = 100 - cashPct;
+        if (stockTotalUsd > 0) {
+          const l1 = Math.round((levSums[1] / stockTotalUsd) * 100);
+          const l2 = Math.round((levSums[2] / stockTotalUsd) * 100);
+          const l3 = Math.max(0, 100 - l1 - l2);
+          document.getElementById('pf-lev-summary').textContent = `주식 ${stockPct.toFixed(0)}% · 현금 ${cashPct.toFixed(0)}%`;
+          document.getElementById('pf-theme-summary').textContent = `주식 내 1x ${l1}% · 2x ${l2}% · 3x ${l3}%`;
+        } else {
+          document.getElementById('pf-lev-summary').textContent = '현금 100%';
+          document.getElementById('pf-theme-summary').textContent = '보유 주식 없음';
+        }
+      } else {
+        document.getElementById('pf-lev-summary').textContent = '보유 없음';
+        document.getElementById('pf-theme-summary').textContent = '주식 0% · 현금 0%';
+      }
+
+      const listEl = document.getElementById('pf-holdings-list');
+      if (enriched.length === 0 && cashUsd <= 0) {
+        const drawer = document.getElementById('pf-input-drawer');
+        if (drawer) drawer.open = true;
+        listEl.innerHTML = '<div class="rounded-xl bg-slate-900/60 border border-dashed border-slate-700 p-6 text-center text-xs text-slate-400">위 입력창에서 보유 종목·수량 또는 현금을 추가하면 평가금액, 비중, 원화 수익금이 즉시 계산되고 오늘 기록이 자동 저장됩니다.</div>';
+      } else {
+        const stockHtml = enriched.map(row => {
+          const weight = grandTotalUsd > 0 ? (row.valUsd / grandTotalUsd) * 100 : 0;
+          const dTone = row.dayDiffUsd >= 0 ? getDirectionClasses(1).text : getDirectionClasses(-1).text;
+          const pTone = row.pnlUsd >= 0 ? getDirectionClasses(1).text : getDirectionClasses(-1).text;
+          const mainVal = isKrw ? fmtKrw(row.valUsd * pfFxRate) : fmtUsd(row.valUsd);
+          const subVal = isKrw ? fmtUsd(row.valUsd) : fmtKrw(row.valUsd * pfFxRate);
+          const pnlText = row.hasAvg
+            ? (isKrw
+                ? `평단 $${row.avgPrice.toFixed(2)} · ${fmtSignedKrw(row.pnlUsd * pfFxRate)} (${row.pnlPct >= 0 ? '+' : ''}${row.pnlPct.toFixed(2)}%)`
+                : `평단 $${row.avgPrice.toFixed(2)} · ${fmtSignedUsd(row.pnlUsd)} (${row.pnlPct >= 0 ? '+' : ''}${row.pnlPct.toFixed(2)}%)`)
+            : '평단가 미입력';
+          return `
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-[140px]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${row.q.color}"></span>
+                  <span class="text-sm font-extrabold text-white">${row.ticker}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${row.q.leverage}x ${row.q.theme}</span>
+                  <span class="text-[11px] font-bold text-sky-300">${weight.toFixed(1)}%</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">
+                  ${row.qty.toLocaleString('en-US', { maximumFractionDigits: 4 })}주 · 현재가 $${row.q.price.toFixed(2)}
+                  <span class="${dTone} ml-1">(${row.dayPct >= 0 ? '+' : ''}${row.dayPct.toFixed(2)}%)</span>
+                </div>
+              </div>
+              <div class="text-right ml-auto">
+                <div class="text-sm font-bold text-white">${mainVal} <span class="text-xs font-normal text-slate-400">(${subVal})</span></div>
+                <div class="text-xs mt-0.5 ${row.hasAvg ? pTone : 'text-slate-500'}">${pnlText}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="editPortfolioItem('${row.ticker}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 border border-slate-700">수정</button>
+                <button type="button" onclick="deletePortfolioItem('${row.ticker}')" class="px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-[11px] text-red-300 border border-red-500/30">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const cashHtml = cashUsd > 0 ? `
+          <div class="rounded-xl bg-slate-900/75 border border-slate-700/80 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-[140px]">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:#94a3b8"></span>
+                <span class="text-sm font-extrabold text-slate-100">현금 (CASH)</span>
+                <span class="text-[11px] font-bold text-sky-300">${((cashUsd / grandTotalUsd) * 100).toFixed(1)}%</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-1">원화 ${fmtKrw(cash.krw)} · 달러 ${fmtUsd(cash.usd)}</div>
+            </div>
+            <div class="text-right ml-auto">
+              <div class="text-sm font-bold text-white">${isKrw ? fmtKrw(cashKrw) : fmtUsd(cashUsd)} <span class="text-xs font-normal text-slate-400">(${isKrw ? fmtUsd(cashUsd) : fmtKrw(cashKrw)})</span></div>
+              <div class="text-xs text-slate-500 mt-0.5">현금성 자산 (변동 없음)</div>
+            </div>
+          </div>
+        ` : '';
+        listEl.innerHTML = stockHtml + cashHtml;
+      }
+
+      // Doughnut Weight Chart
+      const ctx = document.getElementById('portfolioWeightChart');
+      const legendEl = document.getElementById('pf-weight-legend');
+      const slices = enriched.map(r => ({ label: r.ticker, valUsd: r.valUsd, color: r.q.color }));
+      if (cashUsd > 0) slices.push({ label: '현금', valUsd: cashUsd, color: '#94a3b8' });
+
+      if (ctx && typeof Chart !== 'undefined') {
+        if (pfWeightChart) pfWeightChart.destroy();
+        if (slices.length === 0) {
+          pfWeightChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: { labels: ['미입력'], datasets: [{ data: [1], backgroundColor: ['#1e293b'], borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+          });
+          if (legendEl) legendEl.innerHTML = '<div class="text-center text-slate-500">종목이나 현금을 추가하면 비중 차트가 표시됩니다.</div>';
+        } else {
+          pfWeightChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+              labels: slices.map(s => s.label),
+              datasets: [{ data: slices.map(s => Number(s.valUsd.toFixed(2))), backgroundColor: slices.map(s => s.color), borderColor: '#0b1120', borderWidth: 2 }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '66%',
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (c) => {
+                      const pct = grandTotalUsd > 0 ? (c.raw / grandTotalUsd) * 100 : 0;
+                      const amt = isKrw ? fmtKrw(c.raw * pfFxRate) : fmtUsd(c.raw);
+                      return ` ${c.label}: ${amt} (${pct.toFixed(1)}%)`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+          if (legendEl) {
+            legendEl.innerHTML = slices.map(s => {
+              const pct = grandTotalUsd > 0 ? (s.valUsd / grandTotalUsd) * 100 : 0;
+              return `<div class="flex items-center justify-between"><span class="flex items-center gap-1.5 text-slate-300"><span class="w-2 h-2 rounded-full" style="background:${s.color}"></span>${s.label}</span><span class="font-bold text-white">${pct.toFixed(1)}%</span></div>`;
+            }).join('');
+          }
+        }
+      }
+
+      renderAccountSnapshotTrend();
+    }
+
+    function renderAccountSnapshotTrend() {
+      const tCtx = document.getElementById('portfolioTrendChart');
+      const badgeEl = document.getElementById('pf-trend-badge');
+      const rangeEl = document.getElementById('pf-trend-range');
+      const countEl = document.getElementById('pf-snap-count');
+      const listEl = document.getElementById('pf-snap-list');
+      if (!tCtx || typeof Chart === 'undefined') return;
+      if (pfTrendChart) pfTrendChart.destroy();
+
+      const allSnaps = loadSnapshots();
+      if (countEl) countEl.textContent = String(allSnaps.length);
+
+      if (listEl) {
+        if (allSnaps.length === 0) {
+          listEl.innerHTML = '<div class="text-slate-500 py-2">아직 저장된 계좌 기록이 없습니다. 보유 종목·현금을 저장하거나 위 [+ 과거 기록]으로 과거 잔고를 추가해 보세요.</div>';
+        } else {
+          listEl.innerHTML = allSnaps.slice().reverse().map(s => {
+            const amt = pfTrendCurrency === 'KRW' ? fmtKrw(s.totalKrw) : fmtUsd(s.totalUsd);
+            const sub = pfTrendCurrency === 'KRW' ? fmtUsd(s.totalUsd) : fmtKrw(s.totalKrw);
+            return `
+              <div class="flex items-center justify-between rounded-lg bg-slate-900/70 border border-slate-800/80 px-3 py-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-slate-300 font-semibold">${s.date}</span>
+                  ${s.manual ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">수동</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">자동</span>'}
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-white font-bold">${amt} <span class="text-slate-500 font-normal">(${sub})</span></span>
+                  <button type="button" onclick="deleteSnapshot('${s.date}')" class="text-red-400 hover:text-red-300 text-[11px]">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const viewSnaps = aggregateSnapshotsByTf(allSnaps, pfTrendTf);
+      if (viewSnaps.length === 0) {
+        if (rangeEl) rangeEl.textContent = '기록 1건 이상 쌓이면 그래프가 그려집니다.';
+        if (badgeEl) {
+          badgeEl.className = 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400';
+          badgeEl.textContent = '기록 대기';
+        }
+        pfTrendChart = new Chart(tCtx, {
+          type: 'line',
+          data: { labels: ['오늘'], datasets: [{ data: [0], borderColor: '#334155', borderWidth: 1.5, pointRadius: 0 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { ticks: { color: '#64748b' } }, y: { ticks: { color: '#64748b' } } } }
+        });
+        return;
+      }
+
+      const vals = viewSnaps.map(s => pfTrendCurrency === 'KRW' ? s.totalKrw : s.totalUsd);
+      const first = vals[0];
+      const last = vals[vals.length - 1];
+      const diff = last - first;
+      const chg = first > 0 ? (diff / first) * 100 : 0;
+      const fmtAmt = (v) => pfTrendCurrency === 'KRW' ? fmtKrw(v) : fmtUsd(v);
+      const fmtDiff = (v) => pfTrendCurrency === 'KRW' ? fmtSignedKrw(v) : fmtSignedUsd(v);
+
+      if (rangeEl) {
+        rangeEl.textContent = viewSnaps.length === 1
+          ? `${viewSnaps[0].date} 첫 기록 (${fmtAmt(last)}) · 내일 이후부터 추이선 연결`
+          : `${viewSnaps[0].date} (${fmtAmt(first)}) → ${viewSnaps[viewSnaps.length - 1].date} (${fmtAmt(last)})`;
+      }
+      if (badgeEl) {
+        const tone = diff >= 0 ? getDirectionClasses(1).text : getDirectionClasses(-1).text;
+        badgeEl.className = `px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 font-bold ${viewSnaps.length > 1 ? tone : 'text-sky-300'}`;
+        badgeEl.textContent = viewSnaps.length > 1 ? `${fmtDiff(diff)} (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)` : `${viewSnaps.length}건 기록됨`;
+      }
+
+      const fmtLabel = (d) => (pfTrendTf === '10y' || pfTrendTf === 'monthly') ? d.slice(0, 7) : d.slice(5);
+      const lineColor = diff >= 0 ? '#10b981' : '#f43f5e';
+      pfTrendChart = new Chart(tCtx, {
+        type: 'line',
+        data: {
+          labels: viewSnaps.map(s => fmtLabel(s.date)),
+          datasets: [{
+            label: pfTrendCurrency === 'KRW' ? '내 계좌 총자산 (₩)' : '내 계좌 총자산 ($)',
+            data: vals,
+            borderColor: lineColor,
+            backgroundColor: diff >= 0 ? 'rgba(16, 185, 129, 0.14)' : 'rgba(244, 63, 94, 0.14)',
+            borderWidth: 2.2,
+            fill: true,
+            tension: 0.2,
+            pointRadius: viewSnaps.length <= 12 ? 4 : 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => pfTrendCurrency === 'KRW'
+                  ? ` ₩${Number(c.raw).toLocaleString('ko-KR')}`
+                  : ` $${Number(c.raw).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94a3b8', maxTicksLimit: 7 } },
+            y: {
+              grid: { color: 'rgba(148,163,184,0.08)' },
+              ticks: {
+                color: '#94a3b8',
+                callback: (v) => pfTrendCurrency === 'KRW'
+                  ? '₩' + Math.round(v / 10000).toLocaleString('ko-KR') + '만'
+                  : '$' + Number(v).toLocaleString('en-US')
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function initPortfolioControls() {
+      document.getElementById('btn-view-market')?.addEventListener('click', () => switchAppView('market'));
+      document.getElementById('btn-view-portfolio')?.addEventListener('click', () => switchAppView('portfolio'));
+      document.getElementById('mob-nav-market')?.addEventListener('click', () => switchAppView('market'));
+      document.getElementById('mob-nav-portfolio')?.addEventListener('click', () => switchAppView('portfolio'));
+      document.getElementById('mob-nav-settings')?.addEventListener('click', () => document.getElementById('btn-open-settings')?.click());
+      document.getElementById('market-details-drawer')?.addEventListener('toggle', (e) => {
+        if (e.target.open) requestAnimationFrame(() => renderAll());
+      });
+
+      document.getElementById('btn-pf-disp-krw')?.addEventListener('click', () => {
+        pfDispCurrency = 'KRW';
+        pfTrendCurrency = 'KRW';
+        safeSetStorage(PF_DISP_KEY, 'KRW');
+        renderPortfolio();
+      });
+      document.getElementById('btn-pf-disp-usd')?.addEventListener('click', () => {
+        pfDispCurrency = 'USD';
+        pfTrendCurrency = 'USD';
+        safeSetStorage(PF_DISP_KEY, 'USD');
+        renderPortfolio();
+      });
+
+      document.getElementById('pf-fx-input')?.addEventListener('change', (e) => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v > 0) {
+          pfFxRate = v;
+          safeSetStorage(PF_FX_KEY, String(v));
+          renderPortfolio(true);
+          showToast(`환율 ${v.toLocaleString()}원이 적용되었습니다.`, 'success');
+        }
+      });
+
+      document.getElementById('btn-pf-save-cash')?.addEventListener('click', () => {
+        const krw = Math.max(0, Number(document.getElementById('pf-cash-krw')?.value) || 0);
+        const usd = Math.max(0, Number(document.getElementById('pf-cash-usd')?.value) || 0);
+        saveCash({ krw, usd });
+        renderPortfolio(true);
+        showToast('보유 현금과 오늘 계좌 기록이 저장되었습니다.', 'success');
+      });
+
+      document.getElementById('pf-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ticker = document.getElementById('pf-ticker').value;
+        const qty = Number(document.getElementById('pf-qty').value);
+        const avgRaw = document.getElementById('pf-avg').value.trim();
+        const avgPrice = avgRaw === '' ? 0 : Number(avgRaw);
+        if (!Number.isFinite(qty) || qty <= 0) {
+          showToast('보유 수량을 0보다 크게 입력해주세요.', 'error');
+          return;
+        }
+        const items = loadPortfolioItems().filter(x => x.ticker !== ticker);
+        items.push({ ticker, qty, avgPrice: Number.isFinite(avgPrice) && avgPrice > 0 ? avgPrice : 0 });
+        savePortfolioItems(items);
+        document.getElementById('pf-qty').value = '';
+        document.getElementById('pf-avg').value = '';
+        renderPortfolio(true);
+        showToast(`${ticker} ${qty}주 및 오늘 계좌 기록이 저장되었습니다.`, 'success');
+      });
+
+      document.getElementById('btn-pf-snap-now')?.addEventListener('click', () => {
+        const { grandUsd, grandKrw } = computeCurrentTotals();
+        if (grandUsd <= 0) {
+          showToast('먼저 보유 종목이나 현금을 입력해주세요.', 'error');
+          return;
+        }
+        const today = getLocalTodayStr();
+        upsertSnapshot(today, grandUsd, grandKrw, false);
+        renderPortfolio();
+        showToast(`${today} 총자산(${pfTrendCurrency === 'KRW' ? fmtKrw(grandKrw) : fmtUsd(grandUsd)})을 기록했습니다.`, 'success');
+      });
+
+      document.getElementById('btn-pf-snap-toggle')?.addEventListener('click', () => {
+        const box = document.getElementById('pf-snap-form-box');
+        if (box) box.classList.toggle('hidden');
+      });
+      document.getElementById('btn-pf-snap-close')?.addEventListener('click', () => {
+        document.getElementById('pf-snap-form-box')?.classList.add('hidden');
+      });
+      document.getElementById('btn-pf-snap-add')?.addEventListener('click', () => {
+        const dt = document.getElementById('pf-snap-date')?.value;
+        const amt = Number(document.getElementById('pf-snap-amount')?.value);
+        if (!dt || !Number.isFinite(amt) || amt <= 0) {
+          showToast('날짜와 총자산 금액을 올바르게 입력해주세요.', 'error');
+          return;
+        }
+        const totalUsd = pfTrendCurrency === 'KRW' ? (amt / pfFxRate) : amt;
+        const totalKrw = pfTrendCurrency === 'KRW' ? amt : (amt * pfFxRate);
+        upsertSnapshot(dt, totalUsd, totalKrw, true);
+        document.getElementById('pf-snap-amount').value = '';
+        renderPortfolio();
+        showToast(`${dt} 과거 계좌 기록이 추가되었습니다.`, 'success');
+      });
+
+      document.getElementById('btn-pf-export')?.addEventListener('click', () => {
+        const payload = JSON.stringify({ items: loadPortfolioItems(), cash: loadCash(), fx: pfFxRate, snapshots: loadSnapshots() });
+        const panel = document.getElementById('pf-backup-panel');
+        const input = document.getElementById('pf-backup-text');
+        if (panel && input) {
+          panel.classList.remove('hidden');
+          input.value = payload;
+          input.select();
+        }
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(payload).then(() => showToast('백업 코드(계좌 기록 포함)를 복사했습니다.', 'success')).catch(() => showToast('아래 입력창의 백업 코드를 복사하세요.', 'info'));
+        } else {
+          showToast('아래 입력창의 백업 코드를 복사하세요.', 'info');
+        }
+      });
+
+      document.getElementById('btn-pf-import')?.addEventListener('click', () => {
+        const panel = document.getElementById('pf-backup-panel');
+        const input = document.getElementById('pf-backup-text');
+        if (panel && input) {
+          panel.classList.remove('hidden');
+          input.value = '';
+          input.focus();
+        }
+      });
+      document.getElementById('btn-pf-backup-close')?.addEventListener('click', () => {
+        document.getElementById('pf-backup-panel')?.classList.add('hidden');
+      });
+      document.getElementById('btn-pf-apply-import')?.addEventListener('click', () => {
+        const raw = document.getElementById('pf-backup-text')?.value.trim();
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.items)) {
+            savePortfolioItems(parsed.items);
+            if (parsed.cash) saveCash({ krw: Number(parsed.cash.krw) || 0, usd: Number(parsed.cash.usd) || 0 });
+            if (Array.isArray(parsed.snapshots)) saveSnapshots(parsed.snapshots);
+            if (Number.isFinite(Number(parsed.fx)) && Number(parsed.fx) > 0) {
+              pfFxRate = Number(parsed.fx);
+              safeSetStorage(PF_FX_KEY, String(pfFxRate));
+            }
+            document.getElementById('pf-backup-panel')?.classList.add('hidden');
+            renderPortfolio();
+            showToast('포트폴리오·현금·계좌 기록을 모두 복원했습니다.', 'success');
+          }
+        } catch {
+          showToast('올바른 백업 코드가 아닙니다.', 'error');
+        }
+      });
+
+      document.querySelectorAll('.pf-tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pfTrendTf = btn.dataset.tf || 'daily';
+          document.querySelectorAll('.pf-tf-btn').forEach(b => {
+            b.className = b.dataset.tf === pfTrendTf
+              ? 'pf-tf-btn px-2.5 py-1 rounded-md font-semibold bg-sky-500/20 text-sky-300'
+              : 'pf-tf-btn px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-slate-200';
+          });
+          renderPortfolio();
+        });
+      });
+
+      document.getElementById('btn-pf-cur-usd')?.addEventListener('click', () => {
+        pfTrendCurrency = 'USD';
+        renderPortfolio();
+      });
+      document.getElementById('btn-pf-cur-krw')?.addEventListener('click', () => {
+        pfTrendCurrency = 'KRW';
+        renderPortfolio();
+      });
+
+      renderPortfolio(true);
     }
 
     // =========================================================================
@@ -2052,7 +3027,20 @@
             if (d.rsiDivergence.weekly[t]) RSI_DIVERGENCE_DATA.weekly[t] = d.rsiDivergence.weekly[t];
           });
         }
+        if (d.portfolioQuotes) {
+          Object.keys(PORTFOLIO_QUOTES).forEach(t => {
+            const pq = d.portfolioQuotes[t];
+            if (pq && Number.isFinite(Number(pq.price))) PORTFOLIO_QUOTES[t].price = Number(pq.price);
+            if (pq && Number.isFinite(Number(pq.prevClose))) PORTFOLIO_QUOTES[t].prevClose = Number(pq.prevClose);
+          });
+          const qd = document.getElementById('pf-quote-date');
+          if (qd && d.asOfDate) qd.textContent = `기준: ${d.asOfDate} 종가 (자동 업데이트)`;
+        }
+        if (d.fx && Number.isFinite(Number(d.fx.usdkrw)) && !safeGetStorage(PF_FX_KEY)) {
+          pfFxRate = Number(d.fx.usdkrw);
+        }
         renderAll();
+        renderPortfolio(true);
         syncSimulatorBounds();
       } catch (_) {
         // Standalone file open without server uses embedded verified snapshot
@@ -2065,6 +3053,7 @@
       }
       initCharts();
       bindEvents();
+      initPortfolioControls();
       renderAll();
       syncSimulatorBounds();
       loadDailySnapshotJson();
@@ -2077,5 +3066,23 @@
       });
     }
   </script>
+
+  <!-- Mobile Bottom App Tab Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-800/90 bg-[#070b14]/95 backdrop-blur-md">
+    <div class="grid grid-cols-3 h-14 text-[11px] font-semibold">
+      <button id="mob-nav-market" type="button" class="flex flex-col items-center justify-center gap-0.5 text-sky-400">
+        <i data-lucide="gauge" class="w-5 h-5"></i>
+        <span>시장 분석</span>
+      </button>
+      <button id="mob-nav-portfolio" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+        <span>내 포트폴리오</span>
+      </button>
+      <button id="mob-nav-settings" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+        <span>설정</span>
+      </button>
+    </div>
+  </nav>
 </body>
 </html>
