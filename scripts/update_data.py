@@ -104,20 +104,43 @@ def detect_divergence(dates, prices, window=2, lookback=35):
 
 
 def fetch_cnn_fear_greed(prev_fg):
+    # 1) Direct CNN endpoint with full Chrome browser headers (avoids HTTP 418 bot block)
     url = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Referer": "https://www.cnn.com/",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Origin": "https://edition.cnn.com",
+        "Referer": "https://edition.cnn.com/markets/fear-and-greed",
+        "Sec-Fetch-Dest": "empty",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Site": "cross-site",
     }
     try:
         r = requests.get(url, headers=headers, timeout=15)
         r.raise_for_status()
         payload = r.json()
         score = round(float(payload["fear_and_greed"]["score"]), 1)
+        print(f"[OK] CNN direct Fear & Greed fetched: {score}")
         return score
     except Exception as exc:
-        print(f"[WARN] CNN Fear & Greed fetch skipped ({exc}); keeping previous score.")
-        return prev_fg.get("score")
+        print(f"[WARN] CNN direct endpoint failed ({exc}); trying public mirror CSV...")
+
+    # 2) Fallback: public daily-updated CNN Fear & Greed CSV mirror on GitHub
+    try:
+        csv_url = "https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/fear-greed.csv"
+        r2 = requests.get(csv_url, timeout=15)
+        r2.raise_for_status()
+        lines = [ln.strip() for ln in r2.text.splitlines() if ln.strip()]
+        if len(lines) >= 2:
+            last_parts = lines[-1].split(",")
+            score = round(float(last_parts[1]), 1)
+            print(f"[OK] CNN mirror CSV Fear & Greed fetched ({last_parts[0]}): {score}")
+            return score
+    except Exception as exc2:
+        print(f"[WARN] CNN mirror CSV failed ({exc2}); keeping previous score.")
+
+    return prev_fg.get("score")
 
 
 def main():
