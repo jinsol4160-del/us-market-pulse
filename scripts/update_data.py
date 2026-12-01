@@ -54,7 +54,12 @@ def detect_divergence(dates, prices, window=2, lookback=35):
     bull_match = None
     if len(lows) >= 2:
         p2 = lows[-1]
-        candidates = [p1 for p1 in lows[:-1] if p2[2] < p1[2] and p2[3] > p1[3]]
+        # Strict check: p2 must be lower than p1 AND no close between p1 and p2 may be lower than p2
+        candidates = [
+            p1 for p1 in lows[:-1]
+            if p2[2] < p1[2] and p2[3] > p1[3]
+            and min(prices[p1[0]:p2[0] + 1]) >= p2[2] - 1e-9
+        ]
         if candidates:
             p1 = min(candidates, key=lambda x: x[3])
             bull_match = (p1, p2)
@@ -62,7 +67,12 @@ def detect_divergence(dates, prices, window=2, lookback=35):
     bear_match = None
     if len(highs) >= 2:
         p2 = highs[-1]
-        candidates = [p1 for p1 in highs[:-1] if p2[2] > p1[2] and p2[3] < p1[3]]
+        # Strict check: p2 must be higher than p1 AND no close between p1 and p2 may be higher than p2
+        candidates = [
+            p1 for p1 in highs[:-1]
+            if p2[2] > p1[2] and p2[3] < p1[3]
+            and max(prices[p1[0]:p2[0] + 1]) <= p2[2] + 1e-9
+        ]
         if candidates:
             p1 = max(candidates, key=lambda x: x[3])
             bear_match = (p1, p2)
