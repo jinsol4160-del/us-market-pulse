@@ -91,6 +91,7 @@ def detect_divergence(dates, prices, window=2, lookback=35):
             "rsi": latest_rsi,
             "status": "bullish",
             "statusLabel": "상승 다이버전스 포착",
+            "pivots": f"{p1[1][5:].replace('-', '/')}→{p2[1][5:].replace('-', '/')}",
             "detail": f"저점1 ({p1[1][5:]}): ${p1[2]:.2f} · RSI {p1[3]:.2f} → 저점2 ({p2[1][5:]}): ${p2[2]:.2f} · RSI {p2[3]:.2f}",
             "summary": f"종가 저점은 낮아졌으나 RSI(14) 저점이 +{p2[3] - p1[3]:.2f}p 상승",
         }
@@ -100,6 +101,7 @@ def detect_divergence(dates, prices, window=2, lookback=35):
             "rsi": latest_rsi,
             "status": "bearish",
             "statusLabel": "하락 다이버전스 포착",
+            "pivots": f"{p1[1][5:].replace('-', '/')}→{p2[1][5:].replace('-', '/')}",
             "detail": f"고점1 ({p1[1][5:]}): ${p1[2]:.2f} · RSI {p1[3]:.2f} → 고점2 ({p2[1][5:]}): ${p2[2]:.2f} · RSI {p2[3]:.2f}",
             "summary": f"종가 고점은 높아졌으나 RSI(14) 고점이 {p2[3] - p1[3]:.2f}p 하락",
         }
@@ -108,12 +110,14 @@ def detect_divergence(dates, prices, window=2, lookback=35):
         "rsi": latest_rsi,
         "status": "none",
         "statusLabel": "다이버전스 미포착",
+        "pivots": "",
         "detail": f"최신 종가 ({dates[-1][5:]}): ${prices[-1]:.2f} · RSI(14) {latest_rsi:.2f}",
         "summary": "상승·하락 다이버전스 조건 미충족",
     }
 
 
 def fetch_cnn_fear_greed(prev_fg):
+    today_mmdd = datetime.utcnow().strftime("%m/%d")
     # 1) Direct CNN endpoint with full Chrome browser headers (avoids HTTP 418 bot block)
     url = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
     headers = {
@@ -130,9 +134,12 @@ def fetch_cnn_fear_greed(prev_fg):
         r = requests.get(url, headers=headers, timeout=15)
         r.raise_for_status()
         payload = r.json()
-        score = round(float(payload["fear_and_greed"]["score"]), 1)
-        print(f"[OK] CNN direct Fear & Greed fetched: {score}")
-        return score
+        fg_obj = payload["fear_and_greed"]
+        score = round(float(fg_obj["score"]), 1)
+        ts = str(fg_obj.get("timestamp", ""))[:10]
+        mmdd = ts[5:].replace("-", "/") if len(ts) == 10 else today_mmdd
+        print(f"[OK] CNN direct Fear & Greed fetched ({mmdd}): {score}")
+        return {"score": score, "status": "ok", "statusText": f"{mmdd} 정상"}
     except Exception as exc:
         print(f"[WARN] CNN direct endpoint failed ({exc}); trying public mirror CSV...")
 
@@ -144,13 +151,16 @@ def fetch_cnn_fear_greed(prev_fg):
         lines = [ln.strip() for ln in r2.text.splitlines() if ln.strip()]
         if len(lines) >= 2:
             last_parts = lines[-1].split(",")
+            dt_str = last_parts[0].strip()
             score = round(float(last_parts[1]), 1)
-            print(f"[OK] CNN mirror CSV Fear & Greed fetched ({last_parts[0]}): {score}")
-            return score
+            mmdd = dt_str[5:].replace("-", "/") if len(dt_str) >= 10 else today_mmdd
+            print(f"[OK] CNN mirror CSV Fear & Greed fetched ({mmdd}): {score}")
+            return {"score": score, "status": "fallback", "statusText": f"{mmdd} 미러 정상"}
     except Exception as exc2:
         print(f"[WARN] CNN mirror CSV failed ({exc2}); keeping previous score.")
 
-    return prev_fg.get("score")
+    prev_dt = prev_fg.get("fetchStatusText", "이전값")
+    return {"score": prev_fg.get("score"), "status": "stale", "statusText": "⚠ 갱신 실패 · 이전값"}
 
 
 def main():
@@ -219,16 +229,18 @@ def main():
                 w_closes = [float(x) for x in hw["Close"].tolist()]
                 data["rsiDivergence"]["weekly"][t] = detect_divergence(w_dates, w_closes, window=2, lookback=30)
 
-    # 3. Fetch CNN Fear & Greed
-    new_fg = fetch_cnn_fear_greed(data["fg"])
-    if new_fg is not None:
-        data["fg"]["score"] = new_fg
+    # 3. Fetch CNN Fear & Greed with explicit freshness status
+    fg_res = fetch_cnn_fear_greed(data["fg"])
+    data["fg"]["fetchStatus"] = fg_res["status"]
+    data["fg"]["fetchStatusText"] = fg_res["statusText"]
+    if fg_res["score"] is not None:
+        data["fg"]["score"] = fg_res["score"]
         mmdd = latest_date_str[5:].replace("-", "/")
         hist = data["fg"].get("history", [])
         if hist and hist[-1].get("label") == mmdd:
-            hist[-1]["value"] = new_fg
+            hist[-1]["value"] = fg_res["score"]
         else:
-            hist.append({"label": mmdd, "value": new_fg})
+            hist.append({"label": mmdd, "value": fg_res["score"]})
             data["fg"]["history"] = hist[-12:]
 
     data["asOfDate"] = latest_date_str
