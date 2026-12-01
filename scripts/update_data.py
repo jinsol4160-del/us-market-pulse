@@ -46,9 +46,9 @@ def detect_divergence(dates, prices, window=2, lookback=35):
             lows.append((i, dates[i], prices[i], round(rsis[i], 2)))
         if all(prices[i] >= prices[j] for j in range(i - window, i + window + 1)):
             highs.append((i, dates[i], prices[i], round(rsis[i], 2)))
-    if prices[-1] <= min(prices[-window - 1:-1]):
+    if prices[-1] <= min(prices[max(start, n - 8):n - 1]):
         lows.append((n - 1, dates[-1], prices[-1], latest_rsi))
-    if prices[-1] >= max(prices[-window - 1:-1]):
+    if prices[-1] >= max(prices[max(start, n - 8):n - 1]):
         highs.append((n - 1, dates[-1], prices[-1], latest_rsi))
 
     bull_match = None

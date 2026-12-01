@@ -74,7 +74,7 @@
             <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">US Market Pulse</h1>
             <span id="feed-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80 shrink-0">
               <span id="feed-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span id="feed-status-text">11/30 종가</span>
+              <span id="feed-status-text">12/01 종가</span>
             </span>
           </div>
         </div>
@@ -148,13 +148,13 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-base font-bold text-white">기술적 종합 판정 (적극매수 · 매수 · 관망 · 매도 · 적극매도)</h2>
-            <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">화~토 오전 7시경 매일 갱신 예약</span>
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">화~토 06:35·07:25 이중 자동 갱신</span>
           </div>
           <p class="text-xs text-slate-400 mt-0.5">VIX · 공포탐욕지수 · 일봉/주봉 RSI 다이버전스 · 거래량(평균 대비) 4대 지표 정량 합산</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-1.5 flex items-center gap-2">
-            <span class="text-slate-400">CBOE VIX (11/30)</span>
+            <span id="tech-vix-label" class="text-slate-400">CBOE VIX (12/01)</span>
             <span id="tech-vix-val" class="font-bold text-amber-300">21.96 (0점)</span>
           </div>
           <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 px-3 py-1.5 flex items-center gap-2 transition" title="CNN 공포탐욕지수 원문 바로 확인">
@@ -180,7 +180,7 @@
                 <h2 class="text-sm font-semibold text-slate-200">미국 증시 공포탐욕지수</h2>
                 <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-400 border border-slate-700/70">CNN 기준</span>
               </div>
-              <p id="fg-updated-at" class="text-xs text-slate-400 mt-0.5">기준: 2026-11-30 · VIX 21.96</p>
+              <p id="fg-updated-at" class="text-xs text-slate-400 mt-0.5">기준: 2026-12-01 · VIX 19.26</p>
             </div>
             <button id="btn-refresh-fg" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-xs text-slate-300 transition" title="CNN 최신 데이터 연동 시도">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -543,7 +543,7 @@
             </div>
             <div class="flex items-center gap-1.5 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5">
               <span class="text-slate-400">USD/KRW</span>
-              <input id="pf-fx-input" type="number" step="0.01" class="w-20 bg-transparent text-right font-bold text-sky-300 focus:outline-none tabular-nums" value="1324.55" aria-label="원달러 환율" />
+              <input id="pf-fx-input" type="number" step="0.01" class="w-20 bg-transparent text-right font-bold text-sky-300 focus:outline-none tabular-nums" value="1327.78" aria-label="원달러 환율" />
               <span class="text-slate-400">원</span>
             </div>
             <button id="btn-pf-export" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">백업</button>
@@ -844,12 +844,12 @@
     // 1. Tool-Verified Baseline Data (as of 2026-11-25 EST / 2026-11-26 KST)
     // =========================================================================
     const BASELINE_FG = {
-      score: 29,
+      score: 29.1,
       fetchStatus: 'ok',
       fetchStatusText: '12/01 정상',
-      vix: 21.96,
+      vix: 19.26,
       prevLow: 9.7,
-      updatedLabel: '2026-11-30 16:00 EST 기준 · VIX 21.96',
+      updatedLabel: '2026-12-01 16:00 EST 기준 · VIX 19.26',
       history: [
         { label: '10/19', value: 29 },
         { label: '11/12', value: 40 },
@@ -859,7 +859,9 @@
         { label: '11/20', value: 14 },
         { label: '11/23', value: 9.7 },
         { label: '11/25', value: 15 },
-        { label: '11/27', value: 25 }
+        { label: '11/27', value: 25 },
+        { label: '11/30', value: 29 },
+        { label: '12/01', value: 29.1 }
       ]
     };
 
@@ -869,21 +871,21 @@
         name: 'Invesco QQQ Trust (Nasdaq-100)',
         exchange: 'NASDAQ',
         accent: '#38bdf8',
-        regularPrice: 650.99,
-        afterHoursPrice: 650.15,
-        prevClose: 633.93,
-        open: 645.72,
-        dayLow: 636.72,
-        dayHigh: 651.34,
+        regularPrice: 670.01,
+        afterHoursPrice: 668.75,
+        prevClose: 658.15,
+        open: 661.38,
+        dayLow: 659.50,
+        dayHigh: 671.01,
         ath: 762.86,
         low52w: 555.60,
-        volume: 35503690,
+        volume: 48318498,
         avgVolume: 65500000,
         histAvgPE: 25.30,
         histAvgPeLabel: '24개월 평균 25.30x',
         closingPE: 28.57,
-        forwardPE: 22.53,
-        forwardPeSource: 'MacroMicro 11월 선행',
+        forwardPE: 24.16,
+        forwardPeSource: 'MacroMicro 12월 선행',
         peSource: 'Robinhood (Invesco 10/30: 27.03x)'
       },
       SOXX: {
@@ -891,44 +893,44 @@
         name: 'iShares Semiconductor ETF',
         exchange: 'NASDAQ',
         accent: '#a78bfa',
-        regularPrice: 134.07,
-        afterHoursPrice: 133.28,
-        prevClose: 127.98,
-        open: 132.02,
-        dayLow: 128.01,
-        dayHigh: 134.86,
+        regularPrice: 144.86,
+        afterHoursPrice: 143.50,
+        prevClose: 137.91,
+        open: 140.965,
+        dayLow: 139.72,
+        dayHigh: 145.72,
         ath: 218.65,
-        low52w: 86.83,
-        volume: 38944258,
-        avgVolume: 37204310,
+        low52w: 94.81,
+        volume: 40622061,
+        avgVolume: 44481257,
         histAvgPE: 45.34,
         histAvgPeLabel: '3년 평균 45.34x (공식 선행 미공개)',
         closingPE: 30.23,
         forwardPE: 27.76,
-        forwardPeSource: 'Robinhood 11/25 기준',
-        peSource: 'iShares 공식 11/23 기준'
+        forwardPeSource: 'Robinhood 기준',
+        peSource: 'iShares 공식 기준'
       },
       SPY: {
         ticker: 'SPY',
         name: 'SPDR S&P 500 ETF Trust',
         exchange: 'NYSEARCA',
         accent: '#34d399',
-        regularPrice: 728.32,
-        afterHoursPrice: 731.29,
-        prevClose: 716.70,
-        open: 725.86,
-        dayLow: 719.61,
-        dayHigh: 729.15,
+        regularPrice: 739.05,
+        afterHoursPrice: 738.89,
+        prevClose: 732.92,
+        open: 735.47,
+        dayLow: 733.44,
+        dayHigh: 740.24,
         ath: 781.62,
         low52w: 629.28,
-        volume: 9678154,
+        volume: 8801793,
         avgVolume: 72270000,
         histAvgPE: 19.10,
         histAvgPeLabel: '10년 평균 19.10x (5년 19.8x)',
         closingPE: 22.05,
         forwardPE: 17.10,
         forwardPeSource: 'FactSet 12M 선행 (10년평균 19.1x)',
-        peSource: 'Robinhood 11월 기준'
+        peSource: 'Robinhood 기준'
       }
     };
 
@@ -1088,33 +1090,33 @@
     const RSI_DIVERGENCE_DATA = {
       daily: {
         QQQ: {
-          rsi: 42.80,
+          rsi: 49.62,
           status: 'none',
           pivots: '',
           statusLabel: '다이버전스 미포착',
-          detail: '최신 종가 (11-30): $658.15 · RSI(14) 42.80 (11/20 저점 $608.45 이후 11/25 $633.93 저점 상승)',
+          detail: '최신 종가 (12-01): $670.01 · RSI(14) 49.62 (11/20 저점 $608.45 이후 11/25 $633.93 저점 상승)',
           summary: '11/20 실제 바닥 이후 11/25 저점이 높아져 상승 다이버전스 미충족'
         },
         SOXX: {
-          rsi: 43.25,
+          rsi: 48.76,
           status: 'none',
           pivots: '',
           statusLabel: '다이버전스 미포착',
-          detail: '최신 종가 (11-30): $137.91 · RSI(14) 43.25 (11/20 저점 $123.40 이후 11/25 $127.98 저점 상승)',
+          detail: '최신 종가 (12-01): $144.86 · RSI(14) 48.76 (11/20 저점 $123.40 이후 11/25 $127.98 저점 상승)',
           summary: '11/20 실제 바닥 이후 11/25 저점이 높아져 상승 다이버전스 미충족'
         },
         SPY: {
-          rsi: 46.21,
+          rsi: 49.57,
           status: 'none',
           pivots: '',
           statusLabel: '다이버전스 미포착',
-          detail: '최신 종가 (11-30): $732.92 · RSI(14) 46.21 (11/20 저점 $689.81 이후 11/25 $716.70 저점 상승)',
+          detail: '최신 종가 (12-01): $739.05 · RSI(14) 49.57 (11/20 저점 $689.81 이후 11/25 $716.70 저점 상승)',
           summary: '11/20 실제 바닥 이후 11/25 저점이 높아져 상승 다이버전스 미충족'
         }
       },
       weekly: {
         QQQ: {
-          rsi: 45.45,
+          rsi: 46.95,
           status: 'bearish',
           pivots: '05/29→10/09',
           statusLabel: '주봉 하락 다이버전스 포착',
@@ -1122,7 +1124,7 @@
           summary: '주봉 종가 고점은 높아졌으나 RSI(14) 고점이 -12.22p 하락'
         },
         SOXX: {
-          rsi: 42.68,
+          rsi: 44.76,
           status: 'none',
           pivots: '',
           statusLabel: '다이버전스 미포착',
@@ -1130,7 +1132,7 @@
           summary: '주봉 종가·RSI 모두 동반 하락하여 다이버전스 조건 미충족'
         },
         SPY: {
-          rsi: 48.35,
+          rsi: 49.19,
           status: 'bearish',
           pivots: '05/29→10/09',
           statusLabel: '주봉 하락 다이버전스 포착',
@@ -1842,6 +1844,12 @@
       const techVixEl = document.getElementById('tech-vix-val');
       const techFgEl = document.getElementById('tech-fg-val');
       if (techVixEl) techVixEl.textContent = `${vixVal.toFixed(2)} (${vixPts >= 0 ? '+' : ''}${vixPts}점)`;
+      const techVixLabelEl = document.getElementById('tech-vix-label');
+      if (techVixLabelEl) {
+        const dtSrc = state.asOfDate || (state.fg.updatedLabel || '').slice(0, 10);
+        const mmdd = /^\d{4}-\d{2}-\d{2}$/.test(dtSrc) ? dtSrc.slice(5).replace('-', '/') : '최신';
+        techVixLabelEl.textContent = `CBOE VIX (${mmdd})`;
+      }
       if (techFgEl) {
         techFgEl.textContent = `${fgScore} (${fgPts >= 0 ? '+' : ''}${fgPts}점)`;
         techFgEl.className = `font-bold ${fgScore <= 25 ? 'text-red-400' : (fgScore >= 75 ? 'text-emerald-400' : 'text-amber-300')}`;
@@ -2040,7 +2048,7 @@
       document.getElementById('finnhub-status-row').classList.add('hidden');
       document.getElementById('finnhub-status-row').classList.remove('flex');
       document.getElementById('feed-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-      document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (11/30 마감)';
+      document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (12/01 마감)';
       showToast('Finnhub 실시간 연동을 중지했습니다.');
     }
 
@@ -2276,7 +2284,7 @@
         };
         resetEtfState();
         document.getElementById('feed-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-        document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (11/30 마감)';
+        document.getElementById('feed-status-text').textContent = '미국 정규장 최신 종가 (12/01 마감)';
         renderAll();
         syncSimulatorBounds();
         closeSettingsModal();
@@ -2301,7 +2309,7 @@
       USD:  { price: 43.68,  prevClose: 41.88,  name: 'ProShares Ultra Semi', leverage: 2, theme: '반도체', color: '#fbbf24' },
       SOXL: { price: 39.60,  prevClose: 36.57,  name: 'Direxion Semi Bull 3X', leverage: 3, theme: '반도체', color: '#fb7185' }
     };
-    let pfFxRate = Number(safeGetStorage(PF_FX_KEY)) || 1324.55;
+    let pfFxRate = Number(safeGetStorage(PF_FX_KEY)) || 1327.78;
     let pfDispCurrency = safeGetStorage(PF_DISP_KEY) || 'KRW';
     let pfTrendCurrency = pfDispCurrency;
     let pfTrendTf = 'daily';
@@ -3017,12 +3025,32 @@
     // =========================================================================
     async function loadDailySnapshotJson() {
       try {
-        const res = await fetch('./data/latest.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) return;
-        const d = await res.json();
+        // Fetch directly from GitHub raw main branch first so GITHUB_TOKEN bot commits
+        // appear immediately even when GitHub Pages does not rebuild after bot pushes.
+        const ts = Date.now();
+        const sources = [
+          `https://raw.githubusercontent.com/jinsol4160-del/us-market-pulse/main/data/latest.json?t=${ts}`,
+          `./data/latest.json?t=${ts}`
+        ];
+        let d = null;
+        for (const srcUrl of sources) {
+          try {
+            const res = await fetch(srcUrl, { cache: 'no-store' });
+            if (res.ok) {
+              const parsed = await res.json();
+              if (parsed && parsed.etfs) {
+                d = parsed;
+                break;
+              }
+            }
+          } catch (_) {
+            // Try next source
+          }
+        }
         if (!d || !d.etfs) return;
 
         if (d.asOfDate) {
+          state.asOfDate = d.asOfDate;
           document.getElementById('feed-status-text').textContent = `자동 업데이트 (${d.asOfDate} 종가)`;
         }
         if (d.fg && Number.isFinite(Number(d.fg.score))) {
