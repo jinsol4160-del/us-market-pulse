@@ -1,0 +1,40 @@
+name: Daily US Market Pulse Update
+
+on:
+  schedule:
+    # 1차: Mon-Fri 21:35 UTC = Tue-Sat 06:35 KST (미국 정규장 마감 직후)
+    - cron: '35 21 * * 1-5'
+    # 2차: Mon-Fri 22:25 UTC = Tue-Sat 07:25 KST (1차 지연·누락 보완)
+    - cron: '25 22 * * 1-5'
+    # 3차: Mon-Fri 23:20 UTC = Tue-Sat 08:20 KST (CNN 미러 23:00 UTC 갱신 직후 보완)
+    - cron: '20 23 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-market-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch latest market data & calculate RSI divergence
+        run: python scripts/update_data.py
+
+      - name: Commit and push updated data/latest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/latest.json
+          git diff --staged --quiet || git commit -m "chore: daily market data update"
+          git push

@@ -1,7 +1,7 @@
 {
   "asOfDate": "2026-12-01",
   "fg": {
-    "score": 35.0,
+    "score": 29.1,
     "vix": 19.26,
     "updatedLabel": "2026-12-01 자동 업데이트 · VIX 19.26",
     "history": [
@@ -47,7 +47,7 @@
       },
       {
         "label": "12/01",
-        "value": 35.0
+        "value": 29.1
       }
     ],
     "fetchStatus": "ok",
@@ -56,41 +56,41 @@
   "etfs": {
     "QQQ": {
       "regularPrice": 670.01,
-      "afterHoursPrice": 670.01,
+      "afterHoursPrice": 668.75,
       "prevClose": 658.15,
-      "open": 661.37,
+      "open": 661.38,
       "dayLow": 659.5,
-      "dayHigh": 671.0,
+      "dayHigh": 671.01,
       "ath": 762.86,
-      "low52w": 554.41,
-      "volume": 49851383,
-      "avgVolume": 55372456,
+      "low52w": 555.6,
+      "volume": 48318498,
+      "avgVolume": 65500000,
       "forwardPE": 24.16
     },
     "SOXX": {
       "regularPrice": 144.86,
-      "afterHoursPrice": 144.86,
+      "afterHoursPrice": 143.5,
       "prevClose": 137.91,
-      "open": 141.04,
+      "open": 140.965,
       "dayLow": 139.72,
       "dayHigh": 145.72,
       "ath": 218.65,
-      "low52w": 94.64,
-      "volume": 41824738,
-      "avgVolume": 43214994,
+      "low52w": 94.81,
+      "volume": 40622061,
+      "avgVolume": 44481257,
       "forwardPE": 27.76
     },
     "SPY": {
       "regularPrice": 739.05,
-      "afterHoursPrice": 739.05,
+      "afterHoursPrice": 738.89,
       "prevClose": 732.92,
-      "open": 735.52,
+      "open": 735.47,
       "dayLow": 733.44,
       "dayHigh": 740.24,
       "ath": 781.62,
-      "low52w": 626.11,
-      "volume": 40643462,
-      "avgVolume": 56251922,
+      "low52w": 629.28,
+      "volume": 8801793,
+      "avgVolume": 72270000,
       "forwardPE": 17.1
     }
   },
@@ -101,55 +101,55 @@
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": "최신 종가 (12-01): $670.01 · RSI(14) 49.62",
-        "summary": "상승·하락 다이버전스 조건 미충족"
+        "detail": "최신 종가 (12-01): $670.01 · RSI(14) 49.62 (11/20 저점 $608.45 이후 11/25 $633.93 저점 상승)",
+        "summary": "11/20 실제 바닥 이후 11/25 저점이 높아져 상승 다이버전스 미충족"
       },
       "SOXX": {
-        "rsi": 48.77,
+        "rsi": 48.76,
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": "최신 종가 (12-01): $144.86 · RSI(14) 48.77",
-        "summary": "상승·하락 다이버전스 조건 미충족"
+        "detail": "최신 종가 (12-01): $144.86 · RSI(14) 48.76 (11/20 저점 $123.40 이후 11/25 $127.98 저점 상승)",
+        "summary": "11/20 실제 바닥 이후 11/25 저점이 높아져 상승 다이버전스 미충족"
       },
       "SPY": {
-        "rsi": 49.59,
+        "rsi": 49.57,
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": "최신 종가 (12-01): $739.05 · RSI(14) 49.59",
-        "summary": "상승·하락 다이버전스 조건 미충족"
+        "detail": "최신 종가 (12-01): $739.05 · RSI(14) 49.57 (11/20 저점 $689.81 이후 11/25 $716.70 저점 상승)",
+        "summary": "11/20 실제 바닥 이후 11/25 저점이 높아져 상승 다이버전스 미충족"
       }
     },
     "weekly": {
       "QQQ": {
-        "rsi": 47.04,
+        "rsi": 46.95,
         "status": "bearish",
-        "statusLabel": "하락 다이버전스 포착",
-        "pivots": "05/25→10/05",
-        "detail": "고점1 (05-25): $736.73 · RSI 77.37 → 고점2 (10-05): $751.27 · RSI 65.18",
-        "summary": "종가 고점은 높아졌으나 RSI(14) 고점이 -12.19p 하락"
+        "statusLabel": "주봉 하락 다이버전스 포착",
+        "pivots": "05/29→10/09",
+        "detail": "고점1 (05/29): $738.31 · RSI 77.11 → 고점2 (10/09): $751.27 · RSI 64.89",
+        "summary": "주봉 종가 고점은 높아졌으나 RSI(14) 고점이 -12.22p 하락"
       },
       "SOXX": {
-        "rsi": 44.8,
+        "rsi": 44.76,
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": "최신 종가 (11-30): $144.86 · RSI(14) 44.80",
-        "summary": "상승·하락 다이버전스 조건 미충족"
+        "detail": "고점1 (06/18): $213.15 · RSI 83.21 → 고점2 (10/02): $196.30 · RSI 64.23",
+        "summary": "주봉 종가·RSI 모두 동반 하락하여 다이버전스 조건 미충족"
       },
       "SPY": {
-        "rsi": 49.5,
+        "rsi": 49.19,
         "status": "bearish",
-        "statusLabel": "하락 다이버전스 포착",
-        "pivots": "05/25→10/05",
-        "detail": "고점1 (05-25): $752.67 · RSI 73.56 → 고점2 (10-05): $778.57 · RSI 66.25",
-        "summary": "종가 고점은 높아졌으나 RSI(14) 고점이 -7.31p 하락"
+        "statusLabel": "주봉 하락 다이버전스 포착",
+        "pivots": "05/29→10/09",
+        "detail": "고점1 (05/29): $756.48 · RSI 72.87 → 고점2 (10/09): $778.57 · RSI 65.04",
+        "summary": "주봉 종가 고점은 높아졌으나 RSI(14) 고점이 -7.83p 하락 (8/14 $776.34·RSI 67.77 경유)"
       }
     }
   },
   "fx": {
-    "usdkrw": 1327.38,
+    "usdkrw": 1327.78,
     "updatedAt": "2026-12-01"
   },
   "portfolioQuotes": {

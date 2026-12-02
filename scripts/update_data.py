@@ -4,7 +4,7 @@ Fetches real closing data via yfinance and CNN Fear & Greed API; never fabricate
 """
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 import requests
 import yfinance as yf
 
@@ -46,10 +46,12 @@ def detect_divergence(dates, prices, window=2, lookback=35):
             lows.append((i, dates[i], prices[i], round(rsis[i], 2)))
         if all(prices[i] >= prices[j] for j in range(i - window, i + window + 1)):
             highs.append((i, dates[i], prices[i], round(rsis[i], 2)))
-    if prices[-1] <= min(prices[max(start, n - 8):n - 1]):
-        lows.append((n - 1, dates[-1], prices[-1], latest_rsi))
-    if prices[-1] >= max(prices[max(start, n - 8):n - 1]):
-        highs.append((n - 1, dates[-1], prices[-1], latest_rsi))
+    tail_window = prices[max(start, n - 8):n - 1]
+    if tail_window:
+        if prices[-1] <= min(tail_window):
+            lows.append((n - 1, dates[-1], prices[-1], latest_rsi))
+        if prices[-1] >= max(tail_window):
+            highs.append((n - 1, dates[-1], prices[-1], latest_rsi))
 
     bull_match = None
     if len(lows) >= 2:
@@ -116,8 +118,8 @@ def detect_divergence(dates, prices, window=2, lookback=35):
     }
 
 
-def fetch_cnn_fear_greed(prev_fg):
-    today_mmdd = datetime.utcnow().strftime("%m/%d")
+def fetch_cnn_fear_greed(prev_fg, expected_date=""):
+    today_mmdd = datetime.now(timezone.utc).strftime("%m/%d")
     # 1) Direct CNN endpoint with full Chrome browser headers (avoids HTTP 418 bot block)
     url = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
     headers = {
@@ -154,6 +156,10 @@ def fetch_cnn_fear_greed(prev_fg):
             dt_str = last_parts[0].strip()
             score = round(float(last_parts[1]), 1)
             mmdd = dt_str[5:].replace("-", "/") if len(dt_str) >= 10 else today_mmdd
+            is_stale = bool(expected_date and len(dt_str) >= 10 and dt_str[:10] < expected_date)
+            if is_stale:
+                print(f"[WARN] CNN mirror CSV is stale ({dt_str[:10]} < {expected_date}): {score}")
+                return {"score": score, "status": "stale", "statusText": f"⚠ 이전값 ({mmdd})"}
             print(f"[OK] CNN mirror CSV Fear & Greed fetched ({mmdd}): {score}")
             return {"score": score, "status": "fallback", "statusText": f"{mmdd} 미러 정상"}
     except Exception as exc2:
@@ -179,7 +185,7 @@ def main():
         data["fx"]["updatedAt"] = fx_hist.index[-1].strftime("%Y-%m-%d")
 
     # 2. Fetch Core ETFs + Portfolio ETFs
-    latest_date_str = data.get("asOfDate", datetime.utcnow().strftime("%Y-%m-%d"))
+    latest_date_str = data.get("asOfDate", datetime.now(timezone.utc).strftime("%Y-%m-%d"))
     data.setdefault("portfolioQuotes", {})
 
     all_tickers = list(dict.fromkeys(CORE_TICKERS + PORTFOLIO_TICKERS))
@@ -230,7 +236,7 @@ def main():
                 data["rsiDivergence"]["weekly"][t] = detect_divergence(w_dates, w_closes, window=2, lookback=30)
 
     # 3. Fetch CNN Fear & Greed with explicit freshness status
-    fg_res = fetch_cnn_fear_greed(data["fg"])
+    fg_res = fetch_cnn_fear_greed(data["fg"], expected_date=latest_date_str)
     data["fg"]["fetchStatus"] = fg_res["status"]
     data["fg"]["fetchStatusText"] = fg_res["statusText"]
     if fg_res["score"] is not None:

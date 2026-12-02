@@ -148,7 +148,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-base font-bold text-white">기술적 종합 판정 (적극매수 · 매수 · 관망 · 매도 · 적극매도)</h2>
-            <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">화~토 06:35·07:25 이중 자동 갱신</span>
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">화~토 06:35·07:25·08:20 자동 갱신</span>
           </div>
           <p class="text-xs text-slate-400 mt-0.5">VIX · 공포탐욕지수 · 일봉/주봉 RSI 다이버전스 · 거래량(평균 대비) 4대 지표 정량 합산</p>
         </div>
@@ -2298,6 +2298,7 @@
     // =========================================================================
     const PF_STORAGE_KEY = 'us_market_pulse_portfolio_v1';
     const PF_FX_KEY = 'us_market_pulse_fx_v1';
+    const PF_FX_DATE_KEY = 'us_market_pulse_fx_date_v1';
     const PF_CASH_KEY = 'us_market_pulse_cash_v1';
     const PF_DISP_KEY = 'us_market_pulse_disp_cur_v1';
     const PF_SNAP_KEY = 'us_market_pulse_snapshots_v1';
@@ -2880,6 +2881,7 @@
         if (Number.isFinite(v) && v > 0) {
           pfFxRate = v;
           safeSetStorage(PF_FX_KEY, String(v));
+        safeSetStorage(PF_FX_DATE_KEY, state.asOfDate || 'manual');
           renderPortfolio(true);
           showToast(`환율 ${v.toLocaleString()}원이 적용되었습니다.`, 'success');
         }
@@ -3098,8 +3100,13 @@
           const qd = document.getElementById('pf-quote-date');
           if (qd && d.asOfDate) qd.textContent = `기준: ${d.asOfDate} 종가 (자동 업데이트)`;
         }
-        if (d.fx && Number.isFinite(Number(d.fx.usdkrw)) && !safeGetStorage(PF_FX_KEY)) {
-          pfFxRate = Number(d.fx.usdkrw);
+        if (d.fx && Number.isFinite(Number(d.fx.usdkrw))) {
+          const savedFxDate = safeGetStorage(PF_FX_DATE_KEY);
+          if (!savedFxDate || (d.asOfDate && savedFxDate !== d.asOfDate)) {
+            pfFxRate = Number(d.fx.usdkrw);
+            safeSetStorage(PF_FX_KEY, String(pfFxRate));
+            if (d.asOfDate) safeSetStorage(PF_FX_DATE_KEY, d.asOfDate);
+          }
         }
         renderAll();
         renderPortfolio(true);
