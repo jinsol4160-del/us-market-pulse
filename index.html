@@ -2,9 +2,9 @@
 <html lang="ko" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#0e0f11" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15,22 +15,45 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
       color-scheme: dark;
     }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      overscroll-behavior-y: none;
+    }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
-      background-color: #070b14;
-      color: #f1f5f9;
+      font-family: 'Pretendard Variable', Pretendard, 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #0e0f11;
+      color: #f4f5f7;
+      letter-spacing: -0.015em;
+      padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (max-width: 767px) {
+      input, select, textarea { font-size: 16px !important; }
+      #pf-fx-input { font-size: 13px !important; }
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
     .glass-card {
-      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+      background: #16181c;
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      box-shadow: none;
+    }
+    .sub-card {
+      background: #1e2127;
+      border: 1px solid rgba(255, 255, 255, 0.045);
+    }
+    .domino-mint {
+      color: #4ee378;
+    }
+    .domino-pill {
+      background: #1e2127;
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
     .live-dot {
       animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
@@ -63,11 +86,11 @@
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- Slim Mobile-First Sticky Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/95 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0e0f11]/95 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
-          <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
+        <div class="w-8 h-8 rounded-xl bg-[#4ee378]/15 border border-[#4ee378]/25 flex items-center justify-center shrink-0">
+          <i data-lucide="activity" class="w-4 h-4 text-[#4ee378]"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
@@ -98,22 +121,26 @@
     </div>
   </header>
 
-  <!-- TradingView Live Ticker Tape (API Key Free) -->
-  <div class="border-b border-slate-800/80 bg-[#0a101f]">
+  <!-- Mobile-Native 3-ETF Compact Price Bar (Zero Iframe Flash / Zero Clipping) -->
+  <div class="md:hidden border-b border-white/[0.06] bg-[#121418]">
+    <div id="mob-price-strip" class="max-w-lg mx-auto px-3 py-2 grid grid-cols-3 divide-x divide-white/[0.06] tabular-nums text-center"></div>
+  </div>
+
+  <!-- TradingView Live Ticker Tape (Desktop Only) -->
+  <div class="hidden md:block border-b border-white/[0.06] bg-[#121418]">
     <div class="max-w-7xl mx-auto px-2 sm:px-4">
       <div class="tradingview-widget-container" style="height: 46px; overflow: hidden;">
         <div class="tradingview-widget-container__widget"></div>
         <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
         {
           "symbols": [
-            { "proName": "NASDAQ:QQQ", "title": "QQQ (나스닥100)" },
-            { "proName": "NASDAQ:SOXX", "title": "SOXX (반도체)" },
-            { "proName": "AMEX:SPY", "title": "SPY (S&P 500)" },
-            { "proName": "CBOE:VIX", "title": "VIX (변동성)" }
+            { "proName": "NASDAQ:QQQ", "title": "QQQ" },
+            { "proName": "NASDAQ:SOXX", "title": "SOXX" },
+            { "proName": "AMEX:SPY", "title": "SPY" }
           ],
           "showSymbolLogo": true,
           "isTransparent": true,
-          "displayMode": "adaptive",
+          "displayMode": "regular",
           "colorTheme": "dark",
           "locale": "kr"
         }
@@ -123,7 +150,7 @@
   </div>
 
   <!-- Primary App View Switcher (Market Dashboard vs My Portfolio) -->
-  <div class="hidden md:block border-b border-slate-800/70 bg-[#0b1120]/90">
+  <div class="hidden md:block border-b border-slate-800/70 bg-[#0e0f11]/95">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-2 flex-wrap">
       <div class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-slate-800 text-xs sm:text-sm">
         <button id="btn-view-market" type="button" class="px-3.5 py-1.5 rounded-lg font-semibold transition bg-sky-500/20 text-sky-300 border border-sky-500/30">시장 분석</button>
@@ -140,33 +167,47 @@
     </div>
   </div>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <div id="view-market" class="space-y-6">
+  <main class="max-w-lg md:max-w-5xl mx-auto px-3.5 sm:px-5 py-3.5 sm:py-5 space-y-4 sm:space-y-5">
+    <div id="view-market" class="space-y-4 sm:space-y-5">
     <!-- Technical Signal (Buy/Hold/Sell) Full-Width Section -->
-    <section class="glass-card rounded-2xl p-5">
-      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-base font-bold text-white">기술적 종합 판정 (적극매수 · 매수 · 관망 · 매도 · 적극매도)</h2>
-            <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">화~토 06:35·07:25·08:20 자동 갱신</span>
-          </div>
-          <p class="text-xs text-slate-400 mt-0.5">VIX · 공포탐욕지수 · 일봉/주봉 RSI 다이버전스 · 거래량(평균 대비) 4대 지표 정량 합산</p>
+    <section class="glass-card rounded-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 class="text-base sm:text-lg font-bold tracking-tight text-white">기술적 종합 판정</h2>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/25 shrink-0">5단계 · -8~+8</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-1.5 flex items-center gap-2">
-            <span id="tech-vix-label" class="text-slate-400">CBOE VIX (12/01)</span>
-            <span id="tech-vix-val" class="font-bold text-amber-300">21.96 (0점)</span>
-          </div>
-          <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 px-3 py-1.5 flex items-center gap-2 transition" title="CNN 공포탐욕지수 원문 바로 확인">
-            <span class="text-slate-400">CNN 공포탐욕</span>
-            <span id="tech-fg-val" class="font-bold text-amber-300">29 (0점)</span>
-            <span id="tech-fg-status" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">12/01 정상</span>
-          </a>
-        </div>
+        <span class="text-[11px] text-slate-400 shrink-0">화~토 자동 갱신</span>
       </div>
 
-      <div id="technical-verdict-list" class="grid grid-cols-1 md:grid-cols-3 gap-3.5 tabular-nums"></div>
-      <p class="text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-800/80">※ 정량 규칙(-8~+8): 공포탐욕 0~9(+2)/10~25(+1)/75~89(-1)/90~100(-2), VIX≥25(+1)/&lt;14(-1), 일봉 다이버전스 상승(+2)/하락(-2), 주봉 다이버전스 상승(+2)/하락(-2), 저점 거래량≥1.2x(+1)/고점≥1.3x(-1). +6~+8 적극매수 · +3~+5 매수 · -2~+2 관망 · -5~-3 매도 · -8~-6 적극매도 (투자 권유 아님).</p>
+      <!-- Symmetric 2-Column Macro Sentiment Strip (VIX & CNN F&G) -->
+      <div class="grid grid-cols-2 gap-2.5 mb-4 tabular-nums">
+        <div class="sub-card rounded-xl px-3.5 py-2.5 flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span id="tech-vix-label" class="text-[11px] font-medium text-slate-400">CBOE VIX (12/01)</span>
+            <span class="text-[10px] text-slate-500">변동성</span>
+          </div>
+          <div id="tech-vix-val" class="text-sm sm:text-base font-extrabold text-amber-300 tracking-tight">21.96 (+0점)</div>
+        </div>
+        <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener noreferrer" class="sub-card rounded-xl px-3.5 py-2.5 flex flex-col justify-between gap-1 hover:border-sky-500/40 transition group" title="CNN 공포탐욕지수 원문 바로 확인">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-medium text-slate-400 group-hover:text-sky-300 transition">CNN 공포탐욕 ↗</span>
+            <span id="tech-fg-status" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">12/01 정상</span>
+          </div>
+          <div id="tech-fg-val" class="text-sm sm:text-base font-extrabold text-amber-300 tracking-tight">29 (+0점)</div>
+        </a>
+      </div>
+
+      <div id="technical-verdict-list" class="grid grid-cols-1 md:grid-cols-3 gap-3 tabular-nums"></div>
+
+      <details class="mt-3.5 pt-2.5 border-t border-slate-800/70 group">
+        <summary class="text-[11px] text-slate-500 hover:text-slate-300 cursor-pointer select-none list-none flex items-center justify-between">
+          <span>점수 산출 규칙 보기 (-8 ~ +8 · 투자 권유 아님)</span>
+          <span class="text-[10px] text-slate-500 group-open:rotate-180 transition-transform">▾</span>
+        </summary>
+        <p class="text-[11px] text-slate-400 leading-relaxed mt-2">
+          공포탐욕 0~9(+2) · 10~25(+1) · 75~89(-1) · 90~100(-2) / VIX ≥25(+1) · &lt;14(-1) / 일봉·주봉 Wilder RSI(14) 다이버전스 각 상승(+2)·하락(-2) / 저점 거래량 ≥1.2x(+1)·고점 ≥1.3x(-1). 합산 +6~+8 적극매수 · +3~+5 매수 · -2~+2 관망 · -5~-3 매도 · -8~-6 적극매도.
+        </p>
+      </details>
     </section>
 
     <!-- Top Section: Fear & Greed (Left 5 cols) + 3 ETF Cards (Right 7 cols) -->
@@ -240,7 +281,7 @@
         </div>
 
         <!-- Fear & Greed Trend Mini Chart -->
-        <div class="mt-4 pt-4 border-t border-slate-800/80">
+        <div class="mt-4 pt-4 border-t border-white/[0.06]">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-slate-400">최근 공포탐욕지수 추이 (실시간 변화 반영)</span>
             <span class="text-[11px] text-slate-500">0(극단 공포) ~ 100(극단 탐욕)</span>
@@ -258,7 +299,7 @@
     </section>
 
     <!-- Collapsible Detailed Charts Drawer (keeps main screen clean & scannable) -->
-    <details id="market-details-drawer" class="group rounded-2xl border border-slate-800/90 bg-slate-900/40">
+    <details id="market-details-drawer" class="group rounded-2xl border border-white/[0.07] bg-slate-900/40">
       <summary class="list-none cursor-pointer px-5 py-3.5 flex items-center justify-between gap-2 text-sm font-bold text-slate-200 hover:text-white select-none">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-sky-400"></span>
@@ -372,7 +413,7 @@
         </div>
 
         <!-- What-if ATH & PER Simulator -->
-        <div class="mt-5 pt-4 border-t border-slate-800/80">
+        <div class="mt-5 pt-4 border-t border-white/[0.06]">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-1.5">
               <i data-lucide="calculator" class="w-4 h-4 text-sky-400"></i>
@@ -392,15 +433,15 @@
             </div>
             <input id="sim-price-slider" type="range" min="400" max="850" step="0.5" value="633.93" class="w-full cursor-pointer" />
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80">
+              <div class="rounded-lg bg-slate-950/70 p-2 border border-white/[0.06]">
                 <div class="text-[11px] text-slate-400">전고점 대비</div>
                 <div id="sim-drawdown-out" class="text-sm font-bold text-red-400 tabular-nums mt-0.5">-16.90%</div>
               </div>
-              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80">
+              <div class="rounded-lg bg-slate-950/70 p-2 border border-white/[0.06]">
                 <div class="text-[11px] text-slate-400">전고점 회복 필요</div>
                 <div id="sim-recovery-out" class="text-sm font-bold text-emerald-400 tabular-nums mt-0.5">+20.34%</div>
               </div>
-              <div class="rounded-lg bg-slate-950/70 p-2 border border-slate-800/80">
+              <div class="rounded-lg bg-slate-950/70 p-2 border border-white/[0.06]">
                 <div class="text-[11px] text-slate-400">예상 선행 PER</div>
                 <div id="sim-pe-out" class="text-sm font-bold text-amber-300 tabular-nums mt-0.5">23.18x</div>
               </div>
@@ -425,7 +466,7 @@
         </div>
 
         <!-- Master Comparison Table -->
-        <div class="mt-5 pt-4 border-t border-slate-800/80">
+        <div class="mt-5 pt-4 border-t border-white/[0.06]">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-semibold text-slate-200">핵심 지표 요약표 (열 제목 클릭으로 정렬)</h3>
             <span id="table-session-note" class="text-[11px] text-slate-400">정규장 종가 기준</span>
@@ -503,12 +544,12 @@
       </div>
 
       <!-- Implied EPS Cards for QQQ, SOXX, SPY -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-800/80 tabular-nums" id="implied-eps-cards"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-white/[0.06] tabular-nums" id="implied-eps-cards"></div>
 
     </section>
 
     <!-- Footer with Verified Sources -->
-    <footer class="border-t border-slate-800/80 pt-4 pb-8 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <footer class="border-t border-white/[0.06] pt-4 pb-8 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         기준 데이터: 2026-11-25 미국 정규장·애프터마켓 종가 및 최신 공시 지표. 실시간 시세 자동 연동은 우측 상단 <strong class="text-slate-300">API · 수동 입력</strong>에서 Finnhub 무료 API 키를 등록해 사용할 수 있습니다.
       </div>
@@ -528,55 +569,82 @@
     </div><!-- /#view-market -->
 
     <!-- Portfolio View (Domino-style Manual Ticker & Qty Tracker) -->
-    <section id="view-portfolio" class="hidden space-y-5">
-      <!-- Top Header & FX / Backup Bar -->
-      <div class="glass-card rounded-2xl p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">내 포트폴리오 (QQQ · QLD · TQQQ · SOXX · SOXL · USD)</h2>
-            <p class="text-xs text-slate-400 mt-0.5">입력한 종목·수량·평단가는 내 스마트폰/PC 브라우저에만 저장되며 외부로 전송되지 않습니다.</p>
+    <section id="view-portfolio" class="hidden space-y-4">
+      <!-- Domino-Style Borderless Hero Total Asset Block -->
+      <div class="px-1 sm:px-2 pt-1 pb-2">
+        <!-- Top Row: Title + Compact Currency & FX Pill -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#4ee378]/15 text-[#4ee378]">
+              <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+            </span>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight text-white">총 자산</h2>
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-400 shrink-0">로컬 전용</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
-              <button id="btn-pf-disp-krw" type="button" class="px-2.5 py-1 rounded-md font-semibold transition bg-sky-500/20 text-sky-300">원화 (₩)</button>
-              <button id="btn-pf-disp-usd" type="button" class="px-2.5 py-1 rounded-md font-semibold transition text-slate-400 hover:text-slate-200">달러 ($)</button>
+          <div class="flex items-center gap-1.5 text-xs shrink-0">
+            <div class="inline-flex rounded-full bg-[#1b1e23] p-0.5 border border-white/[0.06]">
+              <button id="btn-pf-disp-krw" type="button" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition bg-[#2a2e36] text-white">₩</button>
+              <button id="btn-pf-disp-usd" type="button" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition text-zinc-400 hover:text-zinc-200">$</button>
             </div>
-            <div class="flex items-center gap-1.5 rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5">
-              <span class="text-slate-400">USD/KRW</span>
-              <input id="pf-fx-input" type="number" step="0.01" class="w-20 bg-transparent text-right font-bold text-sky-300 focus:outline-none tabular-nums" value="1327.78" aria-label="원달러 환율" />
-              <span class="text-slate-400">원</span>
+            <div class="flex items-center gap-1 rounded-full bg-[#1b1e23] border border-white/[0.06] px-2.5 py-0.5">
+              <input id="pf-fx-input" type="number" step="0.01" class="w-14 sm:w-16 bg-transparent text-right text-[11px] font-bold text-zinc-200 focus:outline-none tabular-nums" value="1327.78" aria-label="원달러 환율" />
+              <span class="text-[10px] text-zinc-500">원</span>
             </div>
-            <button id="btn-pf-export" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">백업</button>
-            <button id="btn-pf-import" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">복원</button>
           </div>
         </div>
 
-        <!-- 4 Summary KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
-            <div class="text-[11px] text-slate-400">총 평가금액</div>
-            <div id="pf-total-usd" class="text-lg sm:text-xl font-extrabold text-white mt-1">$0.00</div>
-            <div id="pf-total-krw" class="text-xs text-sky-300 mt-0.5">₩0</div>
+        <!-- Hero Total Value (Borderless, Massive Crisp Typography) -->
+        <div class="tabular-nums mb-5">
+          <div id="pf-total-usd" class="text-[32px] sm:text-4xl font-extrabold tracking-tight text-white leading-none">$0.00</div>
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-2.5 text-sm">
+            <span id="pf-total-pnl" class="font-bold text-zinc-300">-</span>
+            <span id="pf-total-pct" class="text-xs font-medium text-zinc-400">평단가 입력 시 계산</span>
+            <span class="text-xs text-zinc-500">총 수익</span>
           </div>
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
-            <div class="text-[11px] text-slate-400">일일 손익 (전일 종가 대비)</div>
-            <div id="pf-day-pnl" class="text-lg sm:text-xl font-extrabold text-slate-300 mt-1">$0.00</div>
-            <div id="pf-day-pct" class="text-xs text-slate-400 mt-0.5">0.00%</div>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 text-xs text-zinc-400">
+            <span class="text-zinc-500">오늘</span>
+            <span id="pf-day-pnl" class="font-semibold text-zinc-300">$0.00</span>
+            <span id="pf-day-pct" class="text-zinc-400">(0.00%)</span>
+            <span class="text-zinc-700">·</span>
+            <span id="pf-total-krw" class="text-zinc-400">₩0</span>
           </div>
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
-            <div class="text-[11px] text-slate-400">총 평가손익 (평단가 입력 기준)</div>
-            <div id="pf-total-pnl" class="text-lg sm:text-xl font-extrabold text-slate-300 mt-1">-</div>
-            <div id="pf-total-pct" class="text-xs text-slate-400 mt-0.5">평단가 입력 시 계산</div>
+        </div>
+
+        <!-- Domino-Style 5-Icon Minimalist Action Bar -->
+        <div class="grid grid-cols-5 gap-1 py-3 border-y border-white/[0.06] text-center">
+          <button type="button" onclick="const d=document.getElementById('pf-input-drawer'); if(d){d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});}" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-white/[0.04] transition">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-zinc-300"></i>
+            <span class="text-[11px] font-medium text-zinc-400">입력</span>
+          </button>
+          <button type="button" onclick="document.getElementById('pf-trend-section')?.scrollIntoView({behavior:'smooth',block:'start'})" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-white/[0.04] transition">
+            <i data-lucide="trending-up" class="w-4 h-4 text-zinc-300"></i>
+            <span class="text-[11px] font-medium text-zinc-400">추이</span>
+          </button>
+          <button type="button" onclick="document.getElementById('pf-weight-section')?.scrollIntoView({behavior:'smooth',block:'start'})" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-white/[0.04] transition">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-zinc-300"></i>
+            <span class="text-[11px] font-medium text-zinc-400">비중</span>
+          </button>
+          <button id="btn-pf-export" type="button" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-white/[0.04] transition">
+            <i data-lucide="download" class="w-4 h-4 text-zinc-300"></i>
+            <span class="text-[11px] font-medium text-zinc-400">백업</span>
+          </button>
+          <button id="btn-pf-import" type="button" class="flex flex-col items-center justify-center gap-1.5 py-1 rounded-xl hover:bg-white/[0.04] transition">
+            <i data-lucide="upload" class="w-4 h-4 text-zinc-300"></i>
+            <span class="text-[11px] font-medium text-zinc-400">복원</span>
+          </button>
+        </div>
+
+        <!-- Subtle Leverage & Asset Allocation Pill Strip -->
+        <div class="mt-3.5 rounded-2xl bg-[#16181c] border border-white/[0.05] px-4 py-3 flex items-center justify-between gap-3 tabular-nums">
+          <div>
+            <div class="text-[10px] font-medium text-zinc-500">자산 · 레버리지 구성</div>
+            <div id="pf-lev-summary" class="text-xs sm:text-sm font-bold text-zinc-100 mt-0.5">보유 없음</div>
           </div>
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
-            <div class="text-[11px] text-slate-400">레버리지 구성</div>
-            <div id="pf-lev-summary" class="text-sm sm:text-base font-bold text-slate-200 mt-1.5">보유 없음</div>
-            <div id="pf-theme-summary" class="text-[11px] text-slate-400 mt-0.5">나스닥 0% · 반도체 0%</div>
-      </div>
-      </div>
+          <div id="pf-theme-summary" class="text-[11px] text-zinc-400 text-right">나스닥 0% · 반도체 0%</div>
+        </div>
 
         <!-- Inline Backup / Restore Box (hidden by default) -->
-        <div id="pf-backup-panel" class="hidden mt-3 pt-3 border-t border-slate-800/80 space-y-2">
+        <div id="pf-backup-panel" class="hidden mt-3 pt-3 border-t border-white/[0.06] space-y-2">
           <div class="flex items-center justify-between text-xs text-slate-300">
             <span>백업 코드 (복사해서 보관하거나 붙여넣기 후 복원 적용)</span>
             <button id="btn-pf-backup-close" type="button" class="text-slate-400 hover:text-white">닫기</button>
@@ -589,7 +657,7 @@
       </div>
 
       <!-- Collapsible Add / Update Holding & Cash Drawer -->
-      <details id="pf-input-drawer" class="group glass-card rounded-2xl">
+      <details id="pf-input-drawer" class="scroll-mt-20 group glass-card rounded-2xl">
         <summary class="list-none cursor-pointer px-5 py-3.5 flex items-center justify-between gap-2 select-none">
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center font-bold text-sm">+</span>
@@ -626,7 +694,7 @@
         <p class="text-[11px] text-slate-500 mt-2.5">※ 같은 종목을 다시 저장하면 기존 수량·평단가가 새 입력값으로 업데이트됩니다. <strong>USD</strong>는 미국 달러 현금이 아니라 ProShares 반도체 2배 ETF 티커입니다.</p>
 
         <!-- Cash Input Bar -->
-        <div class="mt-4 pt-4 border-t border-slate-800/80">
+        <div class="mt-4 pt-4 border-t border-white/[0.06]">
           <div class="flex items-center justify-between gap-2 mb-2">
             <h4 class="text-xs font-bold text-slate-200">보유 현금 입력 (현금 비중 계산용)</h4>
             <span id="pf-cash-total-label" class="text-[11px] text-slate-400 tabular-nums">현금 합계: ₩0 ($0.00)</span>
@@ -652,13 +720,13 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-8 glass-card rounded-2xl p-5">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-bold text-white">보유 종목 현황</h3>
+            <h3 class="text-base font-bold tracking-tight text-white">투자</h3>
             <span id="pf-quote-date" class="text-[11px] text-slate-400">기준: 2026-11-27 종가</span>
           </div>
-          <div id="pf-holdings-list" class="space-y-2.5 tabular-nums"></div>
+          <div id="pf-holdings-list" class="tabular-nums"></div>
         </div>
 
-        <div class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between">
+        <div id="pf-weight-section" class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between scroll-mt-20">
           <div>
             <h3 class="text-sm font-bold text-white mb-1">종목별 자산 비중</h3>
             <p class="text-xs text-slate-400 mb-3">평가금액($) 기준 포트폴리오 비율</p>
@@ -670,8 +738,45 @@
         </div>
       </div>
 
+      <!-- Sector Cash Allocation Card (Nasdaq vs Semiconductor vs Reserve) -->
+      <div id="pf-sector-cash-section" class="glass-card rounded-2xl p-4 sm:p-5 scroll-mt-20 tabular-nums">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div>
+            <h3 class="text-base font-bold tracking-tight text-white">섹터별 현금 배분</h3>
+            <p class="text-[11px] text-zinc-400 mt-0.5">보유 총 현금을 나스닥·반도체·예비 자금으로 분할 관리합니다</p>
+          </div>
+          <div class="flex items-center gap-1 text-[11px]">
+            <button type="button" onclick="setSectorCashSplit(50, 50)" class="px-2 py-1 rounded-lg bg-[#1e2127] hover:bg-[#2a2e36] border border-white/[0.06] text-zinc-300 transition">50:50</button>
+            <button type="button" onclick="setSectorCashSplit(60, 40)" class="px-2 py-1 rounded-lg bg-[#1e2127] hover:bg-[#2a2e36] border border-white/[0.06] text-zinc-300 transition">60:40</button>
+            <button type="button" onclick="setSectorCashSplit(40, 40)" class="px-2 py-1 rounded-lg bg-[#1e2127] hover:bg-[#2a2e36] border border-white/[0.06] text-zinc-300 transition">40:40:20</button>
+          </div>
+        </div>
+
+        <!-- Ratio Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <div class="sub-card rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-sky-300">나스닥 대기현금 비중</span>
+              <span id="pf-split-ndx-label" class="font-extrabold text-white">50%</span>
+            </div>
+            <input id="pf-cash-split-ndx" type="range" min="0" max="100" step="5" value="50" class="w-full cursor-pointer" aria-label="나스닥 현금 배분 비중" />
+          </div>
+          <div class="sub-card rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-violet-300">반도체 대기현금 비중</span>
+              <span id="pf-split-semi-label" class="font-extrabold text-white">50%</span>
+            </div>
+            <input id="pf-cash-split-semi" type="range" min="0" max="100" step="5" value="50" class="w-full cursor-pointer" aria-label="반도체 현금 배분 비중" />
+          </div>
+        </div>
+
+        <!-- Sector Allocation Cards -->
+        <div id="pf-sector-cash-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="pf-sector-cash-reserve" class="hidden mt-3 sub-card rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs"></div>
+      </div>
+
       <!-- Real Account Snapshot History Card (Daily / Weekly / Monthly / 1Y / 10Y) -->
-      <div class="glass-card rounded-2xl p-5">
+      <div id="pf-trend-section" class="glass-card rounded-2xl p-5 scroll-mt-20">
         <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
           <div>
             <h3 class="text-sm font-bold text-white">내 계좌 자산 기록 추이 (일 · 주 · 월 · 1년 · 10년)</h3>
@@ -727,7 +832,7 @@
         </div>
 
         <!-- Recent Snapshots List -->
-        <div class="mt-4 pt-3 border-t border-slate-800/80">
+        <div class="mt-4 pt-3 border-t border-white/[0.06]">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold text-slate-300">누적 기록 내역 (<span id="pf-snap-count">0</span>건)</span>
             <span class="text-[11px] text-slate-500">백업/복원 시 기록도 함께 저장됩니다</span>
@@ -1178,7 +1283,7 @@
                 <span>과매수 70</span>
               </div>
             </div>
-            <div class="pt-2.5 border-t border-slate-800/80 space-y-1">
+            <div class="pt-2.5 border-t border-white/[0.06] space-y-1">
               <div class="text-[11px] font-medium text-slate-200">${d.summary}</div>
               <div class="text-[10px] text-slate-400 leading-relaxed">${d.detail}</div>
             </div>
@@ -1455,6 +1560,21 @@
     }
 
     function renderEtfCards() {
+      const mobStrip = document.getElementById('mob-price-strip');
+      if (mobStrip) {
+        mobStrip.innerHTML = ['QQQ', 'SOXX', 'SPY'].map(t => {
+          const e = state.etfs[t];
+          const m = calcMetrics(e);
+          const dir = getDirectionClasses(m.dailyPct);
+          return `
+            <div class="px-1.5">
+              <div class="text-[10px] font-bold text-zinc-400 tracking-wide">${t}</div>
+              <div class="text-[13px] font-extrabold text-white mt-0.5">$${m.price.toFixed(2)}</div>
+              <div class="text-[10px] font-semibold ${dir.text}">${m.dailyPct >= 0 ? '+' : ''}${m.dailyPct.toFixed(2)}%</div>
+            </div>
+          `;
+        }).join('');
+      }
       const container = document.getElementById('etf-cards-container');
       const order = ['QQQ', 'SOXX', 'SPY'];
       container.innerHTML = order.map(ticker => {
@@ -1487,18 +1607,18 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3.5 border-t border-slate-800/80 tabular-nums">
-              <div class="rounded-xl bg-slate-900/90 border border-slate-800/90 px-3 py-2">
+            <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3.5 border-t border-white/[0.06] tabular-nums">
+              <div class="rounded-xl bg-slate-900/90 border border-white/[0.07] px-3 py-2">
                 <div class="text-[11px] text-slate-400">전고점 대비</div>
                 <div class="text-sm font-extrabold text-red-400 mt-0.5">${m.drawdownPct.toFixed(2)}%</div>
                 <div class="text-[10px] text-slate-500 mt-0.5">전고점 ${fmtUsd(etf.ath)}</div>
               </div>
-              <div class="rounded-xl bg-slate-900/90 border border-slate-800/90 px-3 py-2">
+              <div class="rounded-xl bg-slate-900/90 border border-white/[0.07] px-3 py-2">
                 <div class="text-[11px] text-slate-400">${etf.ticker === 'SOXX' ? '시장 PER (선행 미공개)' : '선행 PER (12M)'}</div>
                 <div class="text-sm font-extrabold text-amber-300 mt-0.5">${etf.forwardPE.toFixed(2)}x</div>
                 <div class="text-[10px] text-slate-500 mt-0.5">추정 ${m.impliedPE.toFixed(2)}x</div>
               </div>
-              <div class="rounded-xl bg-slate-900/90 border border-slate-800/90 px-3 py-2">
+              <div class="rounded-xl bg-slate-900/90 border border-white/[0.07] px-3 py-2">
                 <div class="text-[11px] text-slate-400">고점 회복 필요</div>
                 <div class="text-sm font-extrabold text-sky-300 mt-0.5">+${m.recoveryPct.toFixed(2)}%</div>
                 <div class="text-[10px] text-slate-500 mt-0.5">거래량 ${fmtVolume(etf.volume)}</div>
@@ -1911,61 +2031,63 @@
               : { cls: 'text-slate-400', lbl: '없음(0)' };
           const dFmt = fmtDiv(dailyDiv.status);
           const wFmt = fmtDiv(weeklyDiv.status);
+          const pivotSummary = [
+            dailyDiv.status !== 'none' && dailyDiv.pivots ? `일 ${dailyDiv.pivots}` : '',
+            weeklyDiv.status !== 'none' && weeklyDiv.pivots ? `주 ${weeklyDiv.pivots}` : ''
+          ].filter(Boolean).join(' · ') || '비교 구간 없음';
 
           return `
-            <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3.5 flex flex-col justify-between">
+            <div class="sub-card rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700/80 transition">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full" style="background:${etf.accent}"></span>
-                  <span class="text-sm font-extrabold text-white">${ticker}</span>
+                  <span class="text-base font-extrabold tracking-tight text-white">${ticker}</span>
                 </div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${badgeCls}">${signal}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeCls}">${signal}</span>
               </div>
 
-              <!-- 5-Segment Semi-Circular Strong Sell / Sell / Hold / Buy / Strong Buy Gauge -->
-              <div class="relative flex flex-col items-center my-1.5">
-                <svg viewBox="0 0 240 128" class="w-full max-w-[228px] h-auto overflow-visible" aria-label="${ticker} 5단계 기술적 매수 관망 매도 게이지">
-                  <!-- 1. Strong Sell (-90 to -56 deg) -->
-                  <path d="M 34 110 A 86 86 0 0 1 48.7 61.9" fill="none" stroke="#ef4444" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
-                  <!-- 2. Sell (-54 to -20 deg) -->
-                  <path d="M 50.4 59.5 A 86 86 0 0 1 90.6 29.2" fill="none" stroke="#f97316" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
-                  <!-- 3. Hold (-18 to +18 deg) -->
-                  <path d="M 93.4 28.2 A 86 86 0 0 1 146.6 28.2" fill="none" stroke="#eab308" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
-                  <!-- 4. Buy (+20 to +54 deg) -->
-                  <path d="M 149.4 29.2 A 86 86 0 0 1 189.6 59.5" fill="none" stroke="#84cc16" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
-                  <!-- 5. Strong Buy (+56 to +90 deg) -->
-                  <path d="M 191.3 61.9 A 86 86 0 0 1 206 110" fill="none" stroke="#10b981" stroke-width="15" stroke-linecap="butt" opacity="0.9" />
-                  <!-- 5-Zone Arc Labels -->
-                  <text x="20" y="123" fill="#f87171" font-size="9" font-weight="700" text-anchor="middle">적극매도</text>
-                  <text x="58" y="34" fill="#fb923c" font-size="9" font-weight="700" text-anchor="middle">매도</text>
-                  <text x="120" y="15" fill="#facc15" font-size="9.5" font-weight="700" text-anchor="middle">관망</text>
-                  <text x="182" y="34" fill="#a3e635" font-size="9" font-weight="700" text-anchor="middle">매수</text>
-                  <text x="220" y="123" fill="#34d399" font-size="9" font-weight="700" text-anchor="middle">적극매수</text>
-                  <!-- Needle -->
-                  <g transform="rotate(${needleAngle.toFixed(1)} 120 110)" style="transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);">
-                    <polygon points="116.5,110 123.5,110 120,34" fill="#f8fafc" />
-                    <circle cx="120" cy="110" r="6.5" fill="#0f172a" stroke="#f8fafc" stroke-width="2.5" />
+              <!-- 5-Segment Semi-Circular Gauge -->
+              <div class="relative flex flex-col items-center my-1">
+                <svg viewBox="0 0 240 124" class="w-full max-w-[186px] sm:max-w-[206px] h-auto overflow-visible" aria-label="${ticker} 5단계 기술적 판정 게이지">
+                  <path d="M 34 108 A 86 86 0 0 1 48.7 59.9" fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
+                  <path d="M 50.4 57.5 A 86 86 0 0 1 90.6 27.2" fill="none" stroke="#f97316" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
+                  <path d="M 93.4 26.2 A 86 86 0 0 1 146.6 26.2" fill="none" stroke="#eab308" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
+                  <path d="M 149.4 27.2 A 86 86 0 0 1 189.6 57.5" fill="none" stroke="#84cc16" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
+                  <path d="M 191.3 59.9 A 86 86 0 0 1 206 108" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
+                  <text x="20" y="121" fill="#f87171" font-size="9" font-weight="700" text-anchor="middle">적극매도</text>
+                  <text x="58" y="32" fill="#fb923c" font-size="9" font-weight="700" text-anchor="middle">매도</text>
+                  <text x="120" y="13" fill="#facc15" font-size="9.5" font-weight="700" text-anchor="middle">관망</text>
+                  <text x="182" y="32" fill="#a3e635" font-size="9" font-weight="700" text-anchor="middle">매수</text>
+                  <text x="220" y="121" fill="#34d399" font-size="9" font-weight="700" text-anchor="middle">적극매수</text>
+                  <g transform="rotate(${needleAngle.toFixed(1)} 120 108)" style="transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);">
+                    <polygon points="116.8,108 123.2,108 120,33" fill="#f8fafc" />
+                    <circle cx="120" cy="108" r="6" fill="#0b1120" stroke="#f8fafc" stroke-width="2.5" />
                   </g>
                 </svg>
                 <div class="-mt-2 text-center">
-                  <span class="text-lg font-extrabold tabular-nums ${scoreColor}">${total >= 0 ? '+' : ''}${total}점</span>
-                  <span class="text-[10px] text-slate-400 ml-1">(-8 ~ +8)</span>
+                  <span class="text-xl font-extrabold tabular-nums ${scoreColor}">${total >= 0 ? '+' : ''}${total}점</span>
                 </div>
               </div>
 
-              <div class="mt-1.5 pt-2 border-t border-slate-800/80 grid grid-cols-3 gap-1 text-[11px] text-slate-300">
-                <div>일봉: <strong class="${dFmt.cls}">${dFmt.lbl}</strong></div>
-                <div class="text-center">주봉: <strong class="${wFmt.cls}">${wFmt.lbl}</strong></div>
-                <div class="text-right">거래량: <strong class="text-sky-300">${volRatio.toFixed(2)}x</strong></div>
+              <!-- 3-Column Clean Metric Strip -->
+              <div class="grid grid-cols-3 divide-x divide-slate-800/80 rounded-xl bg-slate-900/75 border border-slate-800/70 py-2 text-center">
+                <div class="px-1">
+                  <div class="text-[10px] text-slate-500">일봉</div>
+                  <div class="text-[11px] font-bold mt-0.5 ${dFmt.cls}">${dFmt.lbl}</div>
+                </div>
+                <div class="px-1">
+                  <div class="text-[10px] text-slate-500">주봉</div>
+                  <div class="text-[11px] font-bold mt-0.5 ${wFmt.cls}">${wFmt.lbl}</div>
+                </div>
+                <div class="px-1">
+                  <div class="text-[10px] text-slate-500">거래량</div>
+                  <div class="text-[11px] font-bold text-sky-300 mt-0.5">${volRatio.toFixed(2)}x</div>
+                </div>
               </div>
-              <div class="mt-1.5 pt-1.5 border-t border-slate-800/50 flex items-center justify-between gap-2 text-[10px]">
-                <span class="text-slate-400 truncate">${
-                  [
-                    dailyDiv.status !== 'none' && dailyDiv.pivots ? `일(${dailyDiv.pivots})` : '',
-                    weeklyDiv.status !== 'none' && weeklyDiv.pivots ? `주(${weeklyDiv.pivots})` : ''
-                  ].filter(Boolean).join(' · ') || '다이버전스 비교 구간 없음'
-                }</span>
-                <a href="https://kr.tradingview.com/chart/?symbol=${ticker === 'SPY' ? 'AMEX:SPY' : 'NASDAQ:' + ticker}" target="_blank" rel="noopener noreferrer" class="shrink-0 font-semibold text-sky-400 hover:text-sky-300 transition">차트 대조 ↗</a>
+
+              <div class="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-slate-400 truncate">${pivotSummary}</span>
+                <a href="https://kr.tradingview.com/chart/?symbol=${ticker === 'SPY' ? 'AMEX:SPY' : 'NASDAQ:' + ticker}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-[11px] font-semibold text-sky-300 transition">차트 대조 ↗</a>
               </div>
             </div>
           `;
@@ -2302,6 +2424,7 @@
     const PF_CASH_KEY = 'us_market_pulse_cash_v1';
     const PF_DISP_KEY = 'us_market_pulse_disp_cur_v1';
     const PF_SNAP_KEY = 'us_market_pulse_snapshots_v1';
+    const PF_CASH_SPLIT_KEY = 'us_market_pulse_cash_split_v1';
     const PORTFOLIO_QUOTES = {
       QQQ:  { price: 658.15, prevClose: 650.99, name: 'Invesco QQQ Trust', leverage: 1, theme: '나스닥', color: '#38bdf8' },
       QLD:  { price: 73.35,  prevClose: 71.75,  name: 'ProShares Ultra QQQ', leverage: 2, theme: '나스닥', color: '#818cf8' },
@@ -2335,6 +2458,29 @@
     function savePortfolioItems(items) {
       safeSetStorage(PF_STORAGE_KEY, JSON.stringify(items));
     }
+
+    function loadCashSplit() {
+      try {
+        const raw = safeGetStorage(PF_CASH_SPLIT_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          const ndx = Math.max(0, Math.min(100, Number(p.ndx)));
+          const semi = Math.max(0, Math.min(100 - ndx, Number(p.semi)));
+          if (Number.isFinite(ndx) && Number.isFinite(semi)) return { ndx, semi };
+        }
+      } catch (_) {}
+      return { ndx: 50, semi: 50 };
+    }
+    function saveCashSplit(ndx, semi) {
+      const cleanNdx = Math.max(0, Math.min(100, Math.round(Number(ndx) || 0)));
+      const cleanSemi = Math.max(0, Math.min(100 - cleanNdx, Math.round(Number(semi) || 0)));
+      safeSetStorage(PF_CASH_SPLIT_KEY, JSON.stringify({ ndx: cleanNdx, semi: cleanSemi }));
+      return { ndx: cleanNdx, semi: cleanSemi };
+    }
+    window.setSectorCashSplit = function(ndx, semi) {
+      saveCashSplit(ndx, semi);
+      renderPortfolio(false);
+    };
 
     function loadCash() {
       try {
@@ -2635,55 +2781,139 @@
           const dTone = row.dayDiffUsd >= 0 ? getDirectionClasses(1).text : getDirectionClasses(-1).text;
           const pTone = row.pnlUsd >= 0 ? getDirectionClasses(1).text : getDirectionClasses(-1).text;
           const mainVal = isKrw ? fmtKrw(row.valUsd * pfFxRate) : fmtUsd(row.valUsd);
-          const subVal = isKrw ? fmtUsd(row.valUsd) : fmtKrw(row.valUsd * pfFxRate);
-          const pnlText = row.hasAvg
-            ? (isKrw
-                ? `평단 $${row.avgPrice.toFixed(2)} · ${fmtSignedKrw(row.pnlUsd * pfFxRate)} (${row.pnlPct >= 0 ? '+' : ''}${row.pnlPct.toFixed(2)}%)`
-                : `평단 $${row.avgPrice.toFixed(2)} · ${fmtSignedUsd(row.pnlUsd)} (${row.pnlPct >= 0 ? '+' : ''}${row.pnlPct.toFixed(2)}%)`)
-            : '평단가 미입력';
+          const pnlShort = row.hasAvg
+            ? `${row.pnlPct >= 0 ? '+' : ''}${row.pnlPct.toFixed(2)}%`
+            : `${row.dayPct >= 0 ? '+' : ''}${row.dayPct.toFixed(2)}%`;
+          const subLeft = row.hasAvg
+            ? `$${row.avgPrice.toFixed(2)} · ${row.qty.toLocaleString('en-US', { maximumFractionDigits: 3 })}주`
+            : `$${row.q.price.toFixed(2)} · ${row.qty.toLocaleString('en-US', { maximumFractionDigits: 3 })}주`;
+          const badgeTxt = row.ticker.length <= 3 ? row.ticker : row.ticker.slice(0, 4);
           return `
-            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div class="min-w-[140px]">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full" style="background:${row.q.color}"></span>
-                  <span class="text-sm font-extrabold text-white">${row.ticker}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${row.q.leverage}x ${row.q.theme}</span>
-                  <span class="text-[11px] font-bold text-sky-300">${weight.toFixed(1)}%</span>
+            <div class="py-3 border-b border-white/[0.05] last:border-b-0 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-[10px] font-extrabold tracking-tight text-slate-950 shadow-sm" style="background:${row.q.color}">
+                  ${badgeTxt}
                 </div>
-                <div class="text-xs text-slate-400 mt-1">
-                  ${row.qty.toLocaleString('en-US', { maximumFractionDigits: 4 })}주 · 현재가 $${row.q.price.toFixed(2)}
-                  <span class="${dTone} ml-1">(${row.dayPct >= 0 ? '+' : ''}${row.dayPct.toFixed(2)}%)</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[15px] font-bold text-white tracking-tight">${row.ticker}</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-zinc-400">${weight.toFixed(1)}%</span>
+                  </div>
+                  <div class="text-xs text-zinc-500 mt-0.5 truncate">${subLeft}</div>
                 </div>
               </div>
-              <div class="text-right ml-auto">
-                <div class="text-sm font-bold text-white">${mainVal} <span class="text-xs font-normal text-slate-400">(${subVal})</span></div>
-                <div class="text-xs mt-0.5 ${row.hasAvg ? pTone : 'text-slate-500'}">${pnlText}</div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="editPortfolioItem('${row.ticker}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 border border-slate-700">수정</button>
-                <button type="button" onclick="deletePortfolioItem('${row.ticker}')" class="px-2 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-[11px] text-red-300 border border-red-500/30">삭제</button>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="text-right">
+                  <div class="text-[15px] font-bold text-white tracking-tight">${mainVal}</div>
+                  <div class="text-xs font-semibold mt-0.5 ${row.hasAvg ? pTone : dTone}">${pnlShort}</div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="editPortfolioItem('${row.ticker}')" aria-label="${row.ticker} 수정" class="w-8 h-8 rounded-full bg-white/[0.06] active:bg-white/[0.14] flex items-center justify-center text-xs text-zinc-300 transition">✎</button>
+                  <button type="button" onclick="deletePortfolioItem('${row.ticker}')" aria-label="${row.ticker} 삭제" class="w-8 h-8 rounded-full bg-red-500/10 active:bg-red-500/25 flex items-center justify-center text-sm text-red-400 transition">×</button>
+                </div>
               </div>
             </div>
           `;
         }).join('');
 
         const cashHtml = cashUsd > 0 ? `
-          <div class="rounded-xl bg-slate-900/75 border border-slate-700/80 p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-[140px]">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full" style="background:#94a3b8"></span>
-                <span class="text-sm font-extrabold text-slate-100">현금 (CASH)</span>
-                <span class="text-[11px] font-bold text-sky-300">${((cashUsd / grandTotalUsd) * 100).toFixed(1)}%</span>
+          <div class="py-3 border-t border-white/[0.05] flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-zinc-700/80 flex items-center justify-center shrink-0 text-sm font-extrabold text-zinc-200">₩</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[15px] font-bold text-zinc-100 tracking-tight">현금</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-zinc-400">${((cashUsd / grandTotalUsd) * 100).toFixed(1)}%</span>
+                </div>
+                <div class="text-xs text-zinc-500 mt-0.5 truncate">${fmtKrw(cash.krw)} · ${fmtUsd(cash.usd)}</div>
               </div>
-              <div class="text-xs text-slate-400 mt-1">원화 ${fmtKrw(cash.krw)} · 달러 ${fmtUsd(cash.usd)}</div>
             </div>
-            <div class="text-right ml-auto">
-              <div class="text-sm font-bold text-white">${isKrw ? fmtKrw(cashKrw) : fmtUsd(cashUsd)} <span class="text-xs font-normal text-slate-400">(${isKrw ? fmtUsd(cashUsd) : fmtKrw(cashKrw)})</span></div>
-              <div class="text-xs text-slate-500 mt-0.5">현금성 자산 (변동 없음)</div>
+            <div class="text-right shrink-0">
+              <div class="text-[15px] font-bold text-zinc-100 tracking-tight">${isKrw ? fmtKrw(cashKrw) : fmtUsd(cashUsd)}</div>
+              <div class="text-xs text-zinc-500 mt-0.5">${isKrw ? fmtUsd(cashUsd) : fmtKrw(cashKrw)}</div>
             </div>
           </div>
         ` : '';
         listEl.innerHTML = stockHtml + cashHtml;
+      }
+
+      // Render Sector Cash Allocation (Nasdaq vs Semiconductor vs Reserve)
+      const split = loadCashSplit();
+      const reservePct = Math.max(0, 100 - split.ndx - split.semi);
+      const ndxSlider = document.getElementById('pf-cash-split-ndx');
+      const semiSlider = document.getElementById('pf-cash-split-semi');
+      const ndxLbl = document.getElementById('pf-split-ndx-label');
+      const semiLbl = document.getElementById('pf-split-semi-label');
+      if (ndxSlider) ndxSlider.value = split.ndx;
+      if (semiSlider) semiSlider.value = split.semi;
+      if (ndxLbl) ndxLbl.textContent = `${split.ndx}%`;
+      if (semiLbl) semiLbl.textContent = `${split.semi}%`;
+
+      const ndxStockUsd = enriched.filter(r => r.q.theme === '나스닥').reduce((s, r) => s + r.valUsd, 0);
+      const semiStockUsd = enriched.filter(r => r.q.theme === '반도체').reduce((s, r) => s + r.valUsd, 0);
+      const ndxCashUsd = cashUsd * (split.ndx / 100);
+      const semiCashUsd = cashUsd * (split.semi / 100);
+      const resCashUsd = cashUsd * (reservePct / 100);
+
+      const fmtVal = (usdVal) => isKrw ? fmtKrw(usdVal * pfFxRate) : fmtUsd(usdVal);
+      const fmtSub = (usdVal) => isKrw ? fmtUsd(usdVal) : fmtKrw(usdVal * pfFxRate);
+
+      const sectorCardsEl = document.getElementById('pf-sector-cash-cards');
+      if (sectorCardsEl) {
+        const sectors = [
+          { name: '나스닥', sub: 'QQQ · QLD · TQQQ', color: '#38bdf8', badgeCls: 'text-sky-300 bg-sky-500/15', barCls: 'bg-sky-400', stockUsd: ndxStockUsd, allocCashUsd: ndxCashUsd, cashPctOfTotal: split.ndx },
+          { name: '반도체', sub: 'SOXX · USD · SOXL', color: '#a78bfa', badgeCls: 'text-violet-300 bg-violet-500/15', barCls: 'bg-violet-400', stockUsd: semiStockUsd, allocCashUsd: semiCashUsd, cashPctOfTotal: split.semi }
+        ];
+        sectorCardsEl.innerHTML = sectors.map(sec => {
+          const secTotal = sec.stockUsd + sec.allocCashUsd;
+          const stockShare = secTotal > 0 ? (sec.stockUsd / secTotal) * 100 : 0;
+          const cashShare = secTotal > 0 ? (sec.allocCashUsd / secTotal) * 100 : 0;
+          return `
+            <div class="sub-card rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${sec.color}"></span>
+                  <span class="text-sm font-bold text-white">${sec.name}</span>
+                  <span class="text-[10px] text-zinc-500">${sec.sub}</span>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sec.badgeCls}">현금 ${sec.cashPctOfTotal}% 배정</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="rounded-lg bg-[#16181c] px-2.5 py-2">
+                  <div class="text-[10px] text-zinc-500">보유 주식 (${stockShare.toFixed(0)}%)</div>
+                  <div class="font-bold text-white mt-0.5">${fmtVal(sec.stockUsd)}</div>
+                </div>
+                <div class="rounded-lg bg-[#16181c] px-2.5 py-2">
+                  <div class="text-[10px] text-zinc-500">대기 현금 (${cashShare.toFixed(0)}%)</div>
+                  <div class="font-bold text-[#4ee378] mt-0.5">${fmtVal(sec.allocCashUsd)}</div>
+                </div>
+              </div>
+              <div>
+                <div class="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden flex">
+                  <div class="h-full ${sec.barCls}" style="width:${stockShare.toFixed(1)}%"></div>
+                  <div class="h-full bg-[#4ee378]/75" style="width:${cashShare.toFixed(1)}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-zinc-400 mt-1.5">
+                  <span>섹터 총 배정: <strong class="text-zinc-200">${fmtVal(secTotal)}</strong></span>
+                  <span class="text-zinc-500">${fmtSub(sec.allocCashUsd)} 대기</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const reserveEl = document.getElementById('pf-sector-cash-reserve');
+      if (reserveEl) {
+        if (reservePct > 0) {
+          reserveEl.classList.remove('hidden');
+          reserveEl.innerHTML = `
+            <span class="text-zinc-400">자유 예비 현금 <strong class="text-zinc-200">(${reservePct}%)</strong></span>
+            <span class="font-bold text-[#4ee378]">${fmtVal(resCashUsd)} <span class="text-[11px] font-normal text-zinc-500">(${fmtSub(resCashUsd)})</span></span>
+          `;
+        } else {
+          reserveEl.classList.add('hidden');
+        }
       }
 
       // Doughnut Weight Chart
@@ -2758,7 +2988,7 @@
             const amt = pfTrendCurrency === 'KRW' ? fmtKrw(s.totalKrw) : fmtUsd(s.totalUsd);
             const sub = pfTrendCurrency === 'KRW' ? fmtUsd(s.totalUsd) : fmtKrw(s.totalKrw);
             return `
-              <div class="flex items-center justify-between rounded-lg bg-slate-900/70 border border-slate-800/80 px-3 py-1.5">
+              <div class="flex items-center justify-between rounded-lg bg-slate-900/70 border border-white/[0.06] px-3 py-1.5">
                 <div class="flex items-center gap-2">
                   <span class="text-slate-300 font-semibold">${s.date}</span>
                   ${s.manual ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">수동</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">자동</span>'}
@@ -2948,8 +3178,23 @@
         showToast(`${dt} 과거 계좌 기록이 추가되었습니다.`, 'success');
       });
 
+      document.getElementById('pf-cash-split-ndx')?.addEventListener('input', (e) => {
+        const cur = loadCashSplit();
+        const ndx = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        const semi = Math.min(cur.semi, 100 - ndx);
+        saveCashSplit(ndx, semi);
+        renderPortfolio(false);
+      });
+      document.getElementById('pf-cash-split-semi')?.addEventListener('input', (e) => {
+        const cur = loadCashSplit();
+        const semi = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        const ndx = Math.min(cur.ndx, 100 - semi);
+        saveCashSplit(ndx, semi);
+        renderPortfolio(false);
+      });
+
       document.getElementById('btn-pf-export')?.addEventListener('click', () => {
-        const payload = JSON.stringify({ items: loadPortfolioItems(), cash: loadCash(), fx: pfFxRate, snapshots: loadSnapshots() });
+        const payload = JSON.stringify({ items: loadPortfolioItems(), cash: loadCash(), fx: pfFxRate, snapshots: loadSnapshots(), cashSplit: loadCashSplit() });
         const panel = document.getElementById('pf-backup-panel');
         const input = document.getElementById('pf-backup-text');
         if (panel && input) {
@@ -2984,6 +3229,7 @@
           if (Array.isArray(parsed.items)) {
             savePortfolioItems(parsed.items);
             if (parsed.cash) saveCash({ krw: Number(parsed.cash.krw) || 0, usd: Number(parsed.cash.usd) || 0 });
+            if (parsed.cashSplit) saveCashSplit(parsed.cashSplit.ndx, parsed.cashSplit.semi);
             if (Array.isArray(parsed.snapshots)) saveSnapshots(parsed.snapshots);
             if (Number.isFinite(Number(parsed.fx)) && Number(parsed.fx) > 0) {
               pfFxRate = Number(parsed.fx);
@@ -3053,7 +3299,7 @@
 
         if (d.asOfDate) {
           state.asOfDate = d.asOfDate;
-          document.getElementById('feed-status-text').textContent = `자동 업데이트 (${d.asOfDate} 종가)`;
+          document.getElementById('feed-status-text').textContent = `${d.asOfDate.slice(5).replace('-', '/')} 종가`;
         }
         if (d.fg && Number.isFinite(Number(d.fg.score))) {
           state.fg.score = Number(d.fg.score);
@@ -3136,18 +3382,18 @@
     }
   </script>
 
-  <!-- Mobile Bottom App Tab Bar -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-800/90 bg-[#070b14]/95 backdrop-blur-md">
-    <div class="grid grid-cols-3 h-14 text-[11px] font-semibold">
-      <button id="mob-nav-market" type="button" class="flex flex-col items-center justify-center gap-0.5 text-sky-400">
+  <!-- Mobile Bottom App Tab Bar (Native Safe-Area + Thumb Ergonomics) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/[0.07] bg-[#0e0f11]/95 backdrop-blur-xl" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-15 py-1.5 px-2 gap-1 text-[11px] font-semibold">
+      <button id="mob-nav-market" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-[#4ee378] transition">
         <i data-lucide="gauge" class="w-5 h-5"></i>
-        <span>시장 분석</span>
+        <span>시장</span>
       </button>
-      <button id="mob-nav-portfolio" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-400">
+      <button id="mob-nav-portfolio" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-zinc-500 transition">
         <i data-lucide="pie-chart" class="w-5 h-5"></i>
-        <span>내 포트폴리오</span>
+        <span>자산</span>
       </button>
-      <button id="mob-nav-settings" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-400">
+      <button id="mob-nav-settings" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-zinc-500 transition">
         <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
         <span>설정</span>
       </button>
