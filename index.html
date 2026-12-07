@@ -738,76 +738,44 @@
         </div>
       </div>
 
-      <!-- Sector Cash Allocation Card (Nasdaq vs Semiconductor vs Reserve — % or Direct Amount) -->
+      <!-- Per-Ticker Shannon's Demon Rebalancing & Cash Allocation Card -->
       <div id="pf-sector-cash-section" class="glass-card rounded-2xl p-4 sm:p-5 scroll-mt-20 tabular-nums">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-base font-bold tracking-tight text-white">섹터별 현금 배분</h3>
-            <p class="text-[11px] text-zinc-400 mt-0.5">나스닥 · 반도체 · 예비 현금을 비율(%) 또는 금액으로 직접 설정</p>
+            <h3 class="text-base font-bold tracking-tight text-white">품목별 섀넌 비중 · 투자금 관리</h3>
+            <p class="text-[11px] text-zinc-400 mt-0.5">종목별 배정 투자금을 넣으면 주식·현금 비중과 리밸런싱 금액을 자동 계산</p>
           </div>
           <div class="inline-flex rounded-full bg-[#1e2127] p-0.5 border border-white/[0.06] text-[11px]">
-            <button id="btn-split-mode-pct" type="button" onclick="setSectorCashMode('pct')" class="px-2.5 py-0.5 rounded-full font-semibold transition bg-[#2a2e36] text-white">비율 (%)</button>
-            <button id="btn-split-mode-amt" type="button" onclick="setSectorCashMode('amt')" class="px-2.5 py-0.5 rounded-full font-semibold transition text-zinc-400 hover:text-zinc-200">직접 금액</button>
+            <button id="btn-shannon-mode-total" type="button" onclick="setShannonMode('total')" class="px-2.5 py-0.5 rounded-full font-semibold transition bg-[#2a2e36] text-white">총 투자금</button>
+            <button id="btn-shannon-mode-cash" type="button" onclick="setShannonMode('cash')" class="px-2.5 py-0.5 rounded-full font-semibold transition text-zinc-400 hover:text-zinc-200">대기 현금</button>
           </div>
         </div>
 
-        <!-- Mode A: Percentage Sliders (나스닥 / 반도체 / 예비 현금 3-way) -->
-        <div id="pf-split-pct-panel" class="space-y-2.5 mb-4">
-          <div class="flex items-center justify-between gap-2 text-[11px]">
-            <span class="text-zinc-400">빠른 배분</span>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="setSectorCashSplit(50, 50, 0)" class="px-2 py-0.5 rounded-lg bg-[#1e2127] active:bg-[#2a2e36] border border-white/[0.06] text-zinc-300">50:50:0</button>
-              <button type="button" onclick="setSectorCashSplit(40, 40, 20)" class="px-2 py-0.5 rounded-lg bg-[#1e2127] active:bg-[#2a2e36] border border-white/[0.06] text-zinc-300">40:40:20</button>
-              <button type="button" onclick="setSectorCashSplit(30, 30, 40)" class="px-2 py-0.5 rounded-lg bg-[#1e2127] active:bg-[#2a2e36] border border-white/[0.06] text-zinc-300">30:30:40</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="sub-card rounded-xl px-3 py-2.5">
-              <div class="flex items-center justify-between text-xs mb-1.5">
-                <span class="font-semibold text-sky-300">나스닥</span>
-                <span id="pf-split-ndx-label" class="font-extrabold text-white">50%</span>
-              </div>
-              <input id="pf-cash-split-ndx" type="range" min="0" max="100" step="5" value="50" class="w-full cursor-pointer" aria-label="나스닥 현금 배분 비중" />
-            </div>
-            <div class="sub-card rounded-xl px-3 py-2.5">
-              <div class="flex items-center justify-between text-xs mb-1.5">
-                <span class="font-semibold text-violet-300">반도체</span>
-                <span id="pf-split-semi-label" class="font-extrabold text-white">50%</span>
-              </div>
-              <input id="pf-cash-split-semi" type="range" min="0" max="100" step="5" value="50" class="w-full cursor-pointer" aria-label="반도체 현금 배분 비중" />
-            </div>
-            <div class="sub-card rounded-xl px-3 py-2.5">
-              <div class="flex items-center justify-between text-xs mb-1.5">
-                <span class="font-semibold text-[#4ee378]">예비 현금</span>
-                <span id="pf-split-res-label" class="font-extrabold text-white">0%</span>
-              </div>
-              <input id="pf-cash-split-res" type="range" min="0" max="100" step="5" value="0" class="w-full cursor-pointer" aria-label="예비 현금 배분 비중" />
-            </div>
+        <!-- Target Stock:Cash Ratio Presets (Shannon 50:50 default) -->
+        <div class="flex items-center justify-between gap-2 mb-3.5 text-[11px]">
+          <span class="text-zinc-400">목표 주식:현금</span>
+          <div class="flex items-center gap-1">
+            <button type="button" data-sh-ratio="50" onclick="setShannonRatio(50)" class="sh-ratio-btn px-2 py-0.5 rounded-lg bg-[#2a2e36] border border-white/[0.1] text-white font-semibold">50:50</button>
+            <button type="button" data-sh-ratio="60" onclick="setShannonRatio(60)" class="sh-ratio-btn px-2 py-0.5 rounded-lg bg-[#1e2127] border border-white/[0.06] text-zinc-400">60:40</button>
+            <button type="button" data-sh-ratio="70" onclick="setShannonRatio(70)" class="sh-ratio-btn px-2 py-0.5 rounded-lg bg-[#1e2127] border border-white/[0.06] text-zinc-400">70:30</button>
+            <button type="button" data-sh-ratio="40" onclick="setShannonRatio(40)" class="sh-ratio-btn px-2 py-0.5 rounded-lg bg-[#1e2127] border border-white/[0.06] text-zinc-400">40:60</button>
           </div>
         </div>
 
-        <!-- Mode B: Direct Amount Inputs (나스닥 / 반도체 / 예비 현금 직접 금액 입력) -->
-        <div id="pf-split-amt-panel" class="hidden space-y-2.5 mb-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="sub-card rounded-xl px-3 py-2.5">
-              <label for="pf-cash-amt-ndx" class="block text-[11px] font-semibold text-sky-300 mb-1">나스닥 배정 현금 (<span class="pf-split-unit">₩</span>)</label>
-              <input id="pf-cash-amt-ndx" type="number" min="0" step="any" placeholder="0" class="w-full bg-[#16181c] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-sky-400" />
-            </div>
-            <div class="sub-card rounded-xl px-3 py-2.5">
-              <label for="pf-cash-amt-semi" class="block text-[11px] font-semibold text-violet-300 mb-1">반도체 배정 현금 (<span class="pf-split-unit">₩</span>)</label>
-              <input id="pf-cash-amt-semi" type="number" min="0" step="any" placeholder="0" class="w-full bg-[#16181c] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-violet-400" />
-            </div>
-            <div class="sub-card rounded-xl px-3 py-2.5">
-              <label for="pf-cash-amt-res" class="block text-[11px] font-semibold text-[#4ee378] mb-1">자유 예비 현금 (<span class="pf-split-unit">₩</span>)</label>
-              <input id="pf-cash-amt-res" type="number" min="0" step="any" placeholder="0" class="w-full bg-[#16181c] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-[#4ee378]" />
-            </div>
+        <!-- Per-Ticker Budget / Cash Input Grid (6 ETFs) -->
+        <details id="pf-shannon-input-drawer" class="sub-card rounded-xl mb-3.5 group" open>
+          <summary class="px-3.5 py-2.5 cursor-pointer select-none list-none flex items-center justify-between text-xs font-semibold text-zinc-200">
+            <span id="pf-shannon-input-title">품목별 총 투자금 입력 (<span class="pf-shannon-unit">₩</span>)</span>
+            <span class="text-[11px] text-zinc-400 group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div class="px-3 pb-3 pt-1 border-t border-white/[0.05] space-y-2.5">
+            <div id="pf-shannon-inputs" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <div id="pf-shannon-summary-bar" class="text-[11px] text-zinc-400 px-0.5"></div>
           </div>
-          <div id="pf-split-amt-status" class="text-[11px] text-zinc-400 px-1"></div>
-        </div>
+        </details>
 
-        <!-- Sector Allocation Cards -->
-        <div id="pf-sector-cash-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        <div id="pf-sector-cash-reserve" class="hidden mt-3 sub-card rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs"></div>
+        <!-- Per-Ticker Shannon Rebalancing Result Cards -->
+        <div id="pf-shannon-cards" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </div>
 
       <!-- Real Account Snapshot History Card (Daily / Weekly / Monthly / 1Y / 10Y) -->
@@ -2460,6 +2428,7 @@
     const PF_DISP_KEY = 'us_market_pulse_disp_cur_v1';
     const PF_SNAP_KEY = 'us_market_pulse_snapshots_v1';
     const PF_CASH_SPLIT_KEY = 'us_market_pulse_cash_split_v1';
+    const PF_SHANNON_KEY = 'us_market_pulse_shannon_v1';
     const PORTFOLIO_QUOTES = {
       QQQ:  { price: 658.15, prevClose: 650.99, name: 'Invesco QQQ Trust', leverage: 1, theme: '나스닥', color: '#38bdf8' },
       QLD:  { price: 73.35,  prevClose: 71.75,  name: 'ProShares Ultra QQQ', leverage: 2, theme: '나스닥', color: '#818cf8' },
@@ -2494,73 +2463,46 @@
       safeSetStorage(PF_STORAGE_KEY, JSON.stringify(items));
     }
 
-    function loadCashSplit() {
+    const SHANNON_TICKERS = ['QQQ', 'QLD', 'TQQQ', 'SOXX', 'USD', 'SOXL'];
+    function loadShannonConfig() {
       try {
-        const raw = safeGetStorage(PF_CASH_SPLIT_KEY);
+        const raw = safeGetStorage(PF_SHANNON_KEY);
         if (raw) {
           const p = JSON.parse(raw);
-          const mode = p.mode === 'amt' ? 'amt' : 'pct';
-          const ndx = Math.max(0, Math.min(100, Number(p.ndx)));
-          const semi = Math.max(0, Math.min(100 - ndx, Number(p.semi)));
-          const reserve = Math.max(0, 100 - ndx - semi);
-          return {
-            mode,
-            ndx: Number.isFinite(ndx) ? ndx : 50,
-            semi: Number.isFinite(semi) ? semi : 50,
-            reserve: Number.isFinite(reserve) ? reserve : 0,
-            ndxAmt: Math.max(0, Number(p.ndxAmt) || 0),
-            semiAmt: Math.max(0, Number(p.semiAmt) || 0),
-            resAmt: Math.max(0, Number(p.resAmt) || 0)
-          };
+          const mode = p.mode === 'cash' ? 'cash' : 'total';
+          const stockRatio = [40, 50, 60, 70].includes(Number(p.stockRatio)) ? Number(p.stockRatio) : 50;
+          const amounts = {};
+          SHANNON_TICKERS.forEach(t => {
+            amounts[t] = Math.max(0, Number(p.amounts && p.amounts[t]) || 0);
+          });
+          return { mode, stockRatio, amounts };
         }
       } catch (_) {}
-      return { mode: 'pct', ndx: 50, semi: 50, reserve: 0, ndxAmt: 0, semiAmt: 0, resAmt: 0 };
+      return { mode: 'total', stockRatio: 50, amounts: { QQQ: 0, QLD: 0, TQQQ: 0, SOXX: 0, USD: 0, SOXL: 0 } };
     }
-    function saveCashSplitObj(obj) {
-      const prev = loadCashSplit();
-      const merged = Object.assign({}, prev, obj);
-      const cleanNdx = Math.max(0, Math.min(100, Math.round(Number(merged.ndx) || 0)));
-      const cleanSemi = Math.max(0, Math.min(100 - cleanNdx, Math.round(Number(merged.semi) || 0)));
-      merged.ndx = cleanNdx;
-      merged.semi = cleanSemi;
-      merged.reserve = Math.max(0, 100 - cleanNdx - cleanSemi);
-      merged.ndxAmt = Math.max(0, Number(merged.ndxAmt) || 0);
-      merged.semiAmt = Math.max(0, Number(merged.semiAmt) || 0);
-      merged.resAmt = Math.max(0, Number(merged.resAmt) || 0);
-      safeSetStorage(PF_CASH_SPLIT_KEY, JSON.stringify(merged));
+    function saveShannonConfig(cfg) {
+      const prev = loadShannonConfig();
+      const merged = {
+        mode: cfg.mode === 'cash' ? 'cash' : (cfg.mode === 'total' ? 'total' : prev.mode),
+        stockRatio: [40, 50, 60, 70].includes(Number(cfg.stockRatio)) ? Number(cfg.stockRatio) : prev.stockRatio,
+        amounts: Object.assign({}, prev.amounts, cfg.amounts || {})
+      };
+      SHANNON_TICKERS.forEach(t => { merged.amounts[t] = Math.max(0, Number(merged.amounts[t]) || 0); });
+      safeSetStorage(PF_SHANNON_KEY, JSON.stringify(merged));
       return merged;
     }
-    function saveCashSplit(ndx, semi, reserve) {
-      let n = Math.max(0, Math.min(100, Math.round(Number(ndx) || 0)));
-      let s = Math.max(0, Math.min(100, Math.round(Number(semi) || 0)));
-      let r = reserve === undefined ? Math.max(0, 100 - n - s) : Math.max(0, Math.min(100, Math.round(Number(reserve) || 0)));
-      const sum = n + s + r;
-      if (sum > 100) {
-        const overflow = sum - 100;
-        if (s >= overflow) s -= overflow;
-        else { n = Math.max(0, n - (overflow - s)); s = 0; }
-      }
-      return saveCashSplitObj({ mode: 'pct', ndx: n, semi: s, reserve: Math.max(0, 100 - n - s) });
-    }
-    window.setSectorCashSplit = function(ndx, semi, reserve) {
-      saveCashSplit(ndx, semi, reserve);
+    window.setShannonMode = function(mode) {
+      saveShannonConfig({ mode: mode === 'cash' ? 'cash' : 'total' });
       renderPortfolio(false);
     };
-    window.setSectorCashMode = function(mode) {
-      const cur = loadCashSplit();
-      if (mode === 'amt' && cur.ndxAmt === 0 && cur.semiAmt === 0 && cur.resAmt === 0) {
-        const c = loadCash();
-        const totalCashUsd = c.usd + (pfFxRate > 0 ? c.krw / pfFxRate : 0);
-        const totalDisp = pfDisplayCurrency === 'KRW' ? Math.round(totalCashUsd * pfFxRate) : Number(totalCashUsd.toFixed(2));
-        saveCashSplitObj({
-          mode: 'amt',
-          ndxAmt: Math.round(totalDisp * cur.ndx / 100),
-          semiAmt: Math.round(totalDisp * cur.semi / 100),
-          resAmt: Math.round(totalDisp * cur.reserve / 100)
-        });
-      } else {
-        saveCashSplitObj({ mode: mode === 'amt' ? 'amt' : 'pct' });
-      }
+    window.setShannonRatio = function(ratio) {
+      saveShannonConfig({ stockRatio: Number(ratio) || 50 });
+      renderPortfolio(false);
+    };
+    window.updateShannonAmount = function(ticker, val) {
+      const cur = loadShannonConfig();
+      cur.amounts[ticker] = Math.max(0, Number(val) || 0);
+      saveShannonConfig(cur);
       renderPortfolio(false);
     };
 
@@ -2919,139 +2861,162 @@
         listEl.innerHTML = stockHtml + cashHtml;
       }
 
-      // Render Sector Cash Allocation (Nasdaq vs Semiconductor vs Reserve — % or Direct Amount)
-      const split = loadCashSplit();
-      const isAmtMode = split.mode === 'amt';
-      const btnPct = document.getElementById('btn-split-mode-pct');
-      const btnAmt = document.getElementById('btn-split-mode-amt');
-      const pctPanel = document.getElementById('pf-split-pct-panel');
-      const amtPanel = document.getElementById('pf-split-amt-panel');
-      if (btnPct && btnAmt) {
-        btnPct.className = !isAmtMode
+      // Render Per-Ticker Shannon's Demon Rebalancing & Cash Allocation
+      const shCfg = loadShannonConfig();
+      const isCashInputMode = shCfg.mode === 'cash';
+      const targetStockPct = shCfg.stockRatio;
+      const targetCashPct = 100 - targetStockPct;
+      const unitSym = isKrw ? '₩' : '$';
+      const toUsd = (v) => isKrw ? (pfFxRate > 0 ? v / pfFxRate : 0) : v;
+      const fmtVal = (u) => isKrw ? fmtKrw(u * pfFxRate) : fmtUsd(u);
+
+      const btnShTotal = document.getElementById('btn-shannon-mode-total');
+      const btnShCash = document.getElementById('btn-shannon-mode-cash');
+      if (btnShTotal && btnShCash) {
+        btnShTotal.className = !isCashInputMode
           ? 'px-2.5 py-0.5 rounded-full font-semibold transition bg-[#2a2e36] text-white'
           : 'px-2.5 py-0.5 rounded-full font-semibold transition text-zinc-400 hover:text-zinc-200';
-        btnAmt.className = isAmtMode
+        btnShCash.className = isCashInputMode
           ? 'px-2.5 py-0.5 rounded-full font-semibold transition bg-[#2a2e36] text-white'
           : 'px-2.5 py-0.5 rounded-full font-semibold transition text-zinc-400 hover:text-zinc-200';
       }
-      if (pctPanel) pctPanel.classList.toggle('hidden', isAmtMode);
-      if (amtPanel) amtPanel.classList.toggle('hidden', !isAmtMode);
+      document.querySelectorAll('.sh-ratio-btn').forEach(btn => {
+        const active = Number(btn.dataset.shRatio) === targetStockPct;
+        btn.className = active
+          ? 'sh-ratio-btn px-2 py-0.5 rounded-lg bg-[#2a2e36] border border-white/[0.12] text-white font-semibold'
+          : 'sh-ratio-btn px-2 py-0.5 rounded-lg bg-[#1e2127] border border-white/[0.06] text-zinc-400';
+      });
+      const shTitle = document.getElementById('pf-shannon-input-title');
+      if (shTitle) {
+        shTitle.innerHTML = isCashInputMode
+          ? `품목별 대기 현금 입력 (<span class="pf-shannon-unit">${unitSym}</span>)`
+          : `품목별 총 투자금 입력 (<span class="pf-shannon-unit">${unitSym}</span>)`;
+      }
 
-      document.querySelectorAll('.pf-split-unit').forEach(el => { el.textContent = isKrw ? '₩' : '$'; });
-
-      const reservePct = Math.max(0, 100 - split.ndx - split.semi);
-      const ndxSlider = document.getElementById('pf-cash-split-ndx');
-      const semiSlider = document.getElementById('pf-cash-split-semi');
-      const resSlider = document.getElementById('pf-cash-split-res');
-      const ndxLbl = document.getElementById('pf-split-ndx-label');
-      const semiLbl = document.getElementById('pf-split-semi-label');
-      const resLbl = document.getElementById('pf-split-res-label');
-      if (ndxSlider) ndxSlider.value = split.ndx;
-      if (semiSlider) semiSlider.value = split.semi;
-      if (resSlider) resSlider.value = reservePct;
-      if (ndxLbl) ndxLbl.textContent = `${split.ndx}%`;
-      if (semiLbl) semiLbl.textContent = `${split.semi}%`;
-      if (resLbl) resLbl.textContent = `${reservePct}%`;
-
-      const ndxAmtIn = document.getElementById('pf-cash-amt-ndx');
-      const semiAmtIn = document.getElementById('pf-cash-amt-semi');
-      const resAmtIn = document.getElementById('pf-cash-amt-res');
-      if (ndxAmtIn && document.activeElement !== ndxAmtIn) ndxAmtIn.value = split.ndxAmt || '';
-      if (semiAmtIn && document.activeElement !== semiAmtIn) semiAmtIn.value = split.semiAmt || '';
-      if (resAmtIn && document.activeElement !== resAmtIn) resAmtIn.value = split.resAmt || '';
-
-      const ndxStockUsd = enriched.filter(r => r.q.theme === '나스닥').reduce((s, r) => s + r.valUsd, 0);
-      const semiStockUsd = enriched.filter(r => r.q.theme === '반도체').reduce((s, r) => s + r.valUsd, 0);
-
-      let ndxCashUsd = 0, semiCashUsd = 0, resCashUsd = 0;
-      let ndxDispPct = split.ndx, semiDispPct = split.semi, resDispPct = reservePct;
-      if (isAmtMode) {
-        const toUsd = (v) => isKrw ? (pfFxRate > 0 ? v / pfFxRate : 0) : v;
-        ndxCashUsd = toUsd(split.ndxAmt);
-        semiCashUsd = toUsd(split.semiAmt);
-        resCashUsd = toUsd(split.resAmt);
-        const allocSumUsd = ndxCashUsd + semiCashUsd + resCashUsd;
-        const denom = cashUsd > 0 ? cashUsd : allocSumUsd;
-        ndxDispPct = denom > 0 ? Math.round((ndxCashUsd / denom) * 100) : 0;
-        semiDispPct = denom > 0 ? Math.round((semiCashUsd / denom) * 100) : 0;
-        resDispPct = denom > 0 ? Math.round((resCashUsd / denom) * 100) : 0;
-
-        const amtStatusEl = document.getElementById('pf-split-amt-status');
-        if (amtStatusEl) {
-          const diffUsd = cashUsd - allocSumUsd;
-          const fmtV = (u) => isKrw ? fmtKrw(u * pfFxRate) : fmtUsd(u);
-          if (Math.abs(diffUsd) < 1) {
-            amtStatusEl.innerHTML = `<span class="text-[#4ee378]">✓ 보유 현금(${fmtV(cashUsd)})과 배정 합계가 일치합니다.</span>`;
-          } else if (diffUsd > 0) {
-            amtStatusEl.innerHTML = `보유 현금 ${fmtV(cashUsd)} 중 <strong class="text-sky-300">${fmtV(diffUsd)}</strong> 미배정`;
-          } else {
-            amtStatusEl.innerHTML = `<span class="text-amber-400">⚠ 보유 현금(${fmtV(cashUsd)})보다 ${fmtV(Math.abs(diffUsd))} 초과 배정됨</span>`;
-          }
+      // Build/sync the 6 ticker inputs (only rebuild once so typing doesn't lose focus)
+      const shInputsEl = document.getElementById('pf-shannon-inputs');
+      if (shInputsEl) {
+        if (!shInputsEl.dataset.ready) {
+          shInputsEl.innerHTML = SHANNON_TICKERS.map(t => {
+            const q = PORTFOLIO_QUOTES[t];
+            return `
+              <div class="rounded-lg bg-[#16181c] border border-white/[0.06] px-2.5 py-2">
+                <label for="pf-sh-in-${t}" class="flex items-center justify-between text-[11px] font-bold text-zinc-200 mb-1">
+                  <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${q.color}"></span>${t}</span>
+                  <span class="text-[10px] font-normal text-zinc-500">${q.theme}</span>
+                </label>
+                <input id="pf-sh-in-${t}" type="number" min="0" step="any" placeholder="0" oninput="updateShannonAmount('${t}', this.value)" class="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-[#4ee378] tabular-nums" />
+              </div>
+            `;
+          }).join('');
+          shInputsEl.dataset.ready = '1';
         }
-      } else {
-        ndxCashUsd = cashUsd * (split.ndx / 100);
-        semiCashUsd = cashUsd * (split.semi / 100);
-        resCashUsd = cashUsd * (reservePct / 100);
+        SHANNON_TICKERS.forEach(t => {
+          const el = document.getElementById(`pf-sh-in-${t}`);
+          if (el && document.activeElement !== el) {
+            el.value = shCfg.amounts[t] > 0 ? shCfg.amounts[t] : '';
+          }
+        });
       }
 
-      const fmtVal = (usdVal) => isKrw ? fmtKrw(usdVal * pfFxRate) : fmtUsd(usdVal);
-      const fmtSub = (usdVal) => isKrw ? fmtUsd(usdVal) : fmtKrw(usdVal * pfFxRate);
+      const heldMap = {};
+      enriched.forEach(r => { heldMap[r.ticker] = r; });
 
-      const sectorCardsEl = document.getElementById('pf-sector-cash-cards');
-      if (sectorCardsEl) {
-        const sectors = [
-          { name: '나스닥', sub: 'QQQ · QLD · TQQQ', color: '#38bdf8', badgeCls: 'text-sky-300 bg-sky-500/15', barCls: 'bg-sky-400', stockUsd: ndxStockUsd, allocCashUsd: ndxCashUsd, cashPctOfTotal: ndxDispPct },
-          { name: '반도체', sub: 'SOXX · USD · SOXL', color: '#a78bfa', badgeCls: 'text-violet-300 bg-violet-500/15', barCls: 'bg-violet-400', stockUsd: semiStockUsd, allocCashUsd: semiCashUsd, cashPctOfTotal: semiDispPct }
-        ];
-        sectorCardsEl.innerHTML = sectors.map(sec => {
-          const secTotal = sec.stockUsd + sec.allocCashUsd;
-          const stockShare = secTotal > 0 ? (sec.stockUsd / secTotal) * 100 : 0;
-          const cashShare = secTotal > 0 ? (sec.allocCashUsd / secTotal) * 100 : 0;
-          return `
-            <div class="sub-card rounded-xl p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full" style="background:${sec.color}"></span>
-                  <span class="text-sm font-bold text-white">${sec.name}</span>
-                  <span class="text-[10px] text-zinc-500">${sec.sub}</span>
-                </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sec.badgeCls}">현금 ${sec.cashPctOfTotal}%</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-xs">
-                <div class="rounded-lg bg-[#16181c] px-2.5 py-2">
-                  <div class="text-[10px] text-zinc-500">보유 주식 (${stockShare.toFixed(0)}%)</div>
-                  <div class="font-bold text-white mt-0.5">${fmtVal(sec.stockUsd)}</div>
-                </div>
-                <div class="rounded-lg bg-[#16181c] px-2.5 py-2">
-                  <div class="text-[10px] text-zinc-500">대기 현금 (${cashShare.toFixed(0)}%)</div>
-                  <div class="font-bold text-[#4ee378] mt-0.5">${fmtVal(sec.allocCashUsd)}</div>
-                </div>
-              </div>
-              <div>
-                <div class="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden flex">
-                  <div class="h-full ${sec.barCls}" style="width:${stockShare.toFixed(1)}%"></div>
-                  <div class="h-full bg-[#4ee378]/75" style="width:${cashShare.toFixed(1)}%"></div>
-                </div>
-                <div class="flex items-center justify-between text-[10px] text-zinc-400 mt-1.5">
-                  <span>섹터 총 배정: <strong class="text-zinc-200">${fmtVal(secTotal)}</strong></span>
-                  <span class="text-zinc-500">${fmtSub(sec.allocCashUsd)} 대기</span>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
+      let sumEnteredUsd = 0;
+      let sumAllocCashUsd = 0;
+      const activeTickers = SHANNON_TICKERS.filter(t => heldMap[t] || (shCfg.amounts[t] > 0));
 
-      const reserveEl = document.getElementById('pf-sector-cash-reserve');
-      if (reserveEl) {
-        if (resCashUsd > 0 || resDispPct > 0) {
-          reserveEl.classList.remove('hidden');
-          reserveEl.innerHTML = `
-            <span class="text-zinc-400">자유 예비 현금 <strong class="text-zinc-200">(${resDispPct}%)</strong></span>
-            <span class="font-bold text-[#4ee378]">${fmtVal(resCashUsd)} <span class="text-[11px] font-normal text-zinc-500">(${fmtSub(resCashUsd)})</span></span>
-          `;
+      const shCardsEl = document.getElementById('pf-shannon-cards');
+      if (shCardsEl) {
+        if (activeTickers.length === 0) {
+          shCardsEl.innerHTML = '<div class="col-span-full rounded-xl bg-[#1e2127]/70 border border-dashed border-white/[0.08] p-4 text-center text-xs text-zinc-400">위 입력칸에 종목별 투자금(예: TQQQ 100000000)을 넣으면 섀넌 리밸런싱 비중과 매수·매도 금액이 자동 계산됩니다.</div>';
         } else {
-          reserveEl.classList.add('hidden');
+          shCardsEl.innerHTML = activeTickers.map(t => {
+            const q = PORTFOLIO_QUOTES[t];
+            const held = heldMap[t];
+            const stockUsd = held ? held.valUsd : 0;
+            const enteredUsd = toUsd(shCfg.amounts[t] || 0);
+            sumEnteredUsd += enteredUsd;
+
+            let totalBucketUsd = 0;
+            let allocCashUsd = 0;
+            if (isCashInputMode) {
+              allocCashUsd = enteredUsd;
+              totalBucketUsd = stockUsd + allocCashUsd;
+            } else {
+              totalBucketUsd = enteredUsd > 0 ? enteredUsd : stockUsd;
+              allocCashUsd = totalBucketUsd - stockUsd;
+            }
+            sumAllocCashUsd += Math.max(0, allocCashUsd);
+
+            const stockPct = totalBucketUsd > 0 ? Math.max(0, Math.min(100, (stockUsd / totalBucketUsd) * 100)) : 0;
+            const cashPct = totalBucketUsd > 0 ? Math.max(0, 100 - stockPct) : 0;
+            const targetStockUsd = totalBucketUsd * (targetStockPct / 100);
+            const diffUsd = targetStockUsd - stockUsd; // + buy, - sell
+            const sharesDiff = q.price > 0 ? Math.abs(diffUsd) / q.price : 0;
+
+            let actionHtml = '<span class="text-zinc-400">배정금 입력 필요</span>';
+            if (enteredUsd > 0 || (isCashInputMode && totalBucketUsd > 0)) {
+              if (Math.abs(stockPct - targetStockPct) <= 1.0) {
+                actionHtml = `<span class="text-[#4ee378] font-bold">✓ ${targetStockPct}:${targetCashPct} 균형</span>`;
+              } else if (diffUsd > 0) {
+                actionHtml = `<span class="text-sky-300 font-bold">+${fmtVal(diffUsd)} 매수</span> <span class="text-zinc-500">(약 ${sharesDiff.toFixed(1)}주)</span>`;
+              } else {
+                actionHtml = `<span class="text-amber-300 font-bold">-${fmtVal(Math.abs(diffUsd))} 매도</span> <span class="text-zinc-500">(약 ${sharesDiff.toFixed(1)}주)</span>`;
+              }
+            }
+
+            const cashValCls = allocCashUsd < 0 ? 'text-red-400' : 'text-[#4ee378]';
+            const cashLabel = allocCashUsd < 0 ? '배정금 초과' : `대기 현금 (${cashPct.toFixed(0)}%)`;
+
+            return `
+              <div class="sub-card rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background:${q.color}"></span>
+                    <span class="text-sm font-extrabold text-white">${t}</span>
+                    <span class="text-[10px] text-zinc-500">${q.leverage}x ${q.theme}</span>
+                  </div>
+                  <span class="text-[10px] font-semibold text-zinc-400">배정 ${fmtVal(totalBucketUsd)}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="rounded-lg bg-[#16181c] px-2.5 py-2">
+                    <div class="text-[10px] text-zinc-500">주식 (${stockPct.toFixed(0)}%)</div>
+                    <div class="font-bold text-white mt-0.5">${fmtVal(stockUsd)}</div>
+                  </div>
+                  <div class="rounded-lg bg-[#16181c] px-2.5 py-2">
+                    <div class="text-[10px] text-zinc-500">${cashLabel}</div>
+                    <div class="font-bold ${cashValCls} mt-0.5">${fmtVal(allocCashUsd)}</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="relative h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden flex">
+                    <div class="h-full" style="width:${stockPct.toFixed(1)}%; background:${q.color}"></div>
+                    <div class="h-full bg-[#4ee378]/70" style="width:${cashPct.toFixed(1)}%"></div>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] mt-2">
+                    <span class="text-zinc-500">목표 ${targetStockPct}:${targetCashPct}</span>
+                    <span>${actionHtml}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const shSumEl = document.getElementById('pf-shannon-summary-bar');
+      if (shSumEl) {
+        if (isCashInputMode) {
+          const remainCashUsd = cashUsd - sumEnteredUsd;
+          shSumEl.innerHTML = remainCashUsd >= 0
+            ? `품목 배정 현금 합계 <strong class="text-white">${fmtVal(sumEnteredUsd)}</strong> · 미배정 자유 현금 <strong class="text-[#4ee378]">${fmtVal(remainCashUsd)}</strong>`
+            : `<span class="text-amber-400">⚠ 배정 현금 합계(${fmtVal(sumEnteredUsd)})가 보유 현금(${fmtVal(cashUsd)})보다 ${fmtVal(Math.abs(remainCashUsd))} 많습니다.</span>`;
+        } else {
+          const remainTotalUsd = grandTotalUsd - sumEnteredUsd;
+          shSumEl.innerHTML = remainTotalUsd >= 0
+            ? `품목 총 배정금 합계 <strong class="text-white">${fmtVal(sumEnteredUsd)}</strong> · 미배정 여유 자금 <strong class="text-[#4ee378]">${fmtVal(remainTotalUsd)}</strong>`
+            : `<span class="text-amber-400">⚠ 품목 총 배정금(${fmtVal(sumEnteredUsd)})이 총 자산(${fmtVal(grandTotalUsd)})보다 ${fmtVal(Math.abs(remainTotalUsd))} 많습니다.</span>`;
         }
       }
 
@@ -3316,44 +3281,8 @@
         showToast(`${dt} 과거 계좌 기록이 추가되었습니다.`, 'success');
       });
 
-      document.getElementById('pf-cash-split-ndx')?.addEventListener('input', (e) => {
-        const cur = loadCashSplit();
-        const ndx = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-        const semi = Math.min(cur.semi, 100 - ndx);
-        saveCashSplit(ndx, semi);
-        renderPortfolio(false);
-      });
-      document.getElementById('pf-cash-split-semi')?.addEventListener('input', (e) => {
-        const cur = loadCashSplit();
-        const semi = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-        const ndx = Math.min(cur.ndx, 100 - semi);
-        saveCashSplit(ndx, semi);
-        renderPortfolio(false);
-      });
-      document.getElementById('pf-cash-split-res')?.addEventListener('input', (e) => {
-        const cur = loadCashSplit();
-        const res = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-        const remain = 100 - res;
-        const sumNS = cur.ndx + cur.semi;
-        const ndx = sumNS > 0 ? Math.round((cur.ndx / sumNS) * remain) : Math.round(remain / 2);
-        const semi = Math.max(0, remain - ndx);
-        saveCashSplit(ndx, semi, res);
-        renderPortfolio(false);
-      });
-      ['pf-cash-amt-ndx', 'pf-cash-amt-semi', 'pf-cash-amt-res'].forEach((id) => {
-        document.getElementById(id)?.addEventListener('input', () => {
-          saveCashSplitObj({
-            mode: 'amt',
-            ndxAmt: Math.max(0, Number(document.getElementById('pf-cash-amt-ndx')?.value) || 0),
-            semiAmt: Math.max(0, Number(document.getElementById('pf-cash-amt-semi')?.value) || 0),
-            resAmt: Math.max(0, Number(document.getElementById('pf-cash-amt-res')?.value) || 0)
-          });
-          renderPortfolio(false);
-        });
-      });
-
       document.getElementById('btn-pf-export')?.addEventListener('click', () => {
-        const payload = JSON.stringify({ items: loadPortfolioItems(), cash: loadCash(), fx: pfFxRate, snapshots: loadSnapshots(), cashSplit: loadCashSplit() });
+        const payload = JSON.stringify({ items: loadPortfolioItems(), cash: loadCash(), fx: pfFxRate, snapshots: loadSnapshots(), shannon: loadShannonConfig() });
         const panel = document.getElementById('pf-backup-panel');
         const input = document.getElementById('pf-backup-text');
         if (panel && input) {
@@ -3388,7 +3317,7 @@
           if (Array.isArray(parsed.items)) {
             savePortfolioItems(parsed.items);
             if (parsed.cash) saveCash({ krw: Number(parsed.cash.krw) || 0, usd: Number(parsed.cash.usd) || 0 });
-            if (parsed.cashSplit) saveCashSplitObj(parsed.cashSplit);
+            if (parsed.shannon) saveShannonConfig(parsed.shannon);
             if (Array.isArray(parsed.snapshots)) saveSnapshots(parsed.snapshots);
             if (Number.isFinite(Number(parsed.fx)) && Number(parsed.fx) > 0) {
               pfFxRate = Number(parsed.fx);
