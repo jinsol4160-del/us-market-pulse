@@ -783,7 +783,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
           <div>
             <h3 class="text-sm font-bold text-white">내 계좌 자산 기록 추이 (일 · 주 · 월 · 1년 · 10년)</h3>
-            <p id="pf-trend-subtitle" class="text-xs text-slate-400 mt-0.5">앱을 열거나 수량·현금을 저장할 때마다 오늘 총자산이 날짜별로 누적 기록됩니다.</p>
+            <p id="pf-trend-subtitle" class="text-xs text-slate-400 mt-0.5">미국장 개장일 종가 기준으로만 자동 기록됩니다 (주말·미국 휴장일 자동 제외).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
             <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800" id="pf-tf-group">
@@ -2520,13 +2520,40 @@
       safeSetStorage(PF_CASH_KEY, JSON.stringify(cashObj));
     }
 
+    // NYSE / NASDAQ Official Full-Day Market Holidays (2025-2028)
+    const US_MARKET_HOLIDAYS = new Set([
+      // 2025
+      '2025-01-01','2025-01-09','2025-01-20','2025-02-17','2025-04-18','2025-05-26','2025-06-19','2025-07-04','2025-09-01','2025-11-27','2025-12-25',
+      // 2026
+      '2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25',
+      // 2027
+      '2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24',
+      // 2028
+      '2028-01-17','2028-02-21','2028-04-14','2028-05-29','2028-06-19','2028-07-04','2028-09-04','2028-11-23','2028-12-25'
+    ]);
+    function isUsMarketClosedDate(dateStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return true;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      if (dow === 0 || dow === 6) return true; // Sunday or Saturday
+      return US_MARKET_HOLIDAYS.has(dateStr);
+    }
+    function getMarketSnapshotDate() {
+      // Use actual latest US trading close date from latest.json so weekends/holidays never create duplicate flat entries
+      if (state.asOfDate && /^\d{4}-\d{2}-\d{2}$/.test(state.asOfDate) && !isUsMarketClosedDate(state.asOfDate)) {
+        return state.asOfDate;
+      }
+      const today = getLocalTodayStr();
+      return isUsMarketClosedDate(today) ? null : today;
+    }
+
     function loadSnapshots() {
       try {
         const raw = safeGetStorage(PF_SNAP_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(parsed)) return [];
         return parsed
-          .filter(s => s && typeof s.date === 'string' && Number.isFinite(Number(s.totalUsd)))
+          .filter(s => s && typeof s.date === 'string' && Number.isFinite(Number(s.totalUsd)) && !isUsMarketClosedDate(s.date))
           .sort((a, b) => a.date.localeCompare(b.date));
       } catch { return []; }
     }
@@ -2536,6 +2563,10 @@
     }
     function upsertSnapshot(dateStr, totalUsd, totalKrw, manual = false) {
       if (!dateStr || !Number.isFinite(totalUsd) || totalUsd <= 0) return;
+      if (isUsMarketClosedDate(dateStr)) {
+        if (manual) showToast(`${dateStr}은 미국 휴장일(주말·공휴일)이라 기록할 수 없습니다.`, 'info');
+        return;
+      }
       const snaps = loadSnapshots().filter(s => s.date !== dateStr);
       snaps.push({
         date: dateStr,
@@ -2739,7 +2770,7 @@
       const isKrw = pfDispCurrency === 'KRW';
 
       if (autoRecordToday && grandTotalUsd > 0) {
-        upsertSnapshot(getLocalTodayStr(), grandTotalUsd, grandTotalKrw, false);
+        const mktDt = getMarketSnapshotDate(); if (mktDt) upsertSnapshot(mktDt, grandTotalUsd, grandTotalKrw, false);
       }
 
       document.getElementById('pf-total-usd').textContent = isKrw ? fmtKrw(grandTotalKrw) : fmtUsd(grandTotalUsd);
@@ -3254,7 +3285,7 @@
           return;
         }
         const today = getLocalTodayStr();
-        upsertSnapshot(today, grandUsd, grandKrw, false);
+        const mktDt2 = getMarketSnapshotDate(); if (mktDt2) upsertSnapshot(mktDt2, grandUsd, grandKrw, false);
         renderPortfolio();
         showToast(`${today} 총자산(${pfTrendCurrency === 'KRW' ? fmtKrw(grandKrw) : fmtUsd(grandUsd)})을 기록했습니다.`, 'success');
       });
