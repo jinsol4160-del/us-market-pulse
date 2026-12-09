@@ -173,10 +173,30 @@ def main():
     with open(DATA_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    # 1. Fetch VIX & USD/KRW
+    # 1. Fetch VIX, VIX3M (Short-Term Panic Ratio) & USD/KRW
     vix_hist = yf.Ticker("^VIX").history(period="5d")
     if not vix_hist.empty:
         data["fg"]["vix"] = round(float(vix_hist["Close"].iloc[-1]), 2)
+
+    try:
+        vix3m_hist = yf.Ticker("^VIX3M").history(period="5d")
+        if not vix3m_hist.empty:
+            vix3m_val = round(float(vix3m_hist["Close"].iloc[-1]), 2)
+            vix_now = float(data["fg"].get("vix") or 0)
+            if vix3m_val > 0 and vix_now > 0:
+                data["fg"]["vix3m"] = vix3m_val
+                data["fg"]["vixRatio"] = round(vix_now / vix3m_val, 3)
+                print(f"[OK] VIX3M fetched: {vix3m_val} (VIX/VIX3M ratio: {data['fg']['vixRatio']})")
+            else:
+                data["fg"]["vix3m"] = None
+                data["fg"]["vixRatio"] = None
+        else:
+            data["fg"]["vix3m"] = None
+            data["fg"]["vixRatio"] = None
+    except Exception as exc:
+        print(f"[WARN] ^VIX3M fetch failed ({exc}); setting vix3m/vixRatio to None.")
+        data["fg"]["vix3m"] = None
+        data["fg"]["vixRatio"] = None
 
     fx_hist = yf.Ticker("KRW=X").history(period="5d")
     if not fx_hist.empty:
@@ -250,7 +270,9 @@ def main():
             data["fg"]["history"] = hist[-12:]
 
     data["asOfDate"] = latest_date_str
-    data["fg"]["updatedLabel"] = f"{latest_date_str} 자동 업데이트 · VIX {data['fg']['vix']}"
+    ratio_val = data["fg"].get("vixRatio")
+    ratio_txt = f" · R {ratio_val:.2f}" if isinstance(ratio_val, (int, float)) else ""
+    data["fg"]["updatedLabel"] = f"{latest_date_str} 자동 업데이트 · VIX {data['fg']['vix']}{ratio_txt}"
 
     with open(DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
