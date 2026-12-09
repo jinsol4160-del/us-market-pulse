@@ -174,17 +174,17 @@
       <div class="flex items-center justify-between gap-2 mb-3.5">
         <div class="flex items-center gap-2 min-w-0">
           <h2 class="text-base sm:text-lg font-bold tracking-tight text-white">기술적 종합 판정</h2>
-          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/25 shrink-0">5단계 · -8~+8</span>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/25 shrink-0">5단계 · -8~+9</span>
         </div>
         <span class="text-[11px] text-slate-400 shrink-0">화~토 자동 갱신</span>
       </div>
 
-      <!-- Symmetric 2-Column Macro Sentiment Strip (VIX & CNN F&G) -->
-      <div class="grid grid-cols-2 gap-2.5 mb-4 tabular-nums">
+      <!-- Macro Sentiment Strip (VIX + Panic Ratio Integrated Axis & CNN F&G) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4 tabular-nums">
         <div class="sub-card rounded-xl px-3.5 py-2.5 flex flex-col justify-between gap-1">
           <div class="flex items-center justify-between gap-1">
             <span id="tech-vix-label" class="text-[11px] font-medium text-slate-400">CBOE VIX (12/01)</span>
-            <span class="text-[10px] text-slate-500">변동성</span>
+            <span class="text-[10px] text-slate-500">변동성·패닉축</span>
           </div>
           <div id="tech-vix-val" class="text-sm sm:text-base font-extrabold text-amber-300 tracking-tight">21.96 (+0점)</div>
         </div>
@@ -195,17 +195,27 @@
           </div>
           <div id="tech-fg-val" class="text-sm sm:text-base font-extrabold text-amber-300 tracking-tight">29 (+0점)</div>
         </a>
+        <div class="sub-card rounded-xl px-3.5 py-2.5 flex flex-col justify-between gap-1 col-span-2 sm:col-span-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-medium text-slate-400">단기 패닉 비율 (VIX/VIX3M)</span>
+            <span id="tech-vix-ratio-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700/70">갱신 대기</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <div id="tech-vix-ratio-val" class="text-sm sm:text-base font-extrabold text-slate-300 tracking-tight">--</div>
+            <span id="tech-vix-ratio-sub" class="text-[10px] text-slate-500">VIX 축 통합 반영</span>
+          </div>
+        </div>
       </div>
 
       <div id="technical-verdict-list" class="grid grid-cols-1 md:grid-cols-3 gap-3 tabular-nums"></div>
 
       <details class="mt-3.5 pt-2.5 border-t border-slate-800/70 group">
         <summary class="text-[11px] text-slate-500 hover:text-slate-300 cursor-pointer select-none list-none flex items-center justify-between">
-          <span>점수 산출 규칙 보기 (-8 ~ +8 · 투자 권유 아님)</span>
+          <span>점수 산출 규칙 보기 (-8 ~ +9 · 방안 A 적용 · 투자 권유 아님)</span>
           <span class="text-[10px] text-slate-500 group-open:rotate-180 transition-transform">▾</span>
         </summary>
         <p class="text-[11px] text-slate-400 leading-relaxed mt-2">
-          공포탐욕 0~9(+2) · 10~25(+1) · 75~89(-1) · 90~100(-2) / VIX ≥25(+1) · &lt;14(-1) / 일봉·주봉 Wilder RSI(14) 다이버전스 각 상승(+2)·하락(-2) / 저점 거래량 ≥1.2x(+1)·고점 ≥1.3x(-1). 합산 +6~+8 적극매수 · +3~+5 매수 · -2~+2 관망 · -5~-3 매도 · -8~-6 적극매도.
+          공포탐욕 0~9(+2) · 10~25(+1) · 75~89(-1) · 90~100(-2) / 변동성·패닉 통합축(VIX &amp; R=VIX/VIX3M): VIX≥25 &amp; R≥1.10(+2) · VIX≥25 또는 R≥1.00(+1) · VIX&lt;14 &amp; R&lt;0.85(-1) (R 미수신 시 VIX 단독 기준 적용) / 일봉·주봉 Wilder RSI(14) 다이버전스 각 상승(+2)·하락(-2) / 저점 거래량 ≥1.2x(+1)·고점 ≥1.3x(-1). 합산 +6~+9 적극매수 · +3~+5 매수 · -2~+2 관망 · -5~-3 매도 · -8~-6 적극매도.
         </p>
       </details>
     </section>
@@ -1958,15 +1968,67 @@
       }).join('');
     }
 
+    function calcVolatilityPanicScore(vixVal, vixRatio) {
+      if (vixRatio !== null && Number.isFinite(vixRatio) && vixRatio > 0) {
+        if (vixVal >= 25 && vixRatio >= 1.10) return 2;
+        if (vixVal >= 25 || vixRatio >= 1.00) return 1;
+        if (vixVal < 14 && vixRatio < 0.85) return -1;
+        return 0;
+      }
+      return vixVal >= 25 ? 1 : (vixVal < 14 ? -1 : 0);
+    }
+
     function renderTechnicalAndValuation() {
       const fgScore = Number(state.fg.score) || 15;
       const vixVal = Number(state.fg.vix) || 28.29;
+      const vix3mVal = (state.fg.vix3m !== null && state.fg.vix3m !== undefined && Number.isFinite(Number(state.fg.vix3m)) && Number(state.fg.vix3m) > 0)
+        ? Number(state.fg.vix3m)
+        : null;
+      const vixRatio = (state.fg.vixRatio !== null && state.fg.vixRatio !== undefined && Number.isFinite(Number(state.fg.vixRatio)) && Number(state.fg.vixRatio) > 0)
+        ? Number(state.fg.vixRatio)
+        : (vix3mVal !== null ? vixVal / vix3mVal : null);
+
       const fgPts = fgScore < 10 ? 2 : (fgScore <= 25 ? 1 : (fgScore >= 90 ? -2 : (fgScore >= 75 ? -1 : 0)));
-      const vixPts = vixVal >= 25 ? 1 : (vixVal < 14 ? -1 : 0);
+      const vixPts = calcVolatilityPanicScore(vixVal, vixRatio);
 
       const techVixEl = document.getElementById('tech-vix-val');
       const techFgEl = document.getElementById('tech-fg-val');
-      if (techVixEl) techVixEl.textContent = `${vixVal.toFixed(2)} (${vixPts >= 0 ? '+' : ''}${vixPts}점)`;
+      if (techVixEl) {
+        techVixEl.textContent = `${vixVal.toFixed(2)} (${vixPts >= 0 ? '+' : ''}${vixPts}점)`;
+        techVixEl.className = `text-sm sm:text-base font-extrabold tracking-tight ${vixPts >= 2 ? 'text-emerald-400' : (vixPts === 1 ? 'text-lime-300' : (vixPts < 0 ? 'text-red-400' : 'text-amber-300'))}`;
+      }
+      const ratioValEl = document.getElementById('tech-vix-ratio-val');
+      const ratioBadgeEl = document.getElementById('tech-vix-ratio-badge');
+      const ratioSubEl = document.getElementById('tech-vix-ratio-sub');
+      if (ratioValEl && ratioBadgeEl && ratioSubEl) {
+        if (vixRatio !== null) {
+          ratioValEl.textContent = vixRatio.toFixed(3);
+          if (vixVal >= 25 && vixRatio >= 1.10) {
+            ratioValEl.className = 'text-sm sm:text-base font-extrabold text-emerald-400 tracking-tight';
+            ratioBadgeEl.textContent = '극단 투매 (+2)';
+            ratioBadgeEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          } else if (vixRatio >= 1.00) {
+            ratioValEl.className = 'text-sm sm:text-base font-extrabold text-lime-300 tracking-tight';
+            ratioBadgeEl.textContent = '백워데이션 (+1)';
+            ratioBadgeEl.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-lime-500/15 text-lime-300 border border-lime-500/30';
+          } else if (vixVal < 14 && vixRatio < 0.85) {
+            ratioValEl.className = 'text-sm sm:text-base font-extrabold text-red-400 tracking-tight';
+            ratioBadgeEl.textContent = '극단 안도 (-1)';
+            ratioBadgeEl.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30';
+          } else {
+            ratioValEl.className = 'text-sm sm:text-base font-extrabold text-amber-300 tracking-tight';
+            ratioBadgeEl.textContent = '정상 콘탱고';
+            ratioBadgeEl.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
+          }
+          ratioSubEl.textContent = vix3mVal !== null ? `VIX3M ${vix3mVal.toFixed(2)} · 통합 반영` : 'VIX 축 통합 반영';
+        } else {
+          ratioValEl.textContent = '--';
+          ratioValEl.className = 'text-sm sm:text-base font-extrabold text-slate-400 tracking-tight';
+          ratioBadgeEl.textContent = '갱신 대기';
+          ratioBadgeEl.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700/70';
+          ratioSubEl.textContent = '다음 자동 갱신 후 반영';
+        }
+      }
       const techVixLabelEl = document.getElementById('tech-vix-label');
       if (techVixLabelEl) {
         const dtSrc = state.asOfDate || (state.fg.updatedLabel || '').slice(0, 10);
@@ -2023,9 +2085,9 @@
             scoreColor = 'text-orange-400';
           }
 
-          // Map score (-8 .. +8) to 5-zone dial angle (-80deg .. +80deg)
-          const clamped = Math.max(-8, Math.min(8, total));
-          const needleAngle = (clamped / 8) * 80;
+          // Map score (-8 .. +9) to 5-zone dial angle (-80deg .. +80deg)
+          const clamped = Math.max(-8, Math.min(9, total));
+          const needleAngle = clamped >= 0 ? (clamped / 9) * 80 : (clamped / 8) * 80;
 
           const fmtDiv = (st) => st === 'bullish'
             ? { cls: 'text-emerald-300', lbl: '상승(+2)' }
@@ -3423,6 +3485,12 @@
         if (d.fg && Number.isFinite(Number(d.fg.score))) {
           state.fg.score = Number(d.fg.score);
           if (Number.isFinite(Number(d.fg.vix))) state.fg.vix = Number(d.fg.vix);
+          if (d.fg.vix3m !== undefined) {
+            state.fg.vix3m = (d.fg.vix3m !== null && Number.isFinite(Number(d.fg.vix3m))) ? Number(d.fg.vix3m) : null;
+          }
+          if (d.fg.vixRatio !== undefined) {
+            state.fg.vixRatio = (d.fg.vixRatio !== null && Number.isFinite(Number(d.fg.vixRatio))) ? Number(d.fg.vixRatio) : null;
+          }
           if (d.fg.fetchStatus) state.fg.fetchStatus = d.fg.fetchStatus;
           if (d.fg.fetchStatusText) state.fg.fetchStatusText = d.fg.fetchStatusText;
           if (d.fg.updatedLabel) state.fg.updatedLabel = d.fg.updatedLabel;
