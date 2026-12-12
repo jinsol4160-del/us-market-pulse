@@ -677,6 +677,18 @@
           <span class="text-xs font-semibold text-slate-400 hidden group-open:inline">닫기 ▴</span>
         </summary>
         <div class="px-5 pb-5 pt-1 border-t border-slate-800/70">
+        <!-- Mode Tabs: Trade (Auto Cash Sync) vs Direct Edit -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2 mb-3">
+          <div class="inline-flex rounded-xl bg-slate-900/90 border border-slate-800 p-0.5 text-xs">
+            <button id="btn-pf-mode-trade" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-sky-600 text-white transition">추가매수 / 일부매도</button>
+            <button id="btn-pf-mode-set" type="button" class="px-3 py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition">보유 수량 직접 수정</button>
+          </div>
+          <div id="pf-trade-side-wrap" class="inline-flex rounded-xl bg-slate-900/90 border border-slate-800 p-0.5 text-xs">
+            <button id="btn-pf-side-buy" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-emerald-600/90 text-white transition">매수 (-현금)</button>
+            <button id="btn-pf-side-sell" type="button" class="px-3 py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition">매도 (+현금)</button>
+          </div>
+        </div>
+
         <form id="pf-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-4">
             <label for="pf-ticker" class="block text-[11px] text-slate-400 mb-1">종목 선택 (6개 지원)</label>
@@ -690,18 +702,26 @@
             </select>
           </div>
           <div class="sm:col-span-3">
-            <label for="pf-qty" class="block text-[11px] text-slate-400 mb-1">보유 수량 (주)</label>
-            <input id="pf-qty" type="number" step="any" min="0.0001" required placeholder="예: 25" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 tabular-nums" />
+            <label id="pf-qty-label" for="pf-qty" class="block text-[11px] text-slate-400 mb-1">매수 수량 (주)</label>
+            <input id="pf-qty" type="number" step="any" min="0.0001" required placeholder="예: 10" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 tabular-nums" />
           </div>
           <div class="sm:col-span-3">
-            <label for="pf-avg" class="block text-[11px] text-slate-400 mb-1">평균 매수가 ($, 선택)</label>
-            <input id="pf-avg" type="number" step="any" min="0" placeholder="비워도 계산됨" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 tabular-nums" />
+            <label id="pf-avg-label" for="pf-avg" class="block text-[11px] text-slate-400 mb-1">체결 단가 ($, 비우면 종가)</label>
+            <input id="pf-avg" type="number" step="any" min="0" placeholder="비우면 최신 종가 적용" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 tabular-nums" />
           </div>
           <div class="sm:col-span-2">
-            <button type="submit" class="w-full rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm py-2 px-4 transition">저장</button>
+            <button id="btn-pf-submit" type="submit" class="w-full rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm py-2 px-4 transition">매수 반영</button>
           </div>
         </form>
-        <p class="text-[11px] text-slate-500 mt-2.5">※ 같은 종목을 다시 저장하면 기존 수량·평단가가 새 입력값으로 업데이트됩니다. <strong>USD</strong>는 미국 달러 현금이 아니라 ProShares 반도체 2배 ETF 티커입니다.</p>
+
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="pf-auto-cash" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500" />
+            <span>쓰는 금액만큼 보유 현금·현금비중 자동 반영 <span class="text-[11px] text-slate-500">(달러 우선 → 부족 시 원화 차감)</span></span>
+          </label>
+        </div>
+        <div id="pf-trade-preview" class="hidden mt-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2 text-[11px] text-slate-300 tabular-nums"></div>
+        <p id="pf-form-hint" class="text-[11px] text-slate-500 mt-2">※ 매수·매도 시 보유 수량·평단가와 보유 현금(현금 비중)이 함께 자동 계산됩니다. <strong>USD</strong>는 미국 달러 현금이 아니라 ProShares 반도체 2배 ETF 티커입니다.</p>
 
         <!-- Cash Input Bar -->
         <div class="mt-4 pt-4 border-t border-white/[0.06]">
@@ -2713,15 +2733,169 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
+    let pfFormMode = 'trade'; // 'trade' | 'set'
+    let pfTradeSide = 'buy';  // 'buy' | 'sell'
+
+    function applyCashDeltaUsd(deltaUsd) {
+      if (!Number.isFinite(deltaUsd) || Math.abs(deltaUsd) < 0.005) {
+        return { usedUsd: 0, usedKrw: 0, addedUsd: 0, shortfallUsd: 0, cash: loadCash() };
+      }
+      const cash = loadCash();
+      if (deltaUsd > 0) {
+        const addedUsd = Math.round(deltaUsd * 100) / 100;
+        const nextCash = { krw: cash.krw, usd: Math.round((cash.usd + addedUsd) * 100) / 100 };
+        saveCash(nextCash);
+        return { usedUsd: 0, usedKrw: 0, addedUsd, shortfallUsd: 0, cash: nextCash };
+      }
+      const spendUsd = Math.abs(deltaUsd);
+      const useUsd = Math.min(cash.usd, spendUsd);
+      let nextUsd = Math.round((cash.usd - useUsd) * 100) / 100;
+      if (nextUsd < 0) nextUsd = 0;
+      const remainUsd = Math.max(0, spendUsd - useUsd);
+      let useKrw = 0;
+      let nextKrw = cash.krw;
+      let shortfallUsd = 0;
+      if (remainUsd > 0.004 && pfFxRate > 0) {
+        const needKrw = Math.round(remainUsd * pfFxRate);
+        useKrw = Math.min(cash.krw, needKrw);
+        nextKrw = Math.max(0, cash.krw - useKrw);
+        const coveredUsd = useKrw / pfFxRate;
+        shortfallUsd = Math.max(0, Math.round((remainUsd - coveredUsd) * 100) / 100);
+      } else if (remainUsd > 0.004) {
+        shortfallUsd = Math.round(remainUsd * 100) / 100;
+      }
+      const nextCash = { krw: nextKrw, usd: nextUsd };
+      saveCash(nextCash);
+      return { usedUsd: Math.round(useUsd * 100) / 100, usedKrw: useKrw, addedUsd: 0, shortfallUsd, cash: nextCash };
+    }
+
+    function updatePfFormUi() {
+      const btnTrade = document.getElementById('btn-pf-mode-trade');
+      const btnSet = document.getElementById('btn-pf-mode-set');
+      const sideWrap = document.getElementById('pf-trade-side-wrap');
+      const btnBuy = document.getElementById('btn-pf-side-buy');
+      const btnSell = document.getElementById('btn-pf-side-sell');
+      const qtyLbl = document.getElementById('pf-qty-label');
+      const avgLbl = document.getElementById('pf-avg-label');
+      const qtyIn = document.getElementById('pf-qty');
+      const avgIn = document.getElementById('pf-avg');
+      const submitBtn = document.getElementById('btn-pf-submit');
+      const hint = document.getElementById('pf-form-hint');
+      const isTrade = pfFormMode === 'trade';
+      if (btnTrade) btnTrade.className = `px-3 py-1.5 rounded-lg font-semibold transition ${isTrade ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'}`;
+      if (btnSet) btnSet.className = `px-3 py-1.5 rounded-lg font-semibold transition ${!isTrade ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'}`;
+      if (sideWrap) sideWrap.classList.toggle('hidden', !isTrade);
+      if (btnBuy) btnBuy.className = `px-3 py-1.5 rounded-lg font-semibold transition ${pfTradeSide === 'buy' ? 'bg-emerald-600/90 text-white' : 'text-slate-400 hover:text-white'}`;
+      if (btnSell) btnSell.className = `px-3 py-1.5 rounded-lg font-semibold transition ${pfTradeSide === 'sell' ? 'bg-rose-600/90 text-white' : 'text-slate-400 hover:text-white'}`;
+
+      const ticker = document.getElementById('pf-ticker')?.value || 'QLD';
+      const q = PORTFOLIO_QUOTES[ticker];
+      const qPriceStr = q && q.price > 0 ? `$${q.price.toFixed(2)}` : '최신 종가';
+
+      if (isTrade) {
+        if (qtyLbl) qtyLbl.textContent = pfTradeSide === 'buy' ? '매수 수량 (주)' : '매도 수량 (주)';
+        if (avgLbl) avgLbl.textContent = `체결 단가 ($, 비우면 ${qPriceStr})`;
+        if (qtyIn) qtyIn.placeholder = '예: 10';
+        if (avgIn) avgIn.placeholder = `비우면 ${qPriceStr} 적용`;
+        if (submitBtn) {
+          submitBtn.textContent = pfTradeSide === 'buy' ? '매수 반영' : '매도 반영';
+          submitBtn.className = `w-full rounded-xl ${pfTradeSide === 'buy' ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'} text-white font-semibold text-sm py-2 px-4 transition`;
+        }
+        if (hint) hint.innerHTML = '※ 매수·매도 시 보유 수량·평단가와 보유 현금(현금 비중)이 함께 자동 계산됩니다. <strong>USD</strong>는 미국 달러 현금이 아니라 ProShares 반도체 2배 ETF 티커입니다.';
+      } else {
+        if (qtyLbl) qtyLbl.textContent = '총 보유 수량 (주)';
+        if (avgLbl) avgLbl.textContent = '평균 매수가 ($, 선택)';
+        if (qtyIn) qtyIn.placeholder = '예: 758.88';
+        if (avgIn) avgIn.placeholder = '비워도 계산됨';
+        if (submitBtn) {
+          submitBtn.textContent = '저장';
+          submitBtn.className = 'w-full rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm py-2 px-4 transition';
+        }
+        if (hint) hint.innerHTML = '※ 기존 수량·평단가를 직접 덮어씁니다. 위 체크를 켜두면 변경된 매입 금액만큼 보유 현금이 자동 반영되고, 단순 오타 수정 시에는 체크를 끄고 저장하세요.';
+      }
+      updatePfTradePreview();
+    }
+
+    function updatePfTradePreview() {
+      const box = document.getElementById('pf-trade-preview');
+      if (!box) return;
+      const ticker = document.getElementById('pf-ticker')?.value;
+      const qty = Number(document.getElementById('pf-qty')?.value);
+      const avgRaw = (document.getElementById('pf-avg')?.value || '').trim();
+      const autoCash = !!document.getElementById('pf-auto-cash')?.checked;
+      if (!ticker || !Number.isFinite(qty) || qty <= 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      const q = PORTFOLIO_QUOTES[ticker];
+      const qPrice = q && q.price > 0 ? q.price : 0;
+      const items = loadPortfolioItems();
+      const existing = items.find(x => x.ticker === ticker);
+      const oldQty = existing ? existing.qty : 0;
+      const oldAvg = existing && existing.avgPrice > 0 ? existing.avgPrice : qPrice;
+      const { grandUsd, cashUsd } = computeCurrentTotals();
+
+      if (pfFormMode === 'trade') {
+        const px = avgRaw === '' ? qPrice : Number(avgRaw);
+        if (!Number.isFinite(px) || px <= 0) {
+          box.classList.add('hidden');
+          return;
+        }
+        const amtUsd = qty * px;
+        const amtKrw = amtUsd * pfFxRate;
+        if (pfTradeSide === 'buy') {
+          const newQty = oldQty + qty;
+          const newAvg = newQty > 0 ? ((oldQty * oldAvg) + amtUsd) / newQty : px;
+          const nextCashUsd = autoCash ? Math.max(0, cashUsd - amtUsd) : cashUsd;
+          const nextGrandUsd = autoCash ? (grandUsd - Math.min(cashUsd, amtUsd) + qty * (qPrice || px)) : (grandUsd + qty * (qPrice || px));
+          const nextCashPct = nextGrandUsd > 0 ? (nextCashUsd / nextGrandUsd) * 100 : 0;
+          const warn = autoCash && amtUsd > cashUsd + 0.01 ? ` · <span class="text-amber-400">현금 부족(${fmtUsd(amtUsd - cashUsd)})</span>` : '';
+          box.innerHTML = `<span class="text-emerald-400 font-semibold">예상 매수</span> ${ticker} +${qty}주 @ $${px.toFixed(2)} (${fmtUsd(amtUsd)} / ${fmtKrw(amtKrw)}) → 총 <strong>${newQty.toLocaleString('en-US', { maximumFractionDigits: 4 })}주</strong> · 평단 <strong>$${newAvg.toFixed(2)}</strong>${autoCash ? ` · 예상 현금비중 <strong>${nextCashPct.toFixed(1)}%</strong>` : ' · 현금 미변경'}${warn}`;
+        } else {
+          if (qty > oldQty + 1e-6) {
+            box.innerHTML = `<span class="text-rose-400 font-semibold">매도 불가</span> 현재 보유 수량(${oldQty.toLocaleString('en-US', { maximumFractionDigits: 4 })}주)보다 많습니다.`;
+          } else {
+            const newQty = Math.max(0, oldQty - qty);
+            const nextCashUsd = autoCash ? (cashUsd + amtUsd) : cashUsd;
+            const nextGrandUsd = autoCash ? (grandUsd - qty * (qPrice || px) + amtUsd) : Math.max(0, grandUsd - qty * (qPrice || px));
+            const nextCashPct = nextGrandUsd > 0 ? (nextCashUsd / nextGrandUsd) * 100 : 0;
+            box.innerHTML = `<span class="text-rose-400 font-semibold">예상 매도</span> ${ticker} -${qty}주 @ $${px.toFixed(2)} (+${fmtUsd(amtUsd)} / +${fmtKrw(amtKrw)}) → 잔여 <strong>${newQty.toLocaleString('en-US', { maximumFractionDigits: 4 })}주</strong>${autoCash ? ` · 예상 현금비중 <strong>${nextCashPct.toFixed(1)}%</strong>` : ' · 현금 미변경'}`;
+          }
+        }
+        box.classList.remove('hidden');
+      } else {
+        const newAvg = avgRaw === '' ? (existing?.avgPrice || qPrice) : Number(avgRaw);
+        const deltaQty = qty - oldQty;
+        if (!autoCash || Math.abs(deltaQty) < 1e-6) {
+          box.classList.add('hidden');
+          return;
+        }
+        let cashDeltaUsd = 0;
+        if (deltaQty > 0) {
+          const spent = (newAvg > 0 && oldAvg > 0 && oldQty > 0) ? (qty * newAvg - oldQty * oldAvg) : (deltaQty * (newAvg || qPrice));
+          cashDeltaUsd = spent > 0 ? -spent : -(deltaQty * (newAvg || qPrice));
+        } else {
+          cashDeltaUsd = Math.abs(deltaQty) * (qPrice || newAvg || oldAvg);
+        }
+        const nextCashUsd = Math.max(0, cashUsd + cashDeltaUsd);
+        const nextGrandUsd = Math.max(0, grandUsd + deltaQty * (qPrice || newAvg) + (cashDeltaUsd < 0 ? -Math.min(cashUsd, Math.abs(cashDeltaUsd)) : cashDeltaUsd));
+        const nextCashPct = nextGrandUsd > 0 ? (nextCashUsd / nextGrandUsd) * 100 : 0;
+        box.innerHTML = `<span class="text-sky-400 font-semibold">직접 수정 · 현금 자동 반영</span> 수량 ${deltaQty > 0 ? '+' : ''}${deltaQty.toLocaleString('en-US', { maximumFractionDigits: 4 })}주 · 현금 ${cashDeltaUsd < 0 ? '-' : '+'}${fmtUsd(Math.abs(cashDeltaUsd))} → 예상 현금비중 <strong>${nextCashPct.toFixed(1)}%</strong>`;
+        box.classList.remove('hidden');
+      }
+    }
+
     function editPortfolioItem(ticker) {
       const items = loadPortfolioItems();
       const found = items.find(x => x.ticker === ticker);
       if (!found) return;
       const drawer = document.getElementById('pf-input-drawer');
       if (drawer) drawer.open = true;
+      pfFormMode = 'set';
       document.getElementById('pf-ticker').value = found.ticker;
       document.getElementById('pf-qty').value = found.qty;
       document.getElementById('pf-avg').value = found.avgPrice > 0 ? found.avgPrice : '';
+      updatePfFormUi();
       document.getElementById('pf-qty').focus();
     }
 
@@ -3321,23 +3495,115 @@
         showToast('보유 현금과 오늘 계좌 기록이 저장되었습니다.', 'success');
       });
 
+      document.getElementById('btn-pf-mode-trade')?.addEventListener('click', () => {
+        pfFormMode = 'trade';
+        updatePfFormUi();
+      });
+      document.getElementById('btn-pf-mode-set')?.addEventListener('click', () => {
+        pfFormMode = 'set';
+        updatePfFormUi();
+      });
+      document.getElementById('btn-pf-side-buy')?.addEventListener('click', () => {
+        pfTradeSide = 'buy';
+        updatePfFormUi();
+      });
+      document.getElementById('btn-pf-side-sell')?.addEventListener('click', () => {
+        pfTradeSide = 'sell';
+        updatePfFormUi();
+      });
+      document.getElementById('pf-ticker')?.addEventListener('change', updatePfFormUi);
+      document.getElementById('pf-qty')?.addEventListener('input', updatePfTradePreview);
+      document.getElementById('pf-avg')?.addEventListener('input', updatePfTradePreview);
+      document.getElementById('pf-auto-cash')?.addEventListener('change', updatePfTradePreview);
+      updatePfFormUi();
+
       document.getElementById('pf-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const ticker = document.getElementById('pf-ticker').value;
-        const qty = Number(document.getElementById('pf-qty').value);
+        const inputQty = Number(document.getElementById('pf-qty').value);
         const avgRaw = document.getElementById('pf-avg').value.trim();
-        const avgPrice = avgRaw === '' ? 0 : Number(avgRaw);
-        if (!Number.isFinite(qty) || qty <= 0) {
-          showToast('보유 수량을 0보다 크게 입력해주세요.', 'error');
+        const autoCash = !!document.getElementById('pf-auto-cash')?.checked;
+        if (!Number.isFinite(inputQty) || inputQty <= 0) {
+          showToast('수량을 0보다 크게 입력해주세요.', 'error');
           return;
         }
-        const items = loadPortfolioItems().filter(x => x.ticker !== ticker);
-        items.push({ ticker, qty, avgPrice: Number.isFinite(avgPrice) && avgPrice > 0 ? avgPrice : 0 });
-        savePortfolioItems(items);
+        const q = PORTFOLIO_QUOTES[ticker];
+        const qPrice = q && q.price > 0 ? q.price : 0;
+        const allItems = loadPortfolioItems();
+        const existing = allItems.find(x => x.ticker === ticker);
+        const otherItems = allItems.filter(x => x.ticker !== ticker);
+        const oldQty = existing ? existing.qty : 0;
+        const oldAvg = existing && existing.avgPrice > 0 ? existing.avgPrice : qPrice;
+
+        let cashRes = null;
+        let toastMsg = '';
+
+        if (pfFormMode === 'trade') {
+          const tradePrice = avgRaw === '' ? qPrice : Number(avgRaw);
+          if (!Number.isFinite(tradePrice) || tradePrice <= 0) {
+            showToast('체결 단가를 0보다 크게 입력해주세요.', 'error');
+            return;
+          }
+          const tradeAmtUsd = inputQty * tradePrice;
+          if (pfTradeSide === 'buy') {
+            const newQty = Math.round((oldQty + inputQty) * 10000) / 10000;
+            const newAvg = Math.round((((oldQty * oldAvg) + tradeAmtUsd) / newQty) * 10000) / 10000;
+            otherItems.push({ ticker, qty: newQty, avgPrice: newAvg });
+            savePortfolioItems(otherItems);
+            if (autoCash) cashRes = applyCashDeltaUsd(-tradeAmtUsd);
+            toastMsg = `${ticker} +${inputQty}주 매수($${tradePrice.toFixed(2)}) 반영`;
+          } else {
+            if (inputQty > oldQty + 1e-6) {
+              showToast(`보유 수량(${oldQty}주)보다 많이 매도할 수 없습니다.`, 'error');
+              return;
+            }
+            const newQty = Math.round((oldQty - inputQty) * 10000) / 10000;
+            if (newQty > 1e-6) {
+              otherItems.push({ ticker, qty: newQty, avgPrice: existing?.avgPrice || 0 });
+            }
+            savePortfolioItems(otherItems);
+            if (autoCash) cashRes = applyCashDeltaUsd(tradeAmtUsd);
+            toastMsg = `${ticker} -${inputQty}주 매도($${tradePrice.toFixed(2)}) 반영`;
+          }
+        } else {
+          const avgPrice = avgRaw === '' ? 0 : Number(avgRaw);
+          const safeAvg = Number.isFinite(avgPrice) && avgPrice > 0 ? avgPrice : 0;
+          otherItems.push({ ticker, qty: inputQty, avgPrice: safeAvg });
+          savePortfolioItems(otherItems);
+          if (autoCash && Math.abs(inputQty - oldQty) > 1e-6) {
+            const deltaQty = inputQty - oldQty;
+            let cashDeltaUsd = 0;
+            if (deltaQty > 0) {
+              const effNewAvg = safeAvg > 0 ? safeAvg : qPrice;
+              const spent = (safeAvg > 0 && oldAvg > 0 && oldQty > 0) ? (inputQty * safeAvg - oldQty * oldAvg) : (deltaQty * effNewAvg);
+              cashDeltaUsd = spent > 0 ? -spent : -(deltaQty * effNewAvg);
+            } else {
+              cashDeltaUsd = Math.abs(deltaQty) * (qPrice || safeAvg || oldAvg);
+            }
+            cashRes = applyCashDeltaUsd(cashDeltaUsd);
+          }
+          toastMsg = `${ticker} ${inputQty}주 저장 완료`;
+        }
+
         document.getElementById('pf-qty').value = '';
         document.getElementById('pf-avg').value = '';
+        document.getElementById('pf-trade-preview')?.classList.add('hidden');
         renderPortfolio(true);
-        showToast(`${ticker} ${qty}주 및 오늘 계좌 기록이 저장되었습니다.`, 'success');
+
+        if (cashRes) {
+          if (cashRes.addedUsd > 0) {
+            showToast(`${toastMsg} · 달러 현금 +${fmtUsd(cashRes.addedUsd)} 자동 반영`, 'success');
+          } else if (cashRes.shortfallUsd > 0.01) {
+            showToast(`${toastMsg} · 보유 현금 부족으로 $0까지 차감 (부족분 ${fmtUsd(cashRes.shortfallUsd)})`, 'info');
+          } else {
+            const parts = [];
+            if (cashRes.usedUsd > 0) parts.push(`달러 -${fmtUsd(cashRes.usedUsd)}`);
+            if (cashRes.usedKrw > 0) parts.push(`원화 -${fmtKrw(cashRes.usedKrw)}`);
+            showToast(`${toastMsg} · 현금 자동 차감(${parts.join(', ') || '$0'})`, 'success');
+          }
+        } else {
+          showToast(`${toastMsg} (현금 미변경)`, 'success');
+        }
       });
 
       document.getElementById('btn-pf-snap-now')?.addEventListener('click', () => {
