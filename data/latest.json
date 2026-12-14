@@ -65,7 +65,7 @@
       "afterHoursPrice": 631.8,
       "prevClose": 640.57,
       "open": 641.58,
-      "dayLow": 631.75,
+      "dayLow": 631.74,
       "dayHigh": 650.15,
       "ath": 762.86,
       "low52w": 554.41,
@@ -155,7 +155,7 @@
     }
   },
   "fx": {
-    "usdkrw": 1324.35,
+    "usdkrw": 1324.0,
     "updatedAt": "2026-12-14"
   },
   "portfolioQuotes": {
