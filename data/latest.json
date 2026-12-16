@@ -69,8 +69,8 @@
       "dayHigh": 641.92,
       "ath": 762.86,
       "low52w": 554.41,
-      "volume": 46476373,
-      "avgVolume": 56112569,
+      "volume": 48516405,
+      "avgVolume": 56180570,
       "forwardPE": 24.16
     },
     "SOXX": {
@@ -82,8 +82,8 @@
       "dayHigh": 138.25,
       "ath": 218.65,
       "low52w": 94.5,
-      "volume": 39867190,
-      "avgVolume": 45456493,
+      "volume": 40995830,
+      "avgVolume": 45494114,
       "forwardPE": 27.76
     },
     "SPY": {
@@ -95,8 +95,8 @@
       "dayHigh": 698.62,
       "ath": 781.62,
       "low52w": 626.11,
-      "volume": 59825810,
-      "avgVolume": 60219327,
+      "volume": 64122005,
+      "avgVolume": 60362533,
       "forwardPE": 17.1
     }
   },
@@ -155,7 +155,7 @@
     }
   },
   "fx": {
-    "usdkrw": 1355.26,
+    "usdkrw": 1354.93,
     "updatedAt": "2026-12-16"
   },
   "portfolioQuotes": {
