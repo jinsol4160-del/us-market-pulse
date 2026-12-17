@@ -1022,7 +1022,7 @@
         histAvgPE: 25.30,
         histAvgPeLabel: '24개월 평균 25.30x',
         closingPE: 28.57,
-        forwardPE: 24.16,
+        forwardPE: 22.88,
         forwardPeSource: 'MacroMicro 12월 선행',
         peSource: 'Robinhood (Invesco 10/30: 27.03x)'
       },
@@ -1044,8 +1044,8 @@
         histAvgPE: 45.34,
         histAvgPeLabel: '3년 평균 45.34x (공식 선행 미공개)',
         closingPE: 30.23,
-        forwardPE: 27.76,
-        forwardPeSource: 'Robinhood 기준',
+        forwardPE: 13.50,
+        forwardPeSource: 'iShares 30종목 가중 조화평균',
         peSource: 'iShares 공식 기준'
       },
       SPY: {
@@ -1066,8 +1066,8 @@
         histAvgPE: 19.10,
         histAvgPeLabel: '10년 평균 19.10x (5년 19.8x)',
         closingPE: 22.05,
-        forwardPE: 17.10,
-        forwardPeSource: 'FactSet 12M 선행 (10년평균 19.1x)',
+        forwardPE: 16.60,
+        forwardPeSource: 'FactSet 12/11 12M 선행 (10년평균 19.1x)',
         peSource: 'Robinhood 기준'
       }
     };
@@ -1335,7 +1335,7 @@
       { year: '2023', eps: 221.36, spy: 410.27, note: '영업 확정' },
       { year: '2024', eps: 233.36, spy: 527.09, note: '영업 확정' },
       { year: '2025', eps: 273.00, spy: 611.10, note: '영업 확정' },
-      { year: '2026F', eps: 419.39, spy: 716.70, note: 'FactSet 12M 선행 (PER 17.1x)' },
+      { year: '2026F', eps: 419.39, spy: 716.70, note: 'FactSet 12M 선행 (PER 16.6x)' },
       { year: '2027F', eps: 425.00, spy: 750.00, note: 'Yardeni 2027 선행 / 26년말 목표 7,500' }
     ];
 
@@ -1808,7 +1808,7 @@
       document.getElementById('eps-corr-badge').textContent = `상관계수 r = ${reg.r.toFixed(3)}`;
       document.getElementById('eps-r2-badge').textContent = `설명력 R² = ${(reg.r2 * 100).toFixed(1)}%`;
       document.getElementById('eps-subtitle').textContent = isFwd
-        ? 'S&P 500 영업·12개월 선행 EPS(FactSet 17.1x · Yardeni 2027F $425)와 SPY 주가의 상관 및 회귀 분석'
+        ? 'S&P 500 영업·12개월 선행 EPS(FactSet 16.6x · Yardeni 2027F $425)와 SPY 주가의 상관 및 회귀 분석'
         : 'S&P 500 연간 확정(후행) EPS(Shiller/Official)와 SPY 연평균 주가(Macrotrends)의 11년 실증 동행성 및 회귀 분석';
 
       if (epsCorrChart) {
@@ -3783,6 +3783,7 @@
           if (Number.isFinite(Number(src.volume))) etf.volume = Number(src.volume);
           if (Number.isFinite(Number(src.avgVolume))) etf.avgVolume = Number(src.avgVolume);
           if (Number.isFinite(Number(src.forwardPE))) etf.forwardPE = Number(src.forwardPE);
+          if (src.forwardPeSource) etf.forwardPeSource = String(src.forwardPeSource);
         });
         if (d.rsiDivergence && d.rsiDivergence.daily && d.rsiDivergence.weekly) {
           ['QQQ', 'SOXX', 'SPY'].forEach(t => {

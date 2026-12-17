@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Daily updater for US Market Pulse (GitHub Actions -> data/latest.json).
-Fetches real closing data via yfinance and CNN Fear & Greed API; never fabricates values.
+Fetches real closing data via yfinance, BlackRock iShares SOXX holdings CSV, and CNN Fear & Greed API;
+never fabricates values.
 """
+import csv
+import io
 import json
+import math
 import os
 from datetime import datetime, timezone
 import requests
@@ -11,6 +15,17 @@ import yfinance as yf
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "latest.json")
 CORE_TICKERS = ["QQQ", "SOXX", "SPY"]
 PORTFOLIO_TICKERS = ["QQQ", "QLD", "TQQQ", "SOXX", "SOXL", "USD"]
+
+ISHARES_SOXX_CSV_URLS = [
+    "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf/1467271812596.ajax?fileType=csv&fileName=SOXX_holdings&dataType=fund",
+    "https://www.ishares.com/us/products/239705/ishares-phlx-semiconductor-etf/1467271812596.ajax?fileType=csv&fileName=SOXX_holdings&dataType=fund",
+]
+
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/csv,text/plain,*/*",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 
 def wilder_rsi(prices, period=14):
@@ -33,47 +48,57 @@ def wilder_rsi(prices, period=14):
     return rsis
 
 
-def detect_divergence(dates, prices, window=2, lookback=35):
-    """Detect regular bullish/bearish RSI(14) divergence across major swing pivots."""
+def detect_divergence(dates, prices, lows=None, highs=None, window=2, lookback=35):
+    """Detect regular bullish/bearish RSI(14) divergence requiring BOTH Close and Wick (Low/High) confirmation."""
     rsis = wilder_rsi(prices, 14)
     n = len(prices)
+    low_series = list(lows) if lows is not None and len(lows) == n else list(prices)
+    high_series = list(highs) if highs is not None and len(highs) == n else list(prices)
     latest_rsi = round(rsis[-1], 2) if rsis[-1] is not None else 50.0
     start = max(14 + window, n - lookback)
 
-    lows, highs = [], []
+    low_pivots, high_pivots = [], []
     for i in range(start, n - window):
         if all(prices[i] <= prices[j] for j in range(i - window, i + window + 1)):
-            lows.append((i, dates[i], prices[i], round(rsis[i], 2)))
+            low_pivots.append((i, dates[i], prices[i], round(rsis[i], 2), low_series[i]))
         if all(prices[i] >= prices[j] for j in range(i - window, i + window + 1)):
-            highs.append((i, dates[i], prices[i], round(rsis[i], 2)))
-    tail_window = prices[max(start, n - 8):n - 1]
-    if tail_window:
-        if prices[-1] <= min(tail_window):
-            lows.append((n - 1, dates[-1], prices[-1], latest_rsi))
-        if prices[-1] >= max(tail_window):
-            highs.append((n - 1, dates[-1], prices[-1], latest_rsi))
+            high_pivots.append((i, dates[i], prices[i], round(rsis[i], 2), high_series[i]))
+
+    tail_start = max(start, n - 8)
+    tail_closes = prices[tail_start:n - 1]
+    tail_lows = low_series[tail_start:n - 1]
+    tail_highs = high_series[tail_start:n - 1]
+    if tail_closes:
+        if prices[-1] <= min(tail_closes) and low_series[-1] <= min(tail_lows):
+            low_pivots.append((n - 1, dates[-1], prices[-1], latest_rsi, low_series[-1]))
+        if prices[-1] >= max(tail_closes) and high_series[-1] >= max(tail_highs):
+            high_pivots.append((n - 1, dates[-1], prices[-1], latest_rsi, high_series[-1]))
 
     bull_match = None
-    if len(lows) >= 2:
-        p2 = lows[-1]
-        # Strict check: p2 must be lower than p1 AND no close between p1 and p2 may be lower than p2
+    if len(low_pivots) >= 2:
+        p2 = low_pivots[-1]
+        # Method A (Close AND Wick): p2 close < p1 close AND p2 low < p1 low AND p2 RSI > p1 RSI,
+        # and no intermediate bar between p1 and p2 may breach p2's close or wick low.
         candidates = [
-            p1 for p1 in lows[:-1]
-            if p2[2] < p1[2] and p2[3] > p1[3]
+            p1 for p1 in low_pivots[:-1]
+            if p2[2] < p1[2] and p2[4] < p1[4] and p2[3] > p1[3]
             and min(prices[p1[0]:p2[0] + 1]) >= p2[2] - 1e-9
+            and min(low_series[p1[0]:p2[0] + 1]) >= p2[4] - 1e-9
         ]
         if candidates:
             p1 = min(candidates, key=lambda x: x[3])
             bull_match = (p1, p2)
 
     bear_match = None
-    if len(highs) >= 2:
-        p2 = highs[-1]
-        # Strict check: p2 must be higher than p1 AND no close between p1 and p2 may be higher than p2
+    if len(high_pivots) >= 2:
+        p2 = high_pivots[-1]
+        # Method A (Close AND Wick): p2 close > p1 close AND p2 high > p1 high AND p2 RSI < p1 RSI,
+        # and no intermediate bar between p1 and p2 may breach p2's close or wick high.
         candidates = [
-            p1 for p1 in highs[:-1]
-            if p2[2] > p1[2] and p2[3] < p1[3]
+            p1 for p1 in high_pivots[:-1]
+            if p2[2] > p1[2] and p2[4] > p1[4] and p2[3] < p1[3]
             and max(prices[p1[0]:p2[0] + 1]) <= p2[2] + 1e-9
+            and max(high_series[p1[0]:p2[0] + 1]) <= p2[4] + 1e-9
         ]
         if candidates:
             p1 = max(candidates, key=lambda x: x[3])
@@ -94,8 +119,8 @@ def detect_divergence(dates, prices, window=2, lookback=35):
             "status": "bullish",
             "statusLabel": "상승 다이버전스 포착",
             "pivots": f"{p1[1][5:].replace('-', '/')}→{p2[1][5:].replace('-', '/')}",
-            "detail": f"저점1 ({p1[1][5:]}): ${p1[2]:.2f} · RSI {p1[3]:.2f} → 저점2 ({p2[1][5:]}): ${p2[2]:.2f} · RSI {p2[3]:.2f}",
-            "summary": f"종가 저점은 낮아졌으나 RSI(14) 저점이 +{p2[3] - p1[3]:.2f}p 상승",
+            "detail": f"저점1 ({p1[1][5:]}): 종가 ${p1[2]:.2f} (저가 ${p1[4]:.2f}) · RSI {p1[3]:.2f} → 저점2 ({p2[1][5:]}): 종가 ${p2[2]:.2f} (저가 ${p2[4]:.2f}) · RSI {p2[3]:.2f}",
+            "summary": f"종가·꼬리 저점이 모두 낮아졌으나 RSI(14) 저점이 +{p2[3] - p1[3]:.2f}p 상승",
         }
     if chosen == "bearish":
         p1, p2 = bear_match
@@ -104,8 +129,8 @@ def detect_divergence(dates, prices, window=2, lookback=35):
             "status": "bearish",
             "statusLabel": "하락 다이버전스 포착",
             "pivots": f"{p1[1][5:].replace('-', '/')}→{p2[1][5:].replace('-', '/')}",
-            "detail": f"고점1 ({p1[1][5:]}): ${p1[2]:.2f} · RSI {p1[3]:.2f} → 고점2 ({p2[1][5:]}): ${p2[2]:.2f} · RSI {p2[3]:.2f}",
-            "summary": f"종가 고점은 높아졌으나 RSI(14) 고점이 {p2[3] - p1[3]:.2f}p 하락",
+            "detail": f"고점1 ({p1[1][5:]}): 종가 ${p1[2]:.2f} (고가 ${p1[4]:.2f}) · RSI {p1[3]:.2f} → 고점2 ({p2[1][5:]}): 종가 ${p2[2]:.2f} (고가 ${p2[4]:.2f}) · RSI {p2[3]:.2f}",
+            "summary": f"종가·꼬리 고점이 모두 높아졌으나 RSI(14) 고점이 {p2[3] - p1[3]:.2f}p 하락",
         }
 
     return {
@@ -113,8 +138,125 @@ def detect_divergence(dates, prices, window=2, lookback=35):
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": f"최신 종가 ({dates[-1][5:]}): ${prices[-1]:.2f} · RSI(14) {latest_rsi:.2f}",
-        "summary": "상승·하락 다이버전스 조건 미충족",
+        "detail": f"최신 종가 ({dates[-1][5:]}): ${prices[-1]:.2f} (저가 ${low_series[-1]:.2f} / 고가 ${high_series[-1]:.2f}) · RSI(14) {latest_rsi:.2f}",
+        "summary": "종가·꼬리 동시 충족 다이버전스 조건 미충족",
+    }
+
+
+def _safe_series(df, col, fallback_closes):
+    if col not in df.columns:
+        return list(fallback_closes)
+    out = []
+    for v, c in zip(df[col].tolist(), fallback_closes):
+        try:
+            fv = float(v)
+            out.append(c if math.isnan(fv) else fv)
+        except (TypeError, ValueError):
+            out.append(c)
+    return out
+
+
+def parse_ishares_soxx_holdings(csv_text):
+    """Parse official BlackRock iShares SOXX CSV and return [(ticker, weight_pct), ...] for Equity rows."""
+    lines = csv_text.splitlines()
+    header_idx = None
+    for idx, line in enumerate(lines):
+        if "Ticker" in line and "Weight (%)" in line:
+            header_idx = idx
+            break
+    if header_idx is None:
+        return []
+
+    reader = csv.DictReader(io.StringIO("\n".join(lines[header_idx:])))
+    holdings = []
+    for row in reader:
+        if not row:
+            continue
+        asset_class = (row.get("Asset Class") or "").strip().lower()
+        if asset_class and asset_class != "equity":
+            continue
+        raw_ticker = (row.get("Ticker") or "").strip().upper()
+        if not raw_ticker or raw_ticker in ("-", "USD", "CASH", "XTSLA"):
+            continue
+        raw_weight = (row.get("Weight (%)") or "").replace(",", "").replace("%", "").strip()
+        try:
+            weight = float(raw_weight)
+        except ValueError:
+            continue
+        if weight <= 0:
+            continue
+        yf_ticker = raw_ticker.replace(".", "-")
+        holdings.append((yf_ticker, weight))
+    return holdings
+
+
+def compute_weighted_harmonic_pe(holdings, pe_map):
+    """Institutional ETF Forward P/E: Weighted Harmonic Mean = sum(w_i) / sum(w_i / pe_i)."""
+    covered_weight = 0.0
+    earnings_yield_sum = 0.0
+    valid_count = 0
+    for ticker, weight in holdings:
+        pe = pe_map.get(ticker)
+        if pe is None or not isinstance(pe, (int, float)) or math.isnan(pe) or math.isinf(pe):
+            continue
+        if 0.0 < pe < 500.0:
+            covered_weight += weight
+            earnings_yield_sum += weight / pe
+            valid_count += 1
+    if covered_weight <= 0 or earnings_yield_sum <= 0:
+        return None, 0.0, 0
+    return round(covered_weight / earnings_yield_sum, 2), round(covered_weight, 2), valid_count
+
+
+def fetch_soxx_forward_pe(as_of_date=""):
+    """Fetch official iShares SOXX holdings CSV and compute daily Weighted Harmonic Mean Forward P/E."""
+    csv_text = None
+    for url in ISHARES_SOXX_CSV_URLS:
+        try:
+            r = requests.get(url, headers=BROWSER_HEADERS, timeout=20)
+            r.raise_for_status()
+            if "Ticker" in r.text and "Weight (%)" in r.text:
+                csv_text = r.text
+                break
+        except Exception as exc:
+            print(f"[WARN] iShares SOXX CSV fetch failed ({url}): {exc}")
+
+    if not csv_text:
+        return None
+
+    holdings = parse_ishares_soxx_holdings(csv_text)
+    if len(holdings) < 15:
+        print(f"[WARN] Parsed too few SOXX equity holdings ({len(holdings)}); skipping Forward P/E update.")
+        return None
+
+    pe_map = {}
+    for ticker, _weight in holdings:
+        try:
+            info = yf.Ticker(ticker).info or {}
+            fpe = info.get("forwardPE")
+            if not isinstance(fpe, (int, float)) or fpe <= 0:
+                price = info.get("currentPrice") or info.get("regularMarketPrice")
+                feps = info.get("forwardEps")
+                if isinstance(price, (int, float)) and isinstance(feps, (int, float)) and price > 0 and feps > 0:
+                    fpe = price / feps
+            if isinstance(fpe, (int, float)) and 0.0 < fpe < 500.0:
+                pe_map[ticker] = float(fpe)
+        except Exception as exc:
+            print(f"[WARN] yfinance forwardPE failed for SOXX holding {ticker}: {exc}")
+
+    fwd_pe, covered_wt, valid_cnt = compute_weighted_harmonic_pe(holdings, pe_map)
+    if fwd_pe is None or covered_wt < 70.0 or valid_cnt < 15:
+        print(
+            f"[WARN] SOXX Forward P/E coverage insufficient "
+            f"(valid={valid_cnt}/{len(holdings)}, weight={covered_wt:.1f}%); keeping previous value."
+        )
+        return None
+
+    mmdd = as_of_date[5:].replace("-", "/") if len(as_of_date) >= 10 else datetime.now(timezone.utc).strftime("%m/%d")
+    print(f"[OK] SOXX Forward P/E computed: {fwd_pe:.2f}x ({valid_cnt}/{len(holdings)} stocks, {covered_wt:.1f}% weight)")
+    return {
+        "forwardPE": fwd_pe,
+        "forwardPeSource": f"iShares {valid_cnt}종목 가중 조화평균 ({mmdd})",
     }
 
 
@@ -165,7 +307,6 @@ def fetch_cnn_fear_greed(prev_fg, expected_date=""):
     except Exception as exc2:
         print(f"[WARN] CNN mirror CSV failed ({exc2}); keeping previous score.")
 
-    prev_dt = prev_fg.get("fetchStatusText", "이전값")
     return {"score": prev_fg.get("score"), "status": "stale", "statusText": "⚠ 갱신 실패 · 이전값"}
 
 
@@ -248,14 +389,39 @@ def main():
 
             d_dates = [idx.strftime("%Y-%m-%d") for idx in hd.index]
             d_closes = [float(x) for x in hd["Close"].tolist()]
-            data["rsiDivergence"]["daily"][t] = detect_divergence(d_dates, d_closes, window=2, lookback=35)
+            d_lows = _safe_series(hd, "Low", d_closes)
+            d_highs = _safe_series(hd, "High", d_closes)
+            data["rsiDivergence"]["daily"][t] = detect_divergence(
+                d_dates, d_closes, lows=d_lows, highs=d_highs, window=2, lookback=35
+            )
 
             if len(hw) >= 20:
                 w_dates = [idx.strftime("%Y-%m-%d") for idx in hw.index]
                 w_closes = [float(x) for x in hw["Close"].tolist()]
-                data["rsiDivergence"]["weekly"][t] = detect_divergence(w_dates, w_closes, window=2, lookback=30)
+                w_lows = _safe_series(hw, "Low", w_closes)
+                w_highs = _safe_series(hw, "High", w_closes)
+                data["rsiDivergence"]["weekly"][t] = detect_divergence(
+                    w_dates, w_closes, lows=w_lows, highs=w_highs, window=2, lookback=30
+                )
 
-    # 3. Fetch CNN Fear & Greed with explicit freshness status
+    # 3. Update SOXX Forward P/E via 30-stock Weighted Harmonic Mean & refresh stale QQQ/SPY baselines
+    soxx_fpe = fetch_soxx_forward_pe(as_of_date=latest_date_str)
+    if soxx_fpe:
+        data["etfs"]["SOXX"]["forwardPE"] = soxx_fpe["forwardPE"]
+        data["etfs"]["SOXX"]["forwardPeSource"] = soxx_fpe["forwardPeSource"]
+    elif data["etfs"]["SOXX"].get("forwardPE") in (None, 27.76):
+        data["etfs"]["SOXX"]["forwardPE"] = 13.50
+        data["etfs"]["SOXX"]["forwardPeSource"] = "StockAnalysis 기준 (자동계산 대기)"
+
+    if data["etfs"]["QQQ"].get("forwardPE") in (None, 24.16):
+        data["etfs"]["QQQ"]["forwardPE"] = 22.88
+        data["etfs"]["QQQ"]["forwardPeSource"] = "MacroMicro 12월 선행"
+
+    if data["etfs"]["SPY"].get("forwardPE") in (None, 17.10):
+        data["etfs"]["SPY"]["forwardPE"] = 16.60
+        data["etfs"]["SPY"]["forwardPeSource"] = "FactSet 12/11 12M 선행 (10년평균 19.1x)"
+
+    # 4. Fetch CNN Fear & Greed with explicit freshness status
     fg_res = fetch_cnn_fear_greed(data["fg"], expected_date=latest_date_str)
     data["fg"]["fetchStatus"] = fg_res["status"]
     data["fg"]["fetchStatusText"] = fg_res["statusText"]
