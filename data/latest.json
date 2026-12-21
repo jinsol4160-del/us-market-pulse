@@ -69,8 +69,8 @@
       "dayHigh": 681.6,
       "ath": 762.86,
       "low52w": 554.41,
-      "volume": 42647443,
-      "avgVolume": 52990544,
+      "volume": 43133977,
+      "avgVolume": 53006762,
       "forwardPE": 22.88,
       "forwardPeSource": "MacroMicro 12월 선행"
     },
@@ -83,8 +83,8 @@
       "dayHigh": 148.42,
       "ath": 218.65,
       "low52w": 100.04,
-      "volume": 39798721,
-      "avgVolume": 43523830,
+      "volume": 40320869,
+      "avgVolume": 43541235,
       "forwardPE": 13.5,
       "forwardPeSource": "StockAnalysis 기준 (자동계산 대기)"
     },
@@ -97,8 +97,8 @@
       "dayHigh": 733.45,
       "ath": 781.62,
       "low52w": 624.07,
-      "volume": 46951293,
-      "avgVolume": 59649843,
+      "volume": 49000745,
+      "avgVolume": 59718158,
       "forwardPE": 16.6,
       "forwardPeSource": "FactSet 12/11 12M 선행 (10년평균 19.1x)"
     }
@@ -158,7 +158,7 @@
     }
   },
   "fx": {
-    "usdkrw": 1333.29,
+    "usdkrw": 1332.38,
     "updatedAt": "2026-12-21"
   },
   "portfolioQuotes": {
