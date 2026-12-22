@@ -1,14 +1,10 @@
 {
-  "asOfDate": "2026-12-21",
+  "asOfDate": "2026-12-22",
   "fg": {
-    "score": 40.1,
-    "vix": 17.0,
-    "updatedLabel": "2026-12-21 자동 업데이트 · VIX 17.0 · R 0.85",
+    "score": 44.1,
+    "vix": 17.35,
+    "updatedLabel": "2026-12-22 자동 업데이트 · VIX 17.35 · R 0.86",
     "history": [
-      {
-        "label": "12/04",
-        "value": 39.8
-      },
       {
         "label": "12/07",
         "value": 32.0
@@ -52,53 +48,57 @@
       {
         "label": "12/21",
         "value": 40.1
+      },
+      {
+        "label": "12/22",
+        "value": 44.1
       }
     ],
     "fetchStatus": "ok",
-    "fetchStatusText": "12/21 정상",
-    "vix3m": 19.89,
-    "vixRatio": 0.855
+    "fetchStatusText": "12/22 정상",
+    "vix3m": 20.13,
+    "vixRatio": 0.862
   },
   "etfs": {
     "QQQ": {
-      "regularPrice": 677.99,
-      "afterHoursPrice": 677.99,
-      "prevClose": 677.9,
-      "open": 679.97,
-      "dayLow": 672.93,
-      "dayHigh": 681.6,
+      "regularPrice": 669.19,
+      "afterHoursPrice": 669.19,
+      "prevClose": 677.99,
+      "open": 670.19,
+      "dayLow": 663.36,
+      "dayHigh": 670.27,
       "ath": 762.86,
-      "low52w": 554.41,
-      "volume": 43133977,
-      "avgVolume": 53006762,
+      "low52w": 553.45,
+      "volume": 36998639,
+      "avgVolume": 52438397,
       "forwardPE": 22.88,
       "forwardPeSource": "MacroMicro 12월 선행"
     },
     "SOXX": {
-      "regularPrice": 147.52,
-      "afterHoursPrice": 147.52,
-      "prevClose": 148.74,
-      "open": 147.98,
-      "dayLow": 144.1,
-      "dayHigh": 148.42,
+      "regularPrice": 140.61,
+      "afterHoursPrice": 140.61,
+      "prevClose": 147.52,
+      "open": 140.49,
+      "dayLow": 138.11,
+      "dayHigh": 142.39,
       "ath": 218.65,
       "low52w": 100.04,
-      "volume": 40320869,
-      "avgVolume": 43541235,
+      "volume": 47664115,
+      "avgVolume": 43812823,
       "forwardPE": 13.5,
       "forwardPeSource": "StockAnalysis 기준 (자동계산 대기)"
     },
     "SPY": {
-      "regularPrice": 731.48,
-      "afterHoursPrice": 731.48,
-      "prevClose": 727.39,
-      "open": 731.34,
-      "dayLow": 728.35,
-      "dayHigh": 733.45,
+      "regularPrice": 728.7,
+      "afterHoursPrice": 728.7,
+      "prevClose": 731.48,
+      "open": 728.9,
+      "dayLow": 724.55,
+      "dayHigh": 729.05,
       "ath": 781.62,
       "low52w": 624.07,
-      "volume": 49000745,
-      "avgVolume": 59718158,
+      "volume": 40170560,
+      "avgVolume": 59418085,
       "forwardPE": 16.6,
       "forwardPeSource": "FactSet 12/11 12M 선행 (10년평균 19.1x)"
     }
@@ -106,15 +106,15 @@
   "rsiDivergence": {
     "daily": {
       "QQQ": {
-        "rsi": 56.19,
+        "rsi": 53.36,
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": "최신 종가 (12-21): $677.99 (저가 $672.93 / 고가 $681.60) · RSI(14) 56.19",
+        "detail": "최신 종가 (12-22): $669.19 (저가 $663.36 / 고가 $670.27) · RSI(14) 53.36",
         "summary": "종가·꼬리 동시 충족 다이버전스 조건 미충족"
       },
       "SOXX": {
-        "rsi": 54.63,
+        "rsi": 49.59,
         "status": "bullish",
         "statusLabel": "상승 다이버전스 포착",
         "pivots": "12/10→12/15",
@@ -122,33 +122,33 @@
         "summary": "종가·꼬리 저점이 모두 낮아졌으나 RSI(14) 저점이 +0.75p 상승"
       },
       "SPY": {
-        "rsi": 54.01,
+        "rsi": 52.7,
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": "최신 종가 (12-21): $731.48 (저가 $728.35 / 고가 $733.45) · RSI(14) 54.01",
+        "detail": "최신 종가 (12-22): $728.70 (저가 $724.55 / 고가 $729.05) · RSI(14) 52.70",
         "summary": "종가·꼬리 동시 충족 다이버전스 조건 미충족"
       }
     },
     "weekly": {
       "QQQ": {
-        "rsi": 49.29,
+        "rsi": 47.96,
         "status": "bearish",
         "statusLabel": "하락 다이버전스 포착",
         "pivots": "06/15→10/05",
-        "detail": "고점1 (06-15): 종가 $739.04 (고가 $743.17) · RSI 70.85 → 고점2 (10-05): 종가 $751.27 (고가 $762.86) · RSI 65.17",
+        "detail": "고점1 (06-15): 종가 $737.75 (고가 $741.87) · RSI 70.85 → 고점2 (10-05): 종가 $749.96 (고가 $761.53) · RSI 65.17",
         "summary": "종가·꼬리 고점이 모두 높아졌으나 RSI(14) 고점이 -5.68p 하락"
       },
       "SOXX": {
-        "rsi": 46.79,
+        "rsi": 44.4,
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": "최신 종가 (12-21): $147.52 (저가 $144.10 / 고가 $148.42) · RSI(14) 46.79",
+        "detail": "최신 종가 (12-21): $140.61 (저가 $138.11 / 고가 $148.42) · RSI(14) 44.40",
         "summary": "종가·꼬리 동시 충족 다이버전스 조건 미충족"
       },
       "SPY": {
-        "rsi": 49.2,
+        "rsi": 48.51,
         "status": "bearish",
         "statusLabel": "하락 다이버전스 포착",
         "pivots": "08/10→10/05",
@@ -158,48 +158,48 @@
     }
   },
   "fx": {
-    "usdkrw": 1332.38,
-    "updatedAt": "2026-12-21"
+    "usdkrw": 1336.81,
+    "updatedAt": "2026-12-22"
   },
   "portfolioQuotes": {
     "QQQ": {
-      "price": 677.99,
-      "prevClose": 677.9,
+      "price": 669.19,
+      "prevClose": 677.99,
       "name": "Invesco QQQ Trust (1x 나스닥100)",
       "leverage": 1,
       "theme": "나스닥"
     },
     "QLD": {
-      "price": 77.42,
-      "prevClose": 77.1,
+      "price": 75.39,
+      "prevClose": 77.42,
       "name": "ProShares Ultra QQQ (2x 나스닥100)",
       "leverage": 2,
       "theme": "나스닥"
     },
     "TQQQ": {
-      "price": 54.19,
-      "prevClose": 53.88,
+      "price": 52.08,
+      "prevClose": 54.19,
       "name": "ProShares UltraPro QQQ (3x 나스닥100)",
       "leverage": 3,
       "theme": "나스닥"
     },
     "SOXX": {
-      "price": 147.52,
-      "prevClose": 148.74,
+      "price": 140.61,
+      "prevClose": 147.52,
       "name": "iShares Semiconductor (1x 반도체)",
       "leverage": 1,
       "theme": "반도체"
     },
     "SOXL": {
-      "price": 44.24,
-      "prevClose": 45.27,
+      "price": 38.15,
+      "prevClose": 44.24,
       "name": "Direxion Semiconductor Bull 3X (3x 반도체)",
       "leverage": 3,
       "theme": "반도체"
     },
     "USD": {
-      "price": 46.59,
-      "prevClose": 46.7,
+      "price": 42.64,
+      "prevClose": 46.59,
       "name": "ProShares Ultra Semiconductors (2x 반도체)",
       "leverage": 2,
       "theme": "반도체"
