@@ -64,13 +64,13 @@
       "regularPrice": 680.84,
       "afterHoursPrice": 680.84,
       "prevClose": 677.26,
-      "open": 679.04,
+      "open": 679.05,
       "dayLow": 678.54,
-      "dayHigh": 683.47,
+      "dayHigh": 683.49,
       "ath": 762.86,
       "low52w": 553.45,
-      "volume": 18437086,
-      "avgVolume": 51319972,
+      "volume": 18437100,
+      "avgVolume": 51319973,
       "forwardPE": 22.88,
       "forwardPeSource": "MacroMicro 12월 선행"
     },
@@ -78,12 +78,12 @@
       "regularPrice": 141.76,
       "afterHoursPrice": 141.76,
       "prevClose": 143.13,
-      "open": 142.4,
+      "open": 142.51,
       "dayLow": 140.67,
       "dayHigh": 143.83,
       "ath": 218.65,
       "low52w": 100.04,
-      "volume": 11293101,
+      "volume": 11293100,
       "avgVolume": 41988796,
       "forwardPE": 13.5,
       "forwardPeSource": "StockAnalysis 기준 (자동계산 대기)"
@@ -93,12 +93,12 @@
       "afterHoursPrice": 740.23,
       "prevClose": 734.44,
       "open": 736.62,
-      "dayLow": 736.28,
-      "dayHigh": 740.46,
+      "dayLow": 736.27,
+      "dayHigh": 740.47,
       "ath": 781.62,
       "low52w": 624.07,
-      "volume": 27997541,
-      "avgVolume": 58911571,
+      "volume": 27997500,
+      "avgVolume": 58911570,
       "forwardPE": 16.6,
       "forwardPeSource": "FactSet 12/11 12M 선행 (10년평균 19.1x)"
     }
@@ -110,7 +110,7 @@
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": "최신 종가 (12-24): $680.84 (저가 $678.54 / 고가 $683.47) · RSI(14) 56.88",
+        "detail": "최신 종가 (12-24): $680.84 (저가 $678.54 / 고가 $683.49) · RSI(14) 56.88",
         "summary": "종가·꼬리 동시 충족 다이버전스 조건 미충족"
       },
       "SOXX": {
@@ -126,7 +126,7 @@
         "status": "none",
         "statusLabel": "다이버전스 미포착",
         "pivots": "",
-        "detail": "최신 종가 (12-24): $740.23 (저가 $736.28 / 고가 $740.46) · RSI(14) 57.49",
+        "detail": "최신 종가 (12-24): $740.23 (저가 $736.27 / 고가 $740.47) · RSI(14) 57.49",
         "summary": "종가·꼬리 동시 충족 다이버전스 조건 미충족"
       }
     },
@@ -158,8 +158,8 @@
     }
   },
   "fx": {
-    "usdkrw": 1332.98,
-    "updatedAt": "2026-12-24"
+    "usdkrw": 1332.78,
+    "updatedAt": "2026-12-25"
   },
   "portfolioQuotes": {
     "QQQ": {
