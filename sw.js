@@ -1,4 +1,4 @@
-const CACHE_NAME = 'us-market-pulse-v2';
+const CACHE_NAME = 'us-market-pulse-v3';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -20,9 +20,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first: always fetch latest market data & HTML, fallback to cache if offline
+  // Always bypass HTTP disk cache for HTML & latest.json so GitHub Pages updates appear immediately
+  const isDocOrData = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.json') || url.pathname.endsWith('/');
+  const req = isDocOrData ? new Request(event.request, { cache: 'no-store' }) : event.request;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((response) => {
         if (response && response.status === 200) {
           const copy = response.clone();
