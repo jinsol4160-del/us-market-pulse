@@ -568,39 +568,6 @@
       <p class="text-[11px] text-slate-500 mt-3">※ 판정 기준: 일반 상승 다이버전스(최근 2개 피벗 저점에서 주가 하락 + RSI 상승), 일반 하락 다이버전스(최근 2개 피벗 고점에서 주가 상승 + RSI 하락). 이 카드의 수치는 2026-11-25 종가 실측값이며, 매일 최신 판정은 예약된 오전 7시경 자동 리포트로 전달됩니다.</p>
     </section>
 
-    <!-- EPS vs Stock Price Correlation Section -->
-    <section class="glass-card rounded-2xl p-5">
-      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-base font-bold text-white">EPS vs 주가 상관관계 그래프 (2016~2026)</h2>
-            <span id="eps-corr-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 tabular-nums">상관계수 r = 0.94</span>
-            <span id="eps-r2-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 tabular-nums">설명력 R² = 88%</span>
-          </div>
-          <p id="eps-subtitle" class="text-xs text-slate-400 mt-0.5">S&amp;P 500 연간 확정 EPS(Shiller)와 SPY 연평균 주가(Macrotrends)의 실증 동행성 및 회귀 분석</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Forward vs Trailing EPS Toggle -->
-          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs" id="eps-type-tabs">
-            <button data-eps-type="forward" type="button" class="eps-type-btn px-2.5 py-1.5 rounded-md font-semibold bg-violet-500/20 text-violet-300 transition">선행 EPS (Forward)</button>
-            <button data-eps-type="trailing" type="button" class="eps-type-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">후행 EPS (확정)</button>
-          </div>
-          <!-- Chart View Mode Toggle -->
-          <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs" id="eps-view-tabs">
-            <button data-eps-view="dual" type="button" class="eps-view-btn px-2.5 py-1.5 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition">시계열 동행 (이중축)</button>
-            <button data-eps-view="scatter" type="button" class="eps-view-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">상관 산점도 · 추세선</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="relative h-72">
-        <canvas id="epsCorrChart"></canvas>
-      </div>
-
-      <!-- Implied EPS Cards for QQQ, SOXX, SPY -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-white/[0.06] tabular-nums" id="implied-eps-cards"></div>
-
-    </section>
 
     <!-- Footer with Verified Sources -->
     <footer class="border-t border-white/[0.06] pt-4 pb-8 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1263,9 +1230,6 @@
     let intradayChart = null;
     let drawdownChart = null;
     let perChart = null;
-    let epsCorrChart = null;
-    let epsViewMode = 'dual'; // 'dual' | 'scatter'
-    let epsTypeMode = 'forward'; // 'forward' | 'trailing'
     let rsiTimeframe = 'daily'; // 'daily' | 'weekly'
 
     // Verified Wilder RSI(14) & Pivot Divergence computed from Google Finance closing series (as of 2026-11-25)
@@ -1369,34 +1333,6 @@
       }).join('');
     }
 
-    // Verified S&P 500 Operating & 12M Forward EPS (NYU Stern 2018-23, YCharts 2024, First Trust 2025, FactSet 2026F, Yardeni 2027F)
-    const FORWARD_EPS_PRICE_HISTORY = [
-      { year: '2018', eps: 148.34, spy: 241.94, note: '영업 확정' },
-      { year: '2019', eps: 162.35, spy: 261.70, note: '영업 확정' },
-      { year: '2020', eps: 139.76, spy: 294.59, note: '영업 확정' },
-      { year: '2021', eps: 206.38, spy: 397.13, note: '영업 확정' },
-      { year: '2022', eps: 219.49, spy: 386.07, note: '영업 확정' },
-      { year: '2023', eps: 221.36, spy: 410.27, note: '영업 확정' },
-      { year: '2024', eps: 233.36, spy: 527.09, note: '영업 확정' },
-      { year: '2025', eps: 273.00, spy: 611.10, note: '영업 확정' },
-      { year: '2026F', eps: 419.39, spy: 716.70, note: 'FactSet 12M 선행 (PER 16.6x)' },
-      { year: '2027F', eps: 425.00, spy: 750.00, note: 'Yardeni 2027 선행 / 26년말 목표 7,500' }
-    ];
-
-    // Verified 11-Year S&P 500 Annual EPS (in2013dollars / Shiller) & SPY Annual Average Price (Macrotrends)
-    const EPS_PRICE_HISTORY = [
-      { year: '2016', eps: 86.50,  spy: 177.70 },
-      { year: '2017', eps: 96.46,  spy: 211.89 },
-      { year: '2018', eps: 111.73, spy: 241.94 },
-      { year: '2019', eps: 133.06, spy: 261.70 },
-      { year: '2020', eps: 131.76, spy: 294.59 },
-      { year: '2021', eps: 105.49, spy: 397.13 },
-      { year: '2022', eps: 197.88, spy: 386.07 },
-      { year: '2023', eps: 173.56, spy: 410.27 },
-      { year: '2024', eps: 192.08, spy: 527.09 },
-      { year: '2025', eps: 212.34, spy: 611.10 },
-      { year: '2026', eps: 247.66, spy: 725.38 }
-    ];
 
     function computeLinearRegression(points) {
       const n = points.length;
@@ -1846,195 +1782,6 @@
       document.getElementById('sim-pe-out').textContent = `${implied.toFixed(2)}x`;
     }
 
-    function renderEpsCorrelation() {
-      const isFwd = epsTypeMode === 'forward';
-      const activeSeries = isFwd ? FORWARD_EPS_PRICE_HISTORY : EPS_PRICE_HISTORY;
-      const pts = activeSeries.map(d => ({ x: d.eps, y: d.spy, year: d.year, note: d.note || '' }));
-      const reg = computeLinearRegression(pts);
-
-      document.getElementById('eps-corr-badge').textContent = `상관계수 r = ${reg.r.toFixed(3)}`;
-      document.getElementById('eps-r2-badge').textContent = `설명력 R² = ${(reg.r2 * 100).toFixed(1)}%`;
-      document.getElementById('eps-subtitle').textContent = isFwd
-        ? 'S&P 500 영업·12개월 선행 EPS(FactSet 16.6x · Yardeni 2027F $425)와 SPY 주가의 상관 및 회귀 분석'
-        : 'S&P 500 연간 확정(후행) EPS(Shiller/Official)와 SPY 연평균 주가(Macrotrends)의 11년 실증 동행성 및 회귀 분석';
-
-      if (epsCorrChart) {
-        epsCorrChart.destroy();
-        epsCorrChart = null;
-      }
-
-      const ctx = document.getElementById('epsCorrChart').getContext('2d');
-      const epsSeriesLabel = isFwd ? 'S&P 500 영업·선행 EPS ($)' : 'S&P 500 후행 확정 EPS ($)';
-      const epsColor = isFwd ? '#a78bfa' : '#fbbf24';
-      const epsBg = isFwd ? 'rgba(167, 139, 250, 0.15)' : 'rgba(251, 191, 36, 0.14)';
-
-      if (epsViewMode === 'dual') {
-        epsCorrChart = new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels: activeSeries.map(d => d.year),
-            datasets: [
-              {
-                label: epsSeriesLabel,
-                data: activeSeries.map(d => d.eps),
-                yAxisID: 'yEps',
-                borderColor: epsColor,
-                backgroundColor: epsBg,
-                borderWidth: 2.5,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                tension: 0.25,
-                fill: true
-              },
-              {
-                label: isFwd ? 'SPY 주가 / 목표 ($)' : 'SPY 연평균 주가 ($)',
-                data: activeSeries.map(d => d.spy),
-                yAxisID: 'yPrice',
-                borderColor: '#38bdf8',
-                backgroundColor: 'rgba(56, 189, 248, 0.10)',
-                borderWidth: 2.5,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                tension: 0.25,
-                fill: false
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: {
-                position: 'top',
-                align: 'end',
-                labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } }
-              },
-              tooltip: {
-                backgroundColor: '#0f172a',
-                borderColor: '#334155',
-                borderWidth: 1,
-                callbacks: {
-                  label: (c) => `${c.dataset.label}: $${c.parsed.y.toFixed(2)}`
-                }
-              }
-            },
-            scales: {
-              yEps: {
-                type: 'linear',
-                position: 'left',
-                title: { display: true, text: 'S&P 500 EPS ($)', color: '#fbbf24', font: { size: 11 } },
-                ticks: { color: '#fbbf24', font: { size: 11 }, callback: (v) => `$${v}` }
-              },
-              yPrice: {
-                type: 'linear',
-                position: 'right',
-                grid: { drawOnChartArea: false },
-                title: { display: true, text: 'SPY 주가 ($)', color: '#38bdf8', font: { size: 11 } },
-                ticks: { color: '#38bdf8', font: { size: 11 }, callback: (v) => `$${v}` }
-              },
-              x: { ticks: { font: { size: 11 } } }
-            }
-          }
-        });
-      } else {
-        const minX = Math.min(...pts.map(p => p.x));
-        const maxX = Math.max(...pts.map(p => p.x));
-        const trendLine = [
-          { x: minX, y: reg.slope * minX + reg.intercept },
-          { x: maxX, y: reg.slope * maxX + reg.intercept }
-        ];
-        epsCorrChart = new Chart(ctx, {
-          type: 'scatter',
-          data: {
-            datasets: [
-              {
-                label: '연도별 EPS vs SPY 주가 (2016~2026)',
-                data: pts,
-                backgroundColor: '#38bdf8',
-                borderColor: '#e0f2fe',
-                borderWidth: 1.5,
-                pointRadius: 6,
-                pointHoverRadius: 8
-              },
-              {
-                label: `선형 회귀 추세선 (y = ${reg.slope.toFixed(2)}x ${reg.intercept >= 0 ? '+' : '-'} ${Math.abs(reg.intercept).toFixed(1)})`,
-                data: trendLine,
-                type: 'line',
-                borderColor: '#fbbf24',
-                borderWidth: 2,
-                borderDash: [6, 4],
-                pointRadius: 0,
-                fill: false
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: 'top',
-                align: 'end',
-                labels: { boxWidth: 10, font: { size: 11 } }
-              },
-              tooltip: {
-                backgroundColor: '#0f172a',
-                borderColor: '#334155',
-                borderWidth: 1,
-                callbacks: {
-                  label: (c) => {
-                    const raw = c.raw;
-                    if (raw && raw.year) {
-                      return `${raw.year}년 · EPS $${raw.x.toFixed(2)} → SPY $${raw.y.toFixed(2)}`;
-                    }
-                    return `추세선: EPS $${c.parsed.x.toFixed(1)} → SPY $${c.parsed.y.toFixed(1)}`;
-                  }
-                }
-              }
-            },
-            scales: {
-              x: {
-                title: { display: true, text: 'S&P 500 연간 EPS ($)', color: '#fbbf24', font: { size: 11 } },
-                ticks: { font: { size: 11 }, callback: (v) => `$${v}` }
-              },
-              y: {
-                title: { display: true, text: 'SPY 연평균 주가 ($)', color: '#38bdf8', font: { size: 11 } },
-                ticks: { font: { size: 11 }, callback: (v) => `$${v}` }
-              }
-            }
-          }
-        });
-      }
-
-      // Render Implied EPS cards for QQQ, SOXX, SPY (switches between Trailing & Forward)
-      const cardsEl = document.getElementById('implied-eps-cards');
-      cardsEl.innerHTML = ['QQQ', 'SOXX', 'SPY'].map(t => {
-        const etf = state.etfs[t];
-        const peUsed = isFwd ? etf.forwardPE : etf.closingPE;
-        const eps = peUsed > 0 ? etf.regularPrice / peUsed : 0;
-        const yieldPct = peUsed > 0 ? (100 / peUsed) : 0;
-        const modeTag = isFwd ? '선행 내재 EPS' : '후행 내재 EPS';
-        const peLabel = isFwd ? `선행 PER ${peUsed.toFixed(2)}x` : `종가 PER ${peUsed.toFixed(2)}x`;
-        const valColor = isFwd ? 'text-violet-300' : 'text-amber-300';
-        return `
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full" style="background:${etf.accent}"></span>
-                <span class="text-xs font-bold text-white">${etf.ticker} ${modeTag}</span>
-              </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">종가 ${fmtUsd(etf.regularPrice)} ÷ ${peLabel}</div>
-            </div>
-            <div class="text-right">
-              <div class="text-base font-extrabold ${valColor}">${fmtUsd(eps)}</div>
-              <div class="text-[10px] text-slate-400">이익수익률 ${yieldPct.toFixed(2)}%</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
     function calcVolatilityPanicScore(vixVal, vixRatio) {
       if (vixRatio !== null && Number.isFinite(vixRatio) && vixRatio > 0) {
         if (vixVal >= 25 && vixRatio >= 1.10) return 2;
@@ -2230,7 +1977,6 @@
       try { renderIntradayChart(); } catch (e) { console.error(e); }
       try { renderAnalyticsCharts(); } catch (e) { console.error(e); }
       try { renderSummaryTable(); } catch (e) { console.error(e); }
-      try { renderEpsCorrelation(); } catch (e) { console.error(e); }
       try { renderRsiDivergence(); } catch (e) { console.error(e); }
       try { renderTechnicalAndValuation(); } catch (e) { console.error(e); }
     }
@@ -2414,34 +2160,6 @@
               : 'rsi-tf-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
           });
           renderRsiDivergence();
-        });
-      });
-
-      // EPS Trailing vs Forward Type Tabs
-      document.querySelectorAll('.eps-type-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          epsTypeMode = btn.dataset.epsType;
-          document.querySelectorAll('.eps-type-btn').forEach(b => {
-            b.className = b === btn
-              ? (epsTypeMode === 'forward'
-                ? 'eps-type-btn px-2.5 py-1.5 rounded-md font-semibold bg-violet-500/20 text-violet-300 transition'
-                : 'eps-type-btn px-2.5 py-1.5 rounded-md font-semibold bg-amber-500/20 text-amber-300 transition')
-              : 'eps-type-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
-          });
-          renderEpsCorrelation();
-        });
-      });
-
-      // EPS Correlation View Tabs
-      document.querySelectorAll('.eps-view-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          epsViewMode = btn.dataset.epsView;
-          document.querySelectorAll('.eps-view-btn').forEach(b => {
-            b.className = b === btn
-              ? 'eps-view-btn px-2.5 py-1.5 rounded-md font-semibold bg-sky-500/20 text-sky-300 transition'
-              : 'eps-view-btn px-2.5 py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
-          });
-          renderEpsCorrelation();
         });
       });
 
