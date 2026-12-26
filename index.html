@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0e0f11" />
+  <meta name="theme-color" content="#090b10" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,6 +19,11 @@
   <style>
     :root {
       color-scheme: dark;
+      --bg-canvas: #090b10;
+      --surface-card: linear-gradient(180deg, rgba(20, 24, 33, 0.96) 0%, rgba(14, 17, 24, 0.98) 100%);
+      --surface-sub: rgba(9, 12, 18, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.075);
+      --border-hover: rgba(255, 255, 255, 0.15);
     }
     html, body {
       -webkit-tap-highlight-color: transparent;
@@ -27,10 +32,13 @@
     }
     body {
       font-family: 'Pretendard Variable', Pretendard, 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-      background-color: #0e0f11;
-      color: #f4f5f7;
-      letter-spacing: -0.015em;
-      padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(ellipse 85% 32% at 50% -10%, rgba(56, 189, 248, 0.075), transparent 72%);
+      background-attachment: fixed;
+      color: #f3f5f8;
+      letter-spacing: -0.016em;
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
     }
     @media (max-width: 767px) {
       input, select, textarea { font-size: 16px !important; }
@@ -40,20 +48,56 @@
       font-variant-numeric: tabular-nums;
     }
     .glass-card {
-      background: #16181c;
-      border: 1px solid rgba(255, 255, 255, 0.055);
-      box-shadow: none;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 32px -18px rgba(0, 0, 0, 0.8);
     }
     .sub-card {
-      background: #1e2127;
-      border: 1px solid rgba(255, 255, 255, 0.045);
+      background: var(--surface-sub);
+      border: 1px solid rgba(255, 255, 255, 0.065);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .sub-card:hover {
+      border-color: var(--border-hover);
     }
     .domino-mint {
       color: #4ee378;
     }
     .domino-pill {
-      background: #1e2127;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    button {
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    button:active {
+      transform: scale(0.975);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: rgba(56, 189, 248, 0.55) !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+    table tbody tr {
+      transition: background-color 0.14s ease;
+    }
+    table tbody tr:hover {
+      background-color: rgba(255, 255, 255, 0.025);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.38);
     }
     .live-dot {
       animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
@@ -69,11 +113,11 @@
       animation: flashDown 0.65s ease;
     }
     @keyframes flashUp {
-      0% { background-color: rgba(16, 185, 129, 0.22); }
+      0% { background-color: rgba(16, 185, 129, 0.2); }
       100% { background-color: transparent; }
     }
     @keyframes flashDown {
-      0% { background-color: rgba(239, 68, 68, 0.22); }
+      0% { background-color: rgba(239, 68, 68, 0.2); }
       100% { background-color: transparent; }
     }
     input[type="range"] {
@@ -86,16 +130,16 @@
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- Slim Mobile-First Sticky Header -->
-  <header class="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0e0f11]/95 backdrop-blur-md">
+  <header class="sticky top-0 z-30 border-b border-white/[0.07] bg-[#090b10]/85 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-[#4ee378]/15 border border-[#4ee378]/25 flex items-center justify-center shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400/20 to-sky-400/15 border border-emerald-400/30 shadow-[0_0_16px_rgba(78,227,120,0.14)] flex items-center justify-center shrink-0">
           <i data-lucide="activity" class="w-4 h-4 text-[#4ee378]"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">US Market Pulse</h1>
-            <span id="feed-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80 shrink-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">US Market Pulse</h1>
+            <span id="feed-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.045] text-slate-300 border border-white/[0.09] shrink-0">
               <span id="feed-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               <span id="feed-status-text">12/01 종가</span>
             </span>
@@ -105,15 +149,15 @@
 
       <!-- Compact Toolbar Controls -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <div class="hidden sm:inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-[11px]">
-          <button id="btn-session-regular" type="button" class="px-2 py-1 rounded-md font-medium transition bg-sky-500/20 text-sky-300">정규장</button>
-          <button id="btn-session-after" type="button" class="px-2 py-1 rounded-md font-medium transition text-slate-400 hover:text-slate-200">애프터</button>
+        <div class="hidden sm:inline-flex rounded-lg bg-white/[0.035] p-0.5 border border-white/[0.08] text-[11px]">
+          <button id="btn-session-regular" type="button" class="px-2.5 py-1 rounded-md font-semibold transition bg-sky-500/20 text-sky-300">정규장</button>
+          <button id="btn-session-after" type="button" class="px-2.5 py-1 rounded-md font-semibold transition text-slate-400 hover:text-slate-200">애프터</button>
         </div>
-        <button id="btn-color-mode" type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-medium text-slate-300 transition" title="상승/하락 색상 전환">
+        <button id="btn-color-mode" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-[11px] font-medium text-slate-300 transition" title="상승/하락 색상 전환">
           <i data-lucide="palette" class="w-3.5 h-3.5 text-sky-400"></i>
           <span id="color-mode-label" class="hidden sm:inline">미국식 (▲초록)</span>
         </button>
-        <button id="btn-open-settings" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold transition" title="시세·API 수동 설정">
+        <button id="btn-open-settings" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-slate-100 text-[11px] font-semibold transition" title="시세·API 수동 설정">
           <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-400"></i>
           <span class="hidden sm:inline">설정</span>
         </button>
@@ -122,8 +166,8 @@
   </header>
 
   <!-- Mobile-Native 3-ETF Compact Price Bar (Zero Iframe Flash / Zero Clipping) -->
-  <div class="md:hidden border-b border-white/[0.06] bg-[#121418]">
-    <div id="mob-price-strip" class="max-w-lg mx-auto px-3 py-2 grid grid-cols-3 divide-x divide-white/[0.06] tabular-nums text-center"></div>
+  <div class="md:hidden border-b border-white/[0.06] bg-[#0c0f16]/95 backdrop-blur-md">
+    <div id="mob-price-strip" class="max-w-lg mx-auto px-2.5 py-2 grid grid-cols-3 divide-x divide-white/[0.06] tabular-nums text-center"></div>
   </div>
 
   <!-- TradingView Live Ticker Tape (Desktop Only) -->
@@ -180,29 +224,29 @@
       </div>
 
       <!-- Macro Sentiment Strip (VIX + Panic Ratio Integrated Axis & CNN F&G) -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4 tabular-nums">
-        <div class="sub-card rounded-xl px-3.5 py-2.5 flex flex-col justify-between gap-1">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3 tabular-nums">
+        <div class="sub-card rounded-xl px-3 py-2 flex flex-col justify-between gap-0.5">
           <div class="flex items-center justify-between gap-1">
-            <span id="tech-vix-label" class="text-[11px] font-medium text-slate-400">CBOE VIX (12/01)</span>
-            <span class="text-[10px] text-slate-500">변동성·패닉축</span>
+            <span id="tech-vix-label" class="text-[10.5px] font-medium text-slate-400">CBOE VIX (12/01)</span>
+            <span class="text-[9.5px] text-slate-500">변동성축</span>
           </div>
-          <div id="tech-vix-val" class="text-sm sm:text-base font-extrabold text-amber-300 tracking-tight">21.96 (+0점)</div>
+          <div id="tech-vix-val" class="text-sm font-extrabold text-amber-300 tracking-tight">21.96 (+0점)</div>
         </div>
-        <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener noreferrer" class="sub-card rounded-xl px-3.5 py-2.5 flex flex-col justify-between gap-1 hover:border-sky-500/40 transition group" title="CNN 공포탐욕지수 원문 바로 확인">
+        <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener noreferrer" class="sub-card rounded-xl px-3 py-2 flex flex-col justify-between gap-0.5 hover:border-sky-500/40 transition group" title="CNN 공포탐욕지수 원문 바로 확인">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] font-medium text-slate-400 group-hover:text-sky-300 transition">CNN 공포탐욕 ↗</span>
-            <span id="tech-fg-status" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">12/01 정상</span>
+            <span class="text-[10.5px] font-medium text-slate-400 group-hover:text-sky-300 transition">CNN 공포탐욕 ↗</span>
+            <span id="tech-fg-status" class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">12/01 정상</span>
           </div>
-          <div id="tech-fg-val" class="text-sm sm:text-base font-extrabold text-amber-300 tracking-tight">29 (+0점)</div>
+          <div id="tech-fg-val" class="text-sm font-extrabold text-amber-300 tracking-tight">29 (+0점)</div>
         </a>
-        <div class="sub-card rounded-xl px-3.5 py-2.5 flex flex-col justify-between gap-1 col-span-2 sm:col-span-1">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] font-medium text-slate-400">단기 패닉 비율 (VIX/VIX3M)</span>
-            <span id="tech-vix-ratio-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700/70">갱신 대기</span>
+        <div class="sub-card rounded-xl px-3 py-2 flex items-center sm:flex-col sm:items-stretch justify-between gap-1 col-span-2 sm:col-span-1">
+          <div class="flex items-center gap-1.5 sm:justify-between">
+            <span class="text-[10.5px] font-medium text-slate-400">단기 패닉 (VIX/VIX3M)</span>
+            <span id="tech-vix-ratio-badge" class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400 border border-white/[0.08]">갱신 대기</span>
           </div>
-          <div class="flex items-baseline justify-between gap-2">
-            <div id="tech-vix-ratio-val" class="text-sm sm:text-base font-extrabold text-slate-300 tracking-tight">--</div>
-            <span id="tech-vix-ratio-sub" class="text-[10px] text-slate-500">VIX 축 통합 반영</span>
+          <div class="flex items-baseline gap-2 sm:justify-between">
+            <div id="tech-vix-ratio-val" class="text-sm font-extrabold text-slate-200 tracking-tight">--</div>
+            <span id="tech-vix-ratio-sub" class="text-[9.5px] text-slate-500 hidden sm:inline">VIX 축 통합 반영</span>
           </div>
         </div>
       </div>
@@ -1600,10 +1644,13 @@
           const m = calcMetrics(e);
           const dir = getDirectionClasses(m.dailyPct);
           return `
-            <div class="px-1.5">
-              <div class="text-[10px] font-bold text-zinc-400 tracking-wide">${t}</div>
-              <div class="text-[13px] font-extrabold text-white mt-0.5">$${m.price.toFixed(2)}</div>
-              <div class="text-[10px] font-semibold ${dir.text}">${m.dailyPct >= 0 ? '+' : ''}${m.dailyPct.toFixed(2)}%</div>
+            <div class="px-1.5 flex flex-col items-center">
+              <div class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full" style="background:${e.accent}"></span>
+                <span class="text-[10px] font-bold text-slate-400 tracking-wider">${t}</span>
+              </div>
+              <div class="text-[13px] font-extrabold text-white mt-0.5 tracking-tight">$${m.price.toFixed(2)}</div>
+              <span class="inline-block mt-0.5 px-1.5 py-[1px] rounded text-[10px] font-bold ${dir.bg} ${dir.text}">${m.dailyPct >= 0 ? '+' : ''}${m.dailyPct.toFixed(2)}%</span>
             </div>
           `;
         }).join('');
@@ -1640,19 +1687,19 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3.5 border-t border-white/[0.06] tabular-nums">
-              <div class="rounded-xl bg-slate-900/90 border border-white/[0.07] px-3 py-2">
-                <div class="text-[11px] text-slate-400">전고점 대비</div>
+            <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-white/[0.06] tabular-nums">
+              <div class="sub-card rounded-xl px-2.5 py-2">
+                <div class="text-[10.5px] text-slate-400">전고점 대비</div>
                 <div class="text-sm font-extrabold text-red-400 mt-0.5">${m.drawdownPct.toFixed(2)}%</div>
-                <div class="text-[10px] text-slate-500 mt-0.5">전고점 ${fmtUsd(etf.ath)}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">고점 ${fmtUsd(etf.ath)}</div>
               </div>
-              <div class="rounded-xl bg-slate-900/90 border border-white/[0.07] px-3 py-2">
-                <div class="text-[11px] text-slate-400">${etf.ticker === 'SOXX' ? '시장 PER (선행 미공개)' : '선행 PER (12M)'}</div>
+              <div class="sub-card rounded-xl px-2.5 py-2">
+                <div class="text-[10.5px] text-slate-400">${etf.ticker === 'SOXX' ? '선행 PER (30종목)' : '선행 PER (12M)'}</div>
                 <div class="text-sm font-extrabold text-amber-300 mt-0.5">${etf.forwardPE.toFixed(2)}x</div>
                 <div class="text-[10px] text-slate-500 mt-0.5">추정 ${m.impliedPE.toFixed(2)}x</div>
               </div>
-              <div class="rounded-xl bg-slate-900/90 border border-white/[0.07] px-3 py-2">
-                <div class="text-[11px] text-slate-400">고점 회복 필요</div>
+              <div class="sub-card rounded-xl px-2.5 py-2">
+                <div class="text-[10.5px] text-slate-400">고점 회복 필요</div>
                 <div class="text-sm font-extrabold text-sky-300 mt-0.5">+${m.recoveryPct.toFixed(2)}%</div>
                 <div class="text-[10px] text-slate-500 mt-0.5">거래량 ${fmtVolume(etf.volume)}</div>
               </div>
@@ -2128,41 +2175,40 @@
           ].filter(Boolean).join(' · ') || '비교 구간 없음';
 
           return `
-            <div class="sub-card rounded-2xl px-3.5 py-3 flex flex-col justify-between hover:border-slate-700/80 transition">
+            <div class="sub-card rounded-2xl px-3.5 py-2.5 flex flex-col justify-between relative overflow-hidden" style="border-left: 2.5px solid ${etf.accent};">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${etf.accent}"></span>
-                  <span class="text-base font-extrabold tracking-tight text-white">${ticker}</span>
-                  <span class="text-base font-extrabold tabular-nums ${scoreColor}">${total >= 0 ? '+' : ''}${total}점</span>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${signal}</span>
+                  <span class="text-[15px] font-extrabold tracking-tight text-white">${ticker}</span>
+                  <span class="text-[15px] font-extrabold tabular-nums ${scoreColor}">${total >= 0 ? '+' : ''}${total}점</span>
+                  <span class="text-[10.5px] font-bold px-2 py-[2px] rounded-full border ${badgeCls}">${signal}</span>
                 </div>
-                <a href="https://kr.tradingview.com/chart/?symbol=${ticker === 'SPY' ? 'AMEX:SPY' : 'NASDAQ:' + ticker}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-[10px] font-semibold text-sky-300 transition">차트 ↗</a>
+                <a href="https://kr.tradingview.com/chart/?symbol=${ticker === 'SPY' ? 'AMEX:SPY' : 'NASDAQ:' + ticker}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-white/[0.045] hover:bg-sky-500/20 border border-white/[0.09] hover:border-sky-400/35 text-[10px] font-semibold text-slate-300 hover:text-sky-200 transition">차트 ↗</a>
               </div>
 
               <!-- Compact 5-Segment Horizontal Spectrum Bar -->
               <div class="relative my-2" aria-label="${ticker} 5단계 기술적 판정 스펙트럼">
-                <div class="grid grid-cols-5 gap-0.5 h-1.5 rounded-full overflow-hidden">
+                <div class="grid grid-cols-5 gap-0.5 h-1.5 rounded-full overflow-hidden opacity-90">
                   <div class="bg-red-500/85"></div>
                   <div class="bg-orange-500/85"></div>
                   <div class="bg-amber-400/85"></div>
                   <div class="bg-lime-500/85"></div>
                   <div class="bg-emerald-500/85"></div>
                 </div>
-                <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-slate-950 border-2 border-white shadow" style="left:${barPct.toFixed(1)}%"></span>
+                <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#090b10] border-2 border-white ring-2 ring-white/20 shadow" style="left:${barPct.toFixed(1)}%"></span>
               </div>
 
               <!-- 3-Column Clean Metric Strip -->
-              <div class="grid grid-cols-3 divide-x divide-slate-800/80 rounded-xl bg-slate-900/75 border border-slate-800/70 py-1.5 text-center">
+              <div class="grid grid-cols-3 divide-x divide-white/[0.06] rounded-xl bg-white/[0.025] border border-white/[0.06] py-1.5 text-center">
                 <div class="px-1">
-                  <div class="text-[10px] text-slate-500">일봉</div>
+                  <div class="text-[9.5px] text-slate-500">일봉</div>
                   <div class="text-[11px] font-bold ${dFmt.cls}">${dFmt.lbl}</div>
                 </div>
                 <div class="px-1">
-                  <div class="text-[10px] text-slate-500">주봉</div>
+                  <div class="text-[9.5px] text-slate-500">주봉</div>
                   <div class="text-[11px] font-bold ${wFmt.cls}">${wFmt.lbl}</div>
                 </div>
                 <div class="px-1">
-                  <div class="text-[10px] text-slate-500">거래량</div>
+                  <div class="text-[9.5px] text-slate-500">거래량</div>
                   <div class="text-[11px] font-bold text-sky-300">${volRatio.toFixed(2)}x</div>
                 </div>
               </div>
@@ -3834,18 +3880,18 @@
   </script>
 
   <!-- Mobile Bottom App Tab Bar (Native Safe-Area + Thumb Ergonomics) -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/[0.07] bg-[#0e0f11]/95 backdrop-blur-xl" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-    <div class="max-w-lg mx-auto grid grid-cols-3 h-15 py-1.5 px-2 gap-1 text-[11px] font-semibold">
-      <button id="mob-nav-market" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-[#4ee378] transition">
-        <i data-lucide="gauge" class="w-5 h-5"></i>
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/[0.08] bg-[#0a0d14]/90 backdrop-blur-2xl shadow-[0_-8px_24px_rgba(0,0,0,0.45)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="max-w-lg mx-auto grid grid-cols-3 py-1.5 px-3 gap-1.5 text-[10.5px] font-semibold">
+      <button id="mob-nav-market" type="button" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl text-[#4ee378] hover:bg-white/[0.04] transition">
+        <i data-lucide="gauge" class="w-[19px] h-[19px]"></i>
         <span>시장</span>
       </button>
-      <button id="mob-nav-portfolio" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-zinc-500 transition">
-        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+      <button id="mob-nav-portfolio" type="button" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl text-zinc-500 hover:bg-white/[0.04] transition">
+        <i data-lucide="pie-chart" class="w-[19px] h-[19px]"></i>
         <span>자산</span>
       </button>
-      <button id="mob-nav-settings" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl text-zinc-500 transition">
-        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+      <button id="mob-nav-settings" type="button" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl text-zinc-500 hover:bg-white/[0.04] transition">
+        <i data-lucide="sliders-horizontal" class="w-[19px] h-[19px]"></i>
         <span>설정</span>
       </button>
     </div>
