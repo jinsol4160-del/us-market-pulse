@@ -207,7 +207,7 @@
         </div>
       </div>
 
-      <div id="technical-verdict-list" class="grid grid-cols-1 md:grid-cols-3 gap-3 tabular-nums"></div>
+      <div id="technical-verdict-list" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 md:gap-3 tabular-nums"></div>
 
       <details class="mt-3.5 pt-2.5 border-t border-slate-800/70 group">
         <summary class="text-[11px] text-slate-500 hover:text-slate-300 cursor-pointer select-none list-none flex items-center justify-between">
@@ -2105,9 +2105,15 @@
             scoreColor = 'text-orange-400';
           }
 
-          // Map score (-8 .. +9) to 5-zone dial angle (-80deg .. +80deg)
+          // Map score (-8 .. +9) accurately onto 5-segment horizontal bar (0% .. 100%)
           const clamped = Math.max(-8, Math.min(9, total));
-          const needleAngle = clamped >= 0 ? (clamped / 9) * 80 : (clamped / 8) * 80;
+          let barPct = 50;
+          if (clamped <= -6) barPct = ((clamped + 8) / 2) * 18 + 2;
+          else if (clamped <= -3) barPct = 20 + ((clamped + 5.5) / 3) * 20;
+          else if (clamped <= 2) barPct = 40 + ((clamped + 2.5) / 5) * 20;
+          else if (clamped <= 5) barPct = 60 + ((clamped - 2.5) / 3) * 20;
+          else barPct = 80 + ((clamped - 5.5) / 3.5) * 18;
+          barPct = Math.max(3, Math.min(97, barPct));
 
           const fmtDiv = (st) => st === 'bullish'
             ? { cls: 'text-emerald-300', lbl: '상승(+2)' }
@@ -2122,57 +2128,48 @@
           ].filter(Boolean).join(' · ') || '비교 구간 없음';
 
           return `
-            <div class="sub-card rounded-2xl p-4 flex flex-col justify-between hover:border-slate-700/80 transition">
+            <div class="sub-card rounded-2xl px-3.5 py-3 flex flex-col justify-between hover:border-slate-700/80 transition">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full" style="background:${etf.accent}"></span>
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${etf.accent}"></span>
                   <span class="text-base font-extrabold tracking-tight text-white">${ticker}</span>
+                  <span class="text-base font-extrabold tabular-nums ${scoreColor}">${total >= 0 ? '+' : ''}${total}점</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${signal}</span>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeCls}">${signal}</span>
+                <a href="https://kr.tradingview.com/chart/?symbol=${ticker === 'SPY' ? 'AMEX:SPY' : 'NASDAQ:' + ticker}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-[10px] font-semibold text-sky-300 transition">차트 ↗</a>
               </div>
 
-              <!-- 5-Segment Semi-Circular Gauge -->
-              <div class="relative flex flex-col items-center my-1">
-                <svg viewBox="0 0 240 124" class="w-full max-w-[186px] sm:max-w-[206px] h-auto overflow-visible" aria-label="${ticker} 5단계 기술적 판정 게이지">
-                  <path d="M 34 108 A 86 86 0 0 1 48.7 59.9" fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
-                  <path d="M 50.4 57.5 A 86 86 0 0 1 90.6 27.2" fill="none" stroke="#f97316" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
-                  <path d="M 93.4 26.2 A 86 86 0 0 1 146.6 26.2" fill="none" stroke="#eab308" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
-                  <path d="M 149.4 27.2 A 86 86 0 0 1 189.6 57.5" fill="none" stroke="#84cc16" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
-                  <path d="M 191.3 59.9 A 86 86 0 0 1 206 108" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="butt" opacity="0.9" />
-                  <text x="20" y="121" fill="#f87171" font-size="9" font-weight="700" text-anchor="middle">적극매도</text>
-                  <text x="58" y="32" fill="#fb923c" font-size="9" font-weight="700" text-anchor="middle">매도</text>
-                  <text x="120" y="13" fill="#facc15" font-size="9.5" font-weight="700" text-anchor="middle">관망</text>
-                  <text x="182" y="32" fill="#a3e635" font-size="9" font-weight="700" text-anchor="middle">매수</text>
-                  <text x="220" y="121" fill="#34d399" font-size="9" font-weight="700" text-anchor="middle">적극매수</text>
-                  <g transform="rotate(${needleAngle.toFixed(1)} 120 108)" style="transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);">
-                    <polygon points="116.8,108 123.2,108 120,33" fill="#f8fafc" />
-                    <circle cx="120" cy="108" r="6" fill="#0b1120" stroke="#f8fafc" stroke-width="2.5" />
-                  </g>
-                </svg>
-                <div class="-mt-2 text-center">
-                  <span class="text-xl font-extrabold tabular-nums ${scoreColor}">${total >= 0 ? '+' : ''}${total}점</span>
+              <!-- Compact 5-Segment Horizontal Spectrum Bar -->
+              <div class="relative my-2" aria-label="${ticker} 5단계 기술적 판정 스펙트럼">
+                <div class="grid grid-cols-5 gap-0.5 h-1.5 rounded-full overflow-hidden">
+                  <div class="bg-red-500/85"></div>
+                  <div class="bg-orange-500/85"></div>
+                  <div class="bg-amber-400/85"></div>
+                  <div class="bg-lime-500/85"></div>
+                  <div class="bg-emerald-500/85"></div>
                 </div>
+                <span class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-slate-950 border-2 border-white shadow" style="left:${barPct.toFixed(1)}%"></span>
               </div>
 
               <!-- 3-Column Clean Metric Strip -->
-              <div class="grid grid-cols-3 divide-x divide-slate-800/80 rounded-xl bg-slate-900/75 border border-slate-800/70 py-2 text-center">
+              <div class="grid grid-cols-3 divide-x divide-slate-800/80 rounded-xl bg-slate-900/75 border border-slate-800/70 py-1.5 text-center">
                 <div class="px-1">
                   <div class="text-[10px] text-slate-500">일봉</div>
-                  <div class="text-[11px] font-bold mt-0.5 ${dFmt.cls}">${dFmt.lbl}</div>
+                  <div class="text-[11px] font-bold ${dFmt.cls}">${dFmt.lbl}</div>
                 </div>
                 <div class="px-1">
                   <div class="text-[10px] text-slate-500">주봉</div>
-                  <div class="text-[11px] font-bold mt-0.5 ${wFmt.cls}">${wFmt.lbl}</div>
+                  <div class="text-[11px] font-bold ${wFmt.cls}">${wFmt.lbl}</div>
                 </div>
                 <div class="px-1">
                   <div class="text-[10px] text-slate-500">거래량</div>
-                  <div class="text-[11px] font-bold text-sky-300 mt-0.5">${volRatio.toFixed(2)}x</div>
+                  <div class="text-[11px] font-bold text-sky-300">${volRatio.toFixed(2)}x</div>
                 </div>
               </div>
 
-              <div class="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
-                <span class="text-slate-400 truncate">${pivotSummary}</span>
-                <a href="https://kr.tradingview.com/chart/?symbol=${ticker === 'SPY' ? 'AMEX:SPY' : 'NASDAQ:' + ticker}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-[11px] font-semibold text-sky-300 transition">차트 대조 ↗</a>
+              <div class="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                <span class="truncate">${pivotSummary}</span>
+                <span class="shrink-0 tabular-nums text-slate-500">RSI 일 ${Number(dailyDiv.rsi).toFixed(1)} · 주 ${Number(weeklyDiv.rsi).toFixed(1)}</span>
               </div>
             </div>
           `;
