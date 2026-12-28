@@ -726,9 +726,10 @@
 
         <form id="pf-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-4">
-            <label for="pf-ticker" class="block text-[11px] text-slate-400 mb-1">종목 선택 (6개 지원)</label>
+            <label for="pf-ticker" class="block text-[11px] text-slate-400 mb-1">종목 선택 (7개 지원)</label>
             <select id="pf-ticker" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="QQQ">QQQ · 나스닥100 (1배)</option>
+              <option value="QQQM">QQQM · 나스닥100 미니 (1배)</option>
               <option value="QLD">QLD · 나스닥100 (2배)</option>
               <option value="TQQQ">TQQQ · 나스닥100 (3배)</option>
               <option value="SOXX">SOXX · 반도체 (1배)</option>
@@ -2041,7 +2042,14 @@
                   <span class="text-[15px] font-extrabold tabular-nums ${scoreColor}">${total >= 0 ? '+' : ''}${total}점</span>
                   <span class="text-[10.5px] font-bold px-2 py-[2px] rounded-full border ${badgeCls}">${signal}</span>
                 </div>
-                <a href="https://kr.tradingview.com/chart/?symbol=${ticker === 'SPY' ? 'AMEX:SPY' : 'NASDAQ:' + ticker}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-white/[0.045] hover:bg-sky-500/20 border border-white/[0.09] hover:border-sky-400/35 text-[10px] font-semibold text-slate-300 hover:text-sky-200 transition">차트 ↗</a>
+                <div class="shrink-0 flex items-center gap-1">
+                  ${ticker === 'SPY'
+                    ? `<a href="https://kr.tradingview.com/chart/?symbol=INDEX:S5FI" target="_blank" rel="noopener noreferrer" title="S&P 500 50일선 상회 비율 (S5FI)" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/25 border border-indigo-400/25 hover:border-indigo-400/45 text-[10px] font-semibold text-indigo-300 hover:text-indigo-200 transition">S5FI ↗</a>`
+                    : (ticker === 'QQQ'
+                        ? `<a href="https://kr.tradingview.com/chart/?symbol=INDEX:NDFI" target="_blank" rel="noopener noreferrer" title="나스닥 100 50일선 상회 비율 (NDFI)" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/25 border border-indigo-400/25 hover:border-indigo-400/45 text-[10px] font-semibold text-indigo-300 hover:text-indigo-200 transition">NDFI ↗</a>`
+                        : '')}
+                  <a href="https://kr.tradingview.com/chart/?symbol=${ticker === 'SPY' ? 'AMEX:SPY' : 'NASDAQ:' + ticker}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-white/[0.045] hover:bg-sky-500/20 border border-white/[0.09] hover:border-sky-400/35 text-[10px] font-semibold text-slate-300 hover:text-sky-200 transition">차트 ↗</a>
+                </div>
               </div>
 
               <!-- Compact 5-Segment Horizontal Spectrum Bar -->
@@ -2392,6 +2400,7 @@
     const PF_SHANNON_KEY = 'us_market_pulse_shannon_v1';
     const PORTFOLIO_QUOTES = {
       QQQ:  { price: 658.15, prevClose: 650.99, name: 'Invesco QQQ Trust', leverage: 1, theme: '나스닥', color: '#38bdf8' },
+      QQQM: { price: 280.38, prevClose: 278.89, name: 'Invesco NASDAQ 100 ETF', leverage: 1, theme: '나스닥', color: '#22d3ee' },
       QLD:  { price: 73.35,  prevClose: 71.75,  name: 'ProShares Ultra QQQ', leverage: 2, theme: '나스닥', color: '#818cf8' },
       TQQQ: { price: 50.37,  prevClose: 48.85,  name: 'ProShares UltraPro QQQ', leverage: 3, theme: '나스닥', color: '#c084fc' },
       SOXX: { price: 137.91, prevClose: 134.07, name: 'iShares Semiconductor', leverage: 1, theme: '반도체', color: '#34d399' },
@@ -2424,7 +2433,7 @@
       safeSetStorage(PF_STORAGE_KEY, JSON.stringify(items));
     }
 
-    const SHANNON_TICKERS = ['QQQ', 'QLD', 'TQQQ', 'SOXX', 'USD', 'SOXL'];
+    const SHANNON_TICKERS = ['QQQ', 'QQQM', 'QLD', 'TQQQ', 'SOXX', 'USD', 'SOXL'];
     function loadShannonConfig() {
       try {
         const raw = safeGetStorage(PF_SHANNON_KEY);
@@ -2439,7 +2448,7 @@
           return { mode, stockRatio, amounts };
         }
       } catch (_) {}
-      return { mode: 'total', stockRatio: 50, amounts: { QQQ: 0, QLD: 0, TQQQ: 0, SOXX: 0, USD: 0, SOXL: 0 } };
+      return { mode: 'total', stockRatio: 50, amounts: { QQQ: 0, QQQM: 0, QLD: 0, TQQQ: 0, SOXX: 0, USD: 0, SOXL: 0 } };
     }
     function saveShannonConfig(cfg) {
       const prev = loadShannonConfig();
