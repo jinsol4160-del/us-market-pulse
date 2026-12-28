@@ -310,6 +310,94 @@ def fetch_cnn_fear_greed(prev_fg, expected_date=""):
     return {"score": prev_fg.get("score"), "status": "stale", "statusText": "⚠ 갱신 실패 · 이전값"}
 
 
+
+def compute_regime_metrics(closes):
+    """Compute 200-day SMA, % distance from 200DMA, and 20-day annualized realized volatility (HV20)."""
+    n = len(closes)
+    sma200 = None
+    sma200_diff_pct = None
+    hv20 = None
+
+    if n >= 200:
+        sma200_val = sum(closes[-200:]) / 200.0
+        if sma200_val > 0:
+            sma200 = round(sma200_val, 2)
+            sma200_diff_pct = round(((closes[-1] - sma200_val) / sma200_val) * 100.0, 2)
+
+    if n >= 21:
+        log_rets = []
+        for i in range(n - 20, n):
+            if closes[i - 1] > 0 and closes[i] > 0:
+                log_rets.append(math.log(closes[i] / closes[i - 1]))
+        if len(log_rets) >= 15:
+            mean_r = sum(log_rets) / len(log_rets)
+            var_r = sum((r - mean_r) ** 2 for r in log_rets) / (len(log_rets) - 1)
+            hv20 = round(math.sqrt(var_r) * math.sqrt(252.0) * 100.0, 2)
+
+    return sma200, sma200_diff_pct, hv20
+
+
+def fetch_macro_rates_and_credit(prev_macro):
+    """Fetch US 10Y Treasury Yield (^TNX) and High-Yield Credit Ratio (HYG/IEF)."""
+    macro = dict(prev_macro) if isinstance(prev_macro, dict) else {}
+
+    # 1) US 10Y Treasury Yield (^TNX)
+    try:
+        tnx = yf.Ticker("^TNX").history(period="3mo", interval="1d").dropna(subset=["Close"])
+        if len(tnx) >= 2:
+            closes = [float(x) for x in tnx["Close"].tolist()]
+            # Sanity guard in case Yahoo ever quotes ^TNX in tenths of a percent (e.g., 45.2 -> 4.52)
+            if closes[-1] > 20.0:
+                closes = [c / 10.0 for c in closes]
+            y_now = round(closes[-1], 2)
+            chg_1d_bp = round((closes[-1] - closes[-2]) * 100.0, 1)
+            chg_20d_bp = round((closes[-1] - closes[-21]) * 100.0, 1) if len(closes) >= 21 else None
+            as_of = tnx.index[-1].strftime("%Y-%m-%d")
+            macro["us10y"] = {
+                "yieldPct": y_now,
+                "chg1dBp": chg_1d_bp,
+                "chg20dBp": chg_20d_bp,
+                "asOf": as_of,
+            }
+            print(f"[OK] US 10Y (^TNX) fetched: {y_now:.2f}% (20d: {chg_20d_bp}bp)")
+        else:
+            print("[WARN] ^TNX history too short; keeping previous value.")
+    except Exception as exc:
+        print(f"[WARN] ^TNX fetch failed ({exc}); keeping previous value.")
+
+    # 2) Credit Spread Proxy (HYG / IEF total-return adjusted ratio)
+    try:
+        hyg = yf.Ticker("HYG").history(period="3mo", interval="1d").dropna(subset=["Close"])
+        ief = yf.Ticker("IEF").history(period="3mo", interval="1d").dropna(subset=["Close"])
+        common_idx = hyg.index.intersection(ief.index)
+        if len(common_idx) >= 20:
+            ratios = []
+            for dt in common_idx:
+                h_c = float(hyg.loc[dt, "Close"])
+                i_c = float(ief.loc[dt, "Close"])
+                if i_c > 0:
+                    ratios.append(h_c / i_c)
+            if len(ratios) >= 20:
+                r_now = round(ratios[-1], 4)
+                sma20 = round(sum(ratios[-20:]) / 20.0, 4)
+                chg_20d_pct = round(((ratios[-1] - ratios[-21]) / ratios[-21]) * 100.0, 2) if len(ratios) >= 21 and ratios[-21] > 0 else None
+                as_of = common_idx[-1].strftime("%Y-%m-%d")
+                macro["credit"] = {
+                    "ratio": r_now,
+                    "sma20": sma20,
+                    "belowSma20": bool(ratios[-1] < sma20),
+                    "chg20dPct": chg_20d_pct,
+                    "asOf": as_of,
+                }
+                print(f"[OK] Credit ratio (HYG/IEF) fetched: {r_now:.4f} (SMA20: {sma20:.4f}, 20d: {chg_20d_pct}%)")
+        else:
+            print("[WARN] HYG/IEF common history too short; keeping previous value.")
+    except Exception as exc:
+        print(f"[WARN] HYG/IEF fetch failed ({exc}); keeping previous value.")
+
+    return macro
+
+
 def main():
     with open(DATA_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -353,7 +441,7 @@ def main():
     for t in all_tickers:
         tk = yf.Ticker(t)
         is_core = t in CORE_TICKERS
-        hd = tk.history(period="1y" if is_core else "5d", interval="1d").dropna(subset=["Close"])
+        hd = tk.history(period="2y" if is_core else "5d", interval="1d").dropna(subset=["Close"])
         if len(hd) < 2:
             print(f"[WARN] Insufficient daily data for {t}; skipping.")
             continue
@@ -370,9 +458,13 @@ def main():
 
         if is_core and len(hd) >= 20:
             hw = tk.history(period="2y", interval="1wk").dropna(subset=["Close"])
-            ath_52w = round(float(hd["High"].max()), 2)
-            low_52w = round(float(hd["Low"].min()), 2)
+            hd_1y = hd.tail(252)
+            ath_52w = round(float(hd_1y["High"].max()), 2)
+            low_52w = round(float(hd_1y["Low"].min()), 2)
             avg_vol = int(hd["Volume"].tail(30).mean())
+
+            all_closes = [float(x) for x in hd["Close"].tolist()]
+            sma200, sma200_diff_pct, hv20 = compute_regime_metrics(all_closes)
 
             etf_entry = data["etfs"][t]
             etf_entry["regularPrice"] = close_now
@@ -386,11 +478,14 @@ def main():
             etf_entry["volume"] = int(hd["Volume"].iloc[-1])
             if avg_vol > 0:
                 etf_entry["avgVolume"] = avg_vol
+            etf_entry["sma200"] = sma200
+            etf_entry["sma200DiffPct"] = sma200_diff_pct
+            etf_entry["hv20"] = hv20
 
-            d_dates = [idx.strftime("%Y-%m-%d") for idx in hd.index]
-            d_closes = [float(x) for x in hd["Close"].tolist()]
-            d_lows = _safe_series(hd, "Low", d_closes)
-            d_highs = _safe_series(hd, "High", d_closes)
+            d_dates = [idx.strftime("%Y-%m-%d") for idx in hd_1y.index]
+            d_closes = [float(x) for x in hd_1y["Close"].tolist()]
+            d_lows = _safe_series(hd_1y, "Low", d_closes)
+            d_highs = _safe_series(hd_1y, "High", d_closes)
             data["rsiDivergence"]["daily"][t] = detect_divergence(
                 d_dates, d_closes, lows=d_lows, highs=d_highs, window=2, lookback=35
             )
@@ -403,6 +498,9 @@ def main():
                 data["rsiDivergence"]["weekly"][t] = detect_divergence(
                     w_dates, w_closes, lows=w_lows, highs=w_highs, window=2, lookback=30
                 )
+
+    # 2.5 Fetch Macro Rates (^TNX) & Credit Ratio (HYG/IEF)
+    data["macro"] = fetch_macro_rates_and_credit(data.get("macro"))
 
     # 3. Update SOXX Forward P/E via 30-stock Weighted Harmonic Mean & refresh stale QQQ/SPY baselines
     soxx_fpe = fetch_soxx_forward_pe(as_of_date=latest_date_str)

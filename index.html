@@ -251,6 +251,30 @@
         </div>
       </div>
 
+      <!-- Macro Rates & Credit Regime Strip (US 10Y ^TNX & HYG/IEF) -->
+      <div class="grid grid-cols-2 gap-2 mb-3 tabular-nums">
+        <div class="sub-card rounded-xl px-3 py-2 flex flex-col justify-between gap-0.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10.5px] font-medium text-slate-400">미국 10년물 (^TNX)</span>
+            <span id="macro-us10y-badge" class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400 border border-white/[0.08]">갱신 대기</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-1.5">
+            <div id="macro-us10y-val" class="text-sm font-extrabold text-slate-200 tracking-tight">--</div>
+            <span id="macro-us10y-sub" class="text-[10px] text-slate-500 truncate">20일 변화 대기</span>
+          </div>
+        </div>
+        <div class="sub-card rounded-xl px-3 py-2 flex flex-col justify-between gap-0.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10.5px] font-medium text-slate-400">신용 비율 (HYG/IEF)</span>
+            <span id="macro-credit-badge" class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400 border border-white/[0.08]">갱신 대기</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-1.5">
+            <div id="macro-credit-val" class="text-sm font-extrabold text-slate-200 tracking-tight">--</div>
+            <span id="macro-credit-sub" class="text-[10px] text-slate-500 truncate">20일 추세 대기</span>
+          </div>
+        </div>
+      </div>
+
       <div id="technical-verdict-list" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 md:gap-3 tabular-nums"></div>
 
       <details class="mt-3.5 pt-2.5 border-t border-slate-800/70 group">
@@ -259,7 +283,7 @@
           <span class="text-[10px] text-slate-500 group-open:rotate-180 transition-transform">▾</span>
         </summary>
         <p class="text-[11px] text-slate-400 leading-relaxed mt-2">
-          공포탐욕 0~9(+2) · 10~25(+1) · 75~89(-1) · 90~100(-2) / 변동성·패닉 통합축(VIX &amp; R=VIX/VIX3M): VIX≥25 &amp; R≥1.10(+2) · VIX≥25 또는 R≥1.00(+1) · VIX&lt;14 &amp; R&lt;0.85(-1) (R 미수신 시 VIX 단독 기준 적용) / 일봉·주봉 Wilder RSI(14) 다이버전스 각 상승(+2)·하락(-2) / 저점 거래량 ≥1.2x(+1)·고점 ≥1.3x(-1). 합산 +6~+9 적극매수 · +3~+5 매수 · -2~+2 관망 · -5~-3 매도 · -8~-6 적극매도.
+          공포탐욕 0~9(+2) · 10~25(+1) · 75~89(-1) · 90~100(-2) / 변동성·패닉 통합축(VIX &amp; R=VIX/VIX3M): VIX≥25 &amp; R≥1.10(+2) · VIX≥25 또는 R≥1.00(+1) · VIX&lt;14 &amp; R&lt;0.85(-1) (R 미수신 시 VIX 단독 기준 적용) / 일봉·주봉 Wilder RSI(14) 다이버전스 각 상승(+2)·하락(-2) / 저점 거래량 ≥1.2x(+1)·고점 ≥1.3x(-1). 합산 +6~+9 적극매수 · +3~+5 매수 · -2~+2 관망 · -5~-3 매도 · -8~-6 적극매도. 200일 이동평균선(200MA) 이격도·20일 연율화 실현변동성(HV20)과 미국 10년물 금리(^TNX)·신용 비율(HYG/IEF)은 평균회귀 점수에 섞지 않고 독립된 레짐·리스크 필터로 병기합니다.
         </p>
       </details>
     </section>
@@ -1127,6 +1151,10 @@
         updatedLabel: BASELINE_FG.updatedLabel,
         history: BASELINE_FG.history.map(p => ({ ...p }))
       },
+      macro: {
+        us10y: null,
+        credit: null
+      },
       etfs: {}
     };
 
@@ -1865,6 +1893,76 @@
             : 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
       }
 
+      // 0.5) Macro Rates (^TNX) & Credit Spread Proxy (HYG/IEF)
+      const us10y = state.macro && state.macro.us10y ? state.macro.us10y : null;
+      const us10yValEl = document.getElementById('macro-us10y-val');
+      const us10yBadgeEl = document.getElementById('macro-us10y-badge');
+      const us10ySubEl = document.getElementById('macro-us10y-sub');
+      if (us10yValEl && us10yBadgeEl && us10ySubEl) {
+        if (us10y && Number.isFinite(Number(us10y.yieldPct))) {
+          const yPct = Number(us10y.yieldPct);
+          const chg20 = (us10y.chg20dBp !== null && us10y.chg20dBp !== undefined && Number.isFinite(Number(us10y.chg20dBp))) ? Number(us10y.chg20dBp) : null;
+          us10yValEl.textContent = `${yPct.toFixed(2)}%`;
+          if (chg20 !== null && chg20 >= 25) {
+            us10yValEl.className = 'text-sm font-extrabold text-red-400 tracking-tight';
+            us10yBadgeEl.textContent = '금리 급등';
+            us10yBadgeEl.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/35';
+          } else if (chg20 !== null && chg20 <= -25) {
+            us10yValEl.className = 'text-sm font-extrabold text-emerald-400 tracking-tight';
+            us10yBadgeEl.textContent = '금리 하락';
+            us10yBadgeEl.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          } else if (yPct >= 4.75) {
+            us10yValEl.className = 'text-sm font-extrabold text-amber-300 tracking-tight';
+            us10yBadgeEl.textContent = '고금리권';
+            us10yBadgeEl.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          } else {
+            us10yValEl.className = 'text-sm font-extrabold text-slate-200 tracking-tight';
+            us10yBadgeEl.textContent = '안정권';
+            us10yBadgeEl.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
+          }
+          us10ySubEl.textContent = chg20 !== null ? `20일 ${chg20 >= 0 ? '+' : ''}${chg20.toFixed(0)}bp` : '10년 국채';
+        } else {
+          us10yValEl.textContent = '--';
+          us10yValEl.className = 'text-sm font-extrabold text-slate-400 tracking-tight';
+          us10yBadgeEl.textContent = '갱신 대기';
+          us10yBadgeEl.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400 border border-white/[0.08]';
+          us10ySubEl.textContent = 'Actions 실행 후 반영';
+        }
+      }
+
+      const credit = state.macro && state.macro.credit ? state.macro.credit : null;
+      const creditValEl = document.getElementById('macro-credit-val');
+      const creditBadgeEl = document.getElementById('macro-credit-badge');
+      const creditSubEl = document.getElementById('macro-credit-sub');
+      if (creditValEl && creditBadgeEl && creditSubEl) {
+        if (credit && Number.isFinite(Number(credit.ratio))) {
+          const ratio = Number(credit.ratio);
+          const chg20 = (credit.chg20dPct !== null && credit.chg20dPct !== undefined && Number.isFinite(Number(credit.chg20dPct))) ? Number(credit.chg20dPct) : null;
+          const below = Boolean(credit.belowSma20);
+          creditValEl.textContent = ratio.toFixed(4);
+          if ((chg20 !== null && chg20 <= -1.5) || (below && chg20 !== null && chg20 <= -0.8)) {
+            creditValEl.className = 'text-sm font-extrabold text-red-400 tracking-tight';
+            creditBadgeEl.textContent = '신용 경계';
+            creditBadgeEl.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/35';
+          } else if (below) {
+            creditValEl.className = 'text-sm font-extrabold text-amber-300 tracking-tight';
+            creditBadgeEl.textContent = '단기 약세';
+            creditBadgeEl.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          } else {
+            creditValEl.className = 'text-sm font-extrabold text-emerald-400 tracking-tight';
+            creditBadgeEl.textContent = '신용 양호';
+            creditBadgeEl.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          }
+          creditSubEl.textContent = chg20 !== null ? `20일 ${chg20 >= 0 ? '+' : ''}${chg20.toFixed(2)}%` : (below ? '20일선 하회' : '20일선 상회');
+        } else {
+          creditValEl.textContent = '--';
+          creditValEl.className = 'text-sm font-extrabold text-slate-400 tracking-tight';
+          creditBadgeEl.textContent = '갱신 대기';
+          creditBadgeEl.className = 'text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400 border border-white/[0.08]';
+          creditSubEl.textContent = 'Actions 실행 후 반영';
+        }
+      }
+
       // 1) Technical Composite List
       const techContainer = document.getElementById('technical-verdict-list');
       if (techContainer) {
@@ -1921,6 +2019,20 @@
             weeklyDiv.status !== 'none' && weeklyDiv.pivots ? `주 ${weeklyDiv.pivots}` : ''
           ].filter(Boolean).join(' · ') || '비교 구간 없음';
 
+          const smaDiff = (etf.sma200DiffPct !== null && etf.sma200DiffPct !== undefined && Number.isFinite(Number(etf.sma200DiffPct)))
+            ? Number(etf.sma200DiffPct) : null;
+          const hv20Val = (etf.hv20 !== null && etf.hv20 !== undefined && Number.isFinite(Number(etf.hv20)))
+            ? Number(etf.hv20) : null;
+          const regimeBadge = smaDiff !== null
+            ? (smaDiff >= 0
+                ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/12 text-emerald-300 border border-emerald-500/25 font-semibold">200MA +${smaDiff.toFixed(1)}% · 상승</span>`
+                : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30 font-semibold">200MA ${smaDiff.toFixed(1)}% · 하락</span>`)
+            : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.04] text-slate-500 border border-white/[0.07]">200MA 대기</span>`;
+          const hvCls = hv20Val !== null
+            ? (hv20Val >= 30 ? 'text-red-400 font-bold' : (hv20Val >= 20 ? 'text-amber-300 font-semibold' : 'text-slate-300 font-medium'))
+            : 'text-slate-500';
+          const hvText = hv20Val !== null ? `HV20 ${hv20Val.toFixed(1)}%` : 'HV20 --';
+
           return `
             <div class="sub-card rounded-2xl px-3.5 py-2.5 flex flex-col justify-between relative overflow-hidden" style="border-left: 2.5px solid ${etf.accent};">
               <div class="flex items-center justify-between gap-2">
@@ -1960,7 +2072,13 @@
                 </div>
               </div>
 
-              <div class="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-400">
+              <!-- 200DMA Trend Regime & 20D Realized Volatility Filter -->
+              <div class="mt-1.5 flex items-center justify-between gap-1.5 text-[10px] tabular-nums">
+                ${regimeBadge}
+                <span class="shrink-0 ${hvCls}">${hvText}</span>
+              </div>
+
+              <div class="mt-1 flex items-center justify-between gap-2 text-[10px] text-slate-400">
                 <span class="truncate">${pivotSummary}</span>
                 <span class="shrink-0 tabular-nums text-slate-500">RSI 일 ${Number(dailyDiv.rsi).toFixed(1)} · 주 ${Number(weeklyDiv.rsi).toFixed(1)}</span>
               </div>
@@ -3545,7 +3663,14 @@
           if (Number.isFinite(Number(src.avgVolume))) etf.avgVolume = Number(src.avgVolume);
           if (Number.isFinite(Number(src.forwardPE))) etf.forwardPE = Number(src.forwardPE);
           if (src.forwardPeSource) etf.forwardPeSource = String(src.forwardPeSource);
+          if (src.sma200 !== undefined) etf.sma200 = (src.sma200 !== null && Number.isFinite(Number(src.sma200))) ? Number(src.sma200) : null;
+          if (src.sma200DiffPct !== undefined) etf.sma200DiffPct = (src.sma200DiffPct !== null && Number.isFinite(Number(src.sma200DiffPct))) ? Number(src.sma200DiffPct) : null;
+          if (src.hv20 !== undefined) etf.hv20 = (src.hv20 !== null && Number.isFinite(Number(src.hv20))) ? Number(src.hv20) : null;
         });
+        if (d.macro && typeof d.macro === 'object') {
+          state.macro.us10y = d.macro.us10y || null;
+          state.macro.credit = d.macro.credit || null;
+        }
         if (d.rsiDivergence && d.rsiDivergence.daily && d.rsiDivergence.weekly) {
           ['QQQ', 'SOXX', 'SPY'].forEach(t => {
             if (d.rsiDivergence.daily[t]) RSI_DIVERGENCE_DATA.daily[t] = d.rsiDivergence.daily[t];
