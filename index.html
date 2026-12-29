@@ -726,13 +726,14 @@
 
         <form id="pf-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-4">
-            <label for="pf-ticker" class="block text-[11px] text-slate-400 mb-1">종목 선택 (7개 지원)</label>
+            <label for="pf-ticker" class="block text-[11px] text-slate-400 mb-1">종목 선택 (8개 지원)</label>
             <select id="pf-ticker" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="QQQ">QQQ · 나스닥100 (1배)</option>
               <option value="QQQM">QQQM · 나스닥100 미니 (1배)</option>
               <option value="QLD">QLD · 나스닥100 (2배)</option>
               <option value="TQQQ">TQQQ · 나스닥100 (3배)</option>
               <option value="SOXX">SOXX · 반도체 (1배)</option>
+              <option value="SMH">SMH · 반에크 반도체 (1배)</option>
               <option value="USD">USD · 반도체 (2배)</option>
               <option value="SOXL">SOXL · 반도체 (3배)</option>
             </select>
@@ -2404,6 +2405,7 @@
       QLD:  { price: 73.35,  prevClose: 71.75,  name: 'ProShares Ultra QQQ', leverage: 2, theme: '나스닥', color: '#818cf8' },
       TQQQ: { price: 50.37,  prevClose: 48.85,  name: 'ProShares UltraPro QQQ', leverage: 3, theme: '나스닥', color: '#c084fc' },
       SOXX: { price: 137.91, prevClose: 134.07, name: 'iShares Semiconductor', leverage: 1, theme: '반도체', color: '#34d399' },
+      SMH:  { price: 451.71, prevClose: 446.77, name: 'VanEck Semiconductor ETF', leverage: 1, theme: '반도체', color: '#2dd4bf' },
       USD:  { price: 43.68,  prevClose: 41.88,  name: 'ProShares Ultra Semi', leverage: 2, theme: '반도체', color: '#fbbf24' },
       SOXL: { price: 39.60,  prevClose: 36.57,  name: 'Direxion Semi Bull 3X', leverage: 3, theme: '반도체', color: '#fb7185' }
     };
@@ -2433,7 +2435,7 @@
       safeSetStorage(PF_STORAGE_KEY, JSON.stringify(items));
     }
 
-    const SHANNON_TICKERS = ['QQQ', 'QQQM', 'QLD', 'TQQQ', 'SOXX', 'USD', 'SOXL'];
+    const SHANNON_TICKERS = ['QQQ', 'QQQM', 'QLD', 'TQQQ', 'SOXX', 'SMH', 'USD', 'SOXL'];
     function loadShannonConfig() {
       try {
         const raw = safeGetStorage(PF_SHANNON_KEY);
@@ -2448,7 +2450,7 @@
           return { mode, stockRatio, amounts };
         }
       } catch (_) {}
-      return { mode: 'total', stockRatio: 50, amounts: { QQQ: 0, QQQM: 0, QLD: 0, TQQQ: 0, SOXX: 0, USD: 0, SOXL: 0 } };
+      return { mode: 'total', stockRatio: 50, amounts: { QQQ: 0, QQQM: 0, QLD: 0, TQQQ: 0, SOXX: 0, SMH: 0, USD: 0, SOXL: 0 } };
     }
     function saveShannonConfig(cfg) {
       const prev = loadShannonConfig();

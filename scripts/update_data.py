@@ -14,7 +14,7 @@ import yfinance as yf
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "latest.json")
 CORE_TICKERS = ["QQQ", "SOXX", "SPY"]
-PORTFOLIO_TICKERS = ["QQQ", "QQQM", "QLD", "TQQQ", "SOXX", "SOXL", "USD"]
+PORTFOLIO_TICKERS = ["QQQ", "QQQM", "QLD", "TQQQ", "SOXX", "SMH", "SOXL", "USD"]
 
 ISHARES_SOXX_CSV_URLS = [
     "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf/1467271812596.ajax?fileType=csv&fileName=SOXX_holdings&dataType=fund",
