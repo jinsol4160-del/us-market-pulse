@@ -1,7 +1,7 @@
 {
   "asOfDate": "2026-12-31",
   "fg": {
-    "score": 40.8,
+    "score": 40.7,
     "vix": 17.69,
     "updatedLabel": "2026-12-31 자동 업데이트 · VIX 17.69 · R 0.89",
     "history": [
@@ -51,11 +51,11 @@
       },
       {
         "label": "12/31",
-        "value": 40.8
+        "value": 40.7
       }
     ],
     "fetchStatus": "ok",
-    "fetchStatusText": "12/31 정상",
+    "fetchStatusText": "01/01 정상",
     "vix3m": 19.8,
     "vixRatio": 0.893
   },
